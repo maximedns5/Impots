@@ -44856,6 +44856,48 @@ de paramètres daté (qui généralise `juges_passe_b28._miroir_reformed_for`), 
 champ de l'Insee, et `scripts/juges_deciles_b30.py`, qui reprend `mesurer` de
 `juges_pouvoir_b29.py` avec un verdict codé selon les règles ci-dessus.
 
+## D-710 — Les juges par décile : deux prêts, deux refusés, les choix d'avant le calcul
+
+**Ce qui est écrit** (D-709, l'outil, `fff96c1`). `src/impots/engine/miroir.py`, un miroir
+de paramètres daté qui refuse une feuille absente, une valeur lue inexistante, une feuille
+surchargée deux fois, un miroir sans effet et une écriture qui déborde de sa plage ;
+`scripts/juges_deciles_b30.py` (`j1`, `j3`, `j4`, `j5`, `rapport`), dont chaque passe
+refuse si un cas type témoin ne bouge pas entre les deux lois ; le verdict de D-709 codé à
+la lettre, qui lit les chiffres du juge dans `docs/triage_retro/juges_deciles_publies.json`,
+vide. Douze tests légers tiennent l'ARS de 2020 et l'ASF de 2022 à la main, les refus du
+miroir, les retraits de J3, le champ et le verdict.
+
+**Deux juges refusés avant toute passe, pas approchés.**
+
+* **J1** (la majoration de l'ARS de 2020) : le paramètre existe dans l'arbre (0,2426 BMAF,
+  du 2020-08-06 au 2021-07-31), mais aucune formule d'OpenFisca ne le lit ; le témoin ne
+  bouge pas. Le chiffrer demande d'écrire la majoration dans la formule de l'ARS : du code
+  neuf, avec sa D-entrée. Il attend.
+* **J5** (l'Aspa de 2020) : le taux légal de 2020 n'est lu sur aucun texte du dépôt (la
+  LFSS 2020, art. 81, est citée à 0,3 % dans `mesures_votees.yaml`, son texte n'est pas
+  lisible sans réseau). Il attend son texte.
+
+**Les choix d'avant le premier calcul, faits par le coordinateur.**
+
+* **Le champ.** La France métropolitaine et le revenu négatif se filtrent exactement ; les
+  logements ordinaires sont le champ de l'enquête Emploi. La personne de référence
+  étudiante n'est pas observée : elle est approchée (18 à 25 ans, inactive ou sous
+  10 600 € de salaire, la règle de `menages._etudiants`). Le noté porte l'approximation ;
+  la variante sans ce filtre est rapportée, non notée.
+* **G4 à égalité.** Le juge est arrondi à la dizaine : si deux déciles sont ex aequo au plus
+  haut, G4 tient quand le décile du modèle est à un décile au plus de l'un d'eux.
+* **Le droit** est rangé sur son propre contrefactuel, au même champ ; rapporté, non noté.
+* **Le rang** est celui du niveau de vie sans la seule mesure jugée ; l'Insee range sans
+  toutes les mesures de l'année. Le revenu disponible n'est pas élargi au chèque énergie
+  ni aux bourses.
+
+**Les limites, dites avant.** J4 : sans l'imputation des ménages, les pensions alimentaires
+sont nulles, et l'ASF va à tous les parents isolés : le modèle est attendu au-dessus. J3 :
+la révision de l'ASF du 1er novembre reste dans les deux passes ; de novembre à décembre,
+la réforme combine ce taux avec la BMAF d'avant juillet. Les aides au logement de J3 sont
+retirées jusqu'au 2022-09-30 (OpenFisca ne porte pas de révision en octobre 2022). Les
+pronostics de D-709 ne changent pas.
+
 ## D-711 — Le cas 7 décomposé : l'écart est dans les bandeaux, pas dans le coefficient
 
 **Ce qui a été fait.** Des passes d'essai, hors registre, sur le cadre du cas 7 (D-702,
@@ -44934,3 +44976,39 @@ reste de la maladie n'est pas expliqué.
 
 Les passes et le calcul de densité sont des essais hors git, dans le répertoire de travail
 de la session (`b30c7/passe.py`, `b30c7/densite.py`) ; ils ne sont pas gardés.
+
+## D-712 — Les juges par décile notés : J3 tient, J4 manque, de trois fois et demie
+
+**Ce qui a été fait.** La figure 3a du dossier sur les réformes de 2022 (*France, portrait
+social* 2023, Insee, dossier 7666909, fichier `FPORSOC23-D1.xlsx`, manifesté) a été ouverte
+après le commit et la poussée des chiffres du modèle (e17a1ca). Elle sépare les deux
+mesures. Sa note ne dit pas l'année des euros : 2022, déduit des sources (ERFS 2020
+actualisée 2022, Ines 2022). Le verdict est celui que D-709 et D-710 ont codé, sans rien
+changer : `scripts/juges_deciles_b30.py rapport`, `reports/verification/juges_deciles_b30/`.
+
+| juge | G1, ensemble (€) | G2 dans | G3 | G4 | verdict |
+|---|---|---|---|---|---|
+| J3, juillet 2022 | 42,7 contre 50 (−15 %) | 10 sur 10 | 3 sur 3 | D1 / D1-D2 | **tient** |
+| J4, ASF, novembre 2022 | 70,3 contre 20 (+252 %) | 1 sur 10 | 1 sur 3 | D3 / D1 | **manque** |
+
+**J3** tient sur les quatre grandeurs, avec le pronostic de D-709 (« dans de peu, sous le
+juge ») : D1–D3 portent 63 % du gain contre 61 %, D8–D10 6 % contre 8 %. Le modèle est
+sous le juge partout sauf en D1, ce que l'AAH, l'Asi et l'AEEH manquantes laissaient
+attendre. Il est « aveugle avec réserve » (D-709).
+
+**J4 manque**, du côté que D-710 annonçait (au-dessus), mais d'un ordre de grandeur que rien
+n'annonçait : trois fois et demie l'effet de l'ensemble, et un gain étalé jusqu'au milieu
+de la distribution (D4–D7 38 % contre 24 %), quand le juge le met au tout bas. La cause
+dite d'avance est la plus probable : sans l'imputation des ménages, les pensions
+alimentaires sont nulles, et l'ASF va à tous les parents isolés, au lieu des seuls qui
+n'en reçoivent pas. Ce n'est pas vérifié, et le juge reste manqué. Un contrôle hors juge
+reste à faire : le nombre de bénéficiaires de l'ASF dans la population, contre celui de
+la Cnaf.
+
+**Ce qui se lit de J4 pour les études.** Toute mesure qui passe par l'ASF, ou par une
+prestation dont l'éligibilité dépend d'une pension alimentaire reçue, est surestimée et mal
+placée dans la distribution. Les programmes de 2027 qui touchent l'ASF sont à relire sous
+cet angle.
+
+**Le compte des juges par décile.** Deux notés, un tient ; J1 et J5 refusés (D-710), J2 en
+attente (D-709).
