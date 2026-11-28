@@ -44855,3 +44855,82 @@ moyenne des prestations exceptionnelles de 2021 et 2022 (une note de figure), et
 de paramètres daté (qui généralise `juges_passe_b28._miroir_reformed_for`), le filtre au
 champ de l'Insee, et `scripts/juges_deciles_b30.py`, qui reprend `mesurer` de
 `juges_pouvoir_b29.py` avec un verdict codé selon les règles ci-dessus.
+
+## D-711 — Le cas 7 décomposé : l'écart est dans les bandeaux, pas dans le coefficient
+
+**Ce qui a été fait.** Des passes d'essai, hors registre, sur le cadre du cas 7 (D-702,
+D-704) : population de 2024 vieillie à 2025 (`insee_constate`), 20 000 ménages, la loi
+d'avant à 2,4242 et 3,3939 Smic, le projet à 2,1333 et 3,1030 et au coefficient abaissé
+de deux points. Chaque volet est chiffré seul contre la loi votée, puis retranché de la
+loi d'avant, comme `chiffrage register --moins`. Rien n'est corrigé : le cas reste noté
+hors, à −40,4 %, et aucune tolérance ne bouge.
+
+**Les volets** (gain, Md€, en valeur absolue) :
+
+| volet | moteur | fiche | écart |
+|---|---|---|---|
+| coefficient, −2 points (réduction générale) | 2,799 | 2,7 (vieillesse) | +3,7 % |
+| bandeau maladie, 2,4242 → 2,1333 Smic | 3,522 | 2,2 | +60 % |
+| bandeau famille, 3,3939 → 3,1030 Smic | 0,838 | 0,3 | +179 % |
+| total | 7,159 | 5,1 | +40,4 % |
+
+Les volets s'ajoutent sans reste : le coefficient seul, contre la loi d'avant, fait
+−2,799, les bandeaux seuls −4,360, et rien d'autre ne bouge (le revenu disponible est
+inchangé). Deux autres graines de l'échantillon donnent 7,268 et 7,079 : le bruit est
+d'un à deux pour cent sur le total, de 8 % sur le bandeau famille (0,71 à 0,84).
+
+**De 7,16 à 5,1, étape par étape** (chaque étape s'applique à la précédente) :
+
+| étape | coef. | maladie | famille | total | écart |
+|---|---|---|---|---|---|
+| 0. le moteur, cas 7 | 2,799 | 3,522 | 0,838 | 7,159 | +40,4 % |
+| 1. hors régimes de base | 2,799 | 3,522 | 0,838 | 7,159 | +40,4 % |
+| 2. bandeaux en Smic courant | 2,799 | 3,072 | 0,814 | 6,685 | +31,1 % |
+| 3. niveau de la réduction générale | 2,500 | 3,072 | 0,814 | 6,386 | +25,2 % |
+| 4. niveau des bandeaux | 2,500 | 2,824 | 0,736 | 6,060 | +18,8 % |
+| 5. densité au-dessus de 3,04 Smic | 2,500 | 2,824 | 0,557 | 5,881 | +15,3 % |
+| reste, contre la fiche | −0,200 | +0,624 | +0,257 | +0,781 | |
+
+1. **Les affectataires.** Le moteur ne ventile pas : `allegement_general` est une seule
+   variable d'OpenFisca, et son T (0,3234 et 0,3194) porte l'Agirc-Arrco (6,01 points) et
+   l'Unédic (4,05). Mais l'imputation sur ces deux régimes se fait au prorata de leur taux
+   dans T, et la réduction est proportionnelle à T : leur part ne dépend pas de T. Les
+   deux points retirés tombent sur la vieillesse, les bandeaux sur la maladie et la
+   famille, comme la fiche le dit (ligne « Autres » vide en 2025). Rien n'est hors des
+   régimes de base. Une ventilation à parts fixes en mettrait 0,87 Md€ (31 % du
+   coefficient) hors ; ce n'est pas la loi, et l'étape ne la prend pas.
+2. **Le Smic** (passes). Loi d'avant à 2,5 et 3,5, projet à 2,2 et 3,2 Smic courant :
+   les bandeaux font 3,886 au lieu de 4,360, −0,47 Md€, presque tout sur la maladie. La
+   lecture mêlée (loi d'avant légale, projet en Smic courant) donne 3,387.
+3. **Le niveau de la réduction générale.** Elle est linéaire en T : son volet suit son
+   niveau, à +11,96 % de la CCSS sur 2022-2024 (`grille.json`). Divisé, 2,500 : −0,30
+   Md€, et le moteur passe sous les 2,7 de la fiche. La fiche, 2/32,34 de sa propre
+   réduction générale de 2025, en suppose 43 à 44 Md€, contre 39,4 constatés en 2024.
+4. **Le niveau des bandeaux** (+8,8 et +10,7 %), s'il passe à la marge : −0,33 Md€. Pour
+   la maladie, la mesure ci-dessous ne le confirme pas.
+5. **La densité au-dessus de 3,04 Smic** (estimation, sans passe). La fonction de la
+   Dares que suit la population (`margins.SALAIRE_HORAIRE_PRIVE_EN_SMIC_2022`) est
+   linéaire de 3,04 à 4 Smic, et le point de D-552 creuse la bande de 2,5 à 3,04 : la
+   masse salariale par dixième de Smic y est de 6,8 Md€, puis de 11 à 13 Md€ de 3,1 à
+   4 Smic. Une densité qui remonte au-dessus du D9 n'est pas plausible. La part de 2,5 à
+   3,5 Smic reste juste (+1,3 %, D-531), mais pas sa forme. À la densité moyenne de la
+   bande, le volet famille perd un quart, −0,18 Md€ ; à une densité décroissante, plus.
+
+**Ce qui reste : 0,78 Md€, +15 %, dont 0,62 sur la maladie.** La population place 6,4 %
+des heures du privé entre 2,2 et 2,5 Smic, les déciles de l'Insee (BTS 2022, T305, D7 et
+D8 interpolés) 6,9 % : la bande n'y est pas trop dense. À ces déciles, les six points de
+la bande coûtent 3,5 à 3,8 Md€ ; les 2,2 de la fiche supposent 4,6 % de la masse
+salariale dans la bande, quand l'Insee en met près de 8 %. Le moteur n'explique pas ce
+chiffre, et la fiche ne dit ni son Smic ni sa méthode (« des ordres de grandeur »). Ce
+qu'elle porte peut-être et que le moteur ne porte pas : l'effet de la baisse de T sur
+LODEOM et TO-DE, et le plafond de la réduction générale fixé par décret.
+
+**Ce qui en sort.** Le pronostic de D-702 (au-dessus, +10 %) supposait des bandeaux
+justes à la marge. Le coefficient l'est, à 4 % près brut ; les bandeaux sortent à +74 %.
+Deux causes sont nommées et mesurées, la lecture du Smic et la forme de la densité
+au-dessus de 3 Smic ; la seconde est un défaut de la population, à reprendre dans
+`incomes._salaires_horaires_en_smic` sous un but qui ouvre la calibration, pas ici. Le
+reste de la maladie n'est pas expliqué.
+
+Les passes et le calcul de densité sont des essais hors git, dans le répertoire de travail
+de la session (`b30c7/passe.py`, `b30c7/densite.py`) ; ils ne sont pas gardés.
