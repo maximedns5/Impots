@@ -2868,6 +2868,24 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, France, portrait social, édition 2023, dossier « bilan des réformes de 2022 » (page https://www.insee.fr/fr/statistiques/7666909), fichier des données des figures (lien de téléchargement unique de la page, fichier d'origine FPORSOC23-D1.xlsx ; onglets Figure 1 à Figure 6b). Juges J3 et J4 du but 30 : onglet « Figure 3a ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J3 et J4 (e17a1ca).",
       "quarantined": false
+    },
+    "cnaf_cp_asf_revalorisee_2022-10-26.pdf": {
+      "url": "https://caf.fr/sites/default/files/medias/cnaf/Nous_connaitre/Presse/2022/221026%20CP%20L'Asf%20revaloris%C3%A9e%20de%2050%25.pdf",
+      "sha256": "d1f02afae15b6c7dc24dbf3c510ea36113a3aa7f775813e631354cf24791bff6",
+      "bytes": 158720,
+      "downloaded": "2026-11-28",
+      "licence": "publication de la Cnaf, réutilisation avec mention de la source",
+      "description": "Cnaf et MSA, communiqué de presse du 26 octobre 2022, « L'Allocation de soutien familial revalorisée de 50 % » : l'ASF versée par les Caf et la MSA à 800 000 familles monoparentales, 184,41 € par enfant et par mois au 1er novembre 2022. Lu pour le contrôle hors juge de J4 (but 30, D-712) : le nombre de familles bénéficiaires avant la revalorisation.",
+      "quarantined": false
+    },
+    "cnaf_cp_asf_revalorisation_bilan_2025-08-14.pdf": {
+      "url": "https://caf.fr/sites/default/files/medias/cnaf/Professionnels/Presse/250814%20CP%20La%20revalorisation%20exceptionnelle%20de%20l%E2%80%99ASF%20%20fin%202022%20a%20diminu%C3%A9%20la%20pauvret%C3%A9%20des%20familles%20monoparentales.pdf",
+      "sha256": "66d7008168d9b0f1b4e7b5c72a5c4ccc26e3b4a35d20d38ac33f2ffe4f491e54",
+      "bytes": 110497,
+      "downloaded": "2026-11-28",
+      "licence": "publication de la Cnaf, réutilisation avec mention de la source",
+      "description": "Cnaf, communiqué de presse du 14 août 2025 sur l'étude Drees-Cnaf de la revalorisation de l'ASF : fin juin 2023, 879 000 familles et 1,4 million d'enfants, dont 39 000 familles entrées du fait de la revalorisation (+5 %), un quart des familles monoparentales, 280 € par mois en moyenne ; la masse annuelle passe de 2 à 3 Md€. Lu pour le contrôle hors juge de J4 (but 30, D-712).",
+      "quarantined": false
     }
   }
 }
