@@ -45159,3 +45159,24 @@ allocations familiales à −18 % dans la grille) pèsent le plus.
 
 **Le compte des juges par décile.** Trois notés, deux tiennent (J1, J3), un manque (J4,
 D-712, D-714) ; J5 attend son texte, J2 la correction des aides au logement de 2020.
+
+## D-717 — Le parcours ne lit que les cas de 2027
+
+**Le rouge.** Le passage complet de `make impact`, au commit 3ba3e74, donne 11 échecs et
+20 erreurs dans les tests légers ; les lourds et les chrono sont verts. Une seule cause :
+les pages du coût et de l'erreur (`src/impots/parcours/cout.py`, `erreur.py`) lisent tout
+le registre. Elles prenaient les cas rétrospectifs du but 30 pour des cas aveugles du PLF
+2027 : le lien vers l'annexe de 2027 refuse le juge de `plf2021_art_2`, et la note de la
+page de l'erreur ne disait plus « 3 sur 5 ». Les tests avaient raison ; le code avait tort.
+
+**La correction.** `parcours.cas_de_l_etude` retient les cas `plf2027_`, `plfss2027_` et
+`pres2027_`, les seuls que le parcours expose. Les cas de 2021 à 2025 ont leurs juges, leur
+compte (D-707, D-716) et leur loi d'erreur (D-708). Les pages retrouvent les nombres
+qu'elles portaient sur `main` ; aucune passe n'est relancée.
+
+**Deux restes, vus à la relance.** Le test du compte des mesures en attente
+(`test_les_juges_et_ce_que_vaut_la_note`) lisait le registre entier et supposait que toutes
+étaient des programmes : sa prémisse a expiré avec les trois cas du but 30 qui attendent
+leur annexe ; il lit maintenant les cas de l'étude, et le nombre tenu reste 44. Le site
+commité comptait 311 sources ; les annexes manifestées du but 30 en font 319. Le site est
+reconstruit (`cli site construire`) ; seul ce nombre change, sur l'étape 1 du parcours.

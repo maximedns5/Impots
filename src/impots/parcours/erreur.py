@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from impots import etude, preregistration, site, verification
-from impots.parcours import ROOT, Page, ParcoursError, fichier, lien, source
+from impots.parcours import ROOT, Page, ParcoursError, cas_de_l_etude, fichier, lien, source
 from impots.parcours.france import (
     ANNEES,
     CALEES_PAR_LE_RECOURS,
@@ -113,7 +113,7 @@ def juges() -> dict[str, list[tuple[Any, Any]]]:
     révisions écrites après l'annexe, et ceux qui attendent leur juge."""
     out: dict[str, list[tuple[Any, Any]]] = {"aveugles": [], "revisions": [],
                                              "attente": []}
-    for name in preregistration.available():
+    for name in filter(cas_de_l_etude, preregistration.available()):
         case = preregistration.load(name)
         if case.comparator is None:
             out["attente"].append((None, case))

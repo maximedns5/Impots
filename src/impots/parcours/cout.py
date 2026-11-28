@@ -20,7 +20,16 @@ import re
 from typing import Any
 
 from impots import etude, site
-from impots.parcours import DEPOT, ROOT, Page, ParcoursError, fichier, lien, source
+from impots.parcours import (
+    DEPOT,
+    ROOT,
+    Page,
+    ParcoursError,
+    cas_de_l_etude,
+    fichier,
+    lien,
+    source,
+)
 
 # --------------------------------------------------------------------------- #
 # lire, écrire un nombre
@@ -671,7 +680,7 @@ def _juges() -> str:
     from impots import preregistration as pr
 
     notes, revus, attente = [], [], []
-    for name in pr.available():
+    for name in filter(cas_de_l_etude, pr.available()):
         case = pr.load(name)
         if case.comparator is None:
             attente.append(case)
