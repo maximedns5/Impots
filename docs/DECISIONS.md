@@ -44764,3 +44764,44 @@ de 2021. Le rendement était connu de mémoire (D-360) : la note se lit à part.
 **Ce qui attend.** Le cas 10 (`plf2023_art_5`) attend, comme les cas 1 et 9, une fiche
 que budget.gouv.fr refuse au conteneur. Le compte du but : huit cas notés, sept dans leur
 tolérance ; deux aveugles, dans.
+
+## D-708 — La loi d'erreur du coût de la première année, par famille d'instrument
+
+**Ce qui est fait** (le `/goal` du but 30). `impots chiffrage loi-erreur`
+(`src/impots/loi_erreur.py`) lit les cas notés du registre, chacun par
+`preregistration.grade` après la vérification que sa tolérance n'a pas bougé, et écrit
+`reports/verification/loi_erreur_l2.{json,md}`. L'écart d'un cas est simulé / publié − 1,
+le miroir retourné : positif quand le moteur chiffre plus grand que la fiche, coût ou gain
+(sur les gains, l'opposé de l'écart de `grade` de D-704).
+
+**Les cas : 16 retenus, dont 6 aveugles.** Une révision et son cas ne comptent qu'une fois :
+le cas 3 sur sa conversion (D-704), l'art. 2 du PLF 2027 sur sa révision de base (D-292),
+les cinq `*_vieilli` écartés (D-317). La suite rétrospective de `behavioural/chiffrages`
+n'entre pas : aucun chiffre simulé n'y est stocké, et ses cas ont été écrits la réponse
+connue. Un cas noté ni retenu ni écarté est refusé, pas compté en silence.
+
+| famille | n | dans | biais (moyenne, médiane) | écart-type | loi |
+|---|---|---|---|---|---|
+| IR, barème et paramètres | 7 | 7 | +0,5 %, −3,3 % | 9,8 % | propre |
+| Prestations | 2 | 1 | +72,3 % | 134 % | repli |
+| Cotisations, CSG et allègements | 2 | 1 | +13,5 % | 38,0 % | repli |
+| Impôts de production | 3 | 3 | −9,4 %, −11,8 % | 9,4 % | propre |
+| IS et contributions | 2 | 2 | +23,6 % | 6,5 % | repli |
+| **Ensemble** | 16 | 14 (64 à 97 %) | +12,1 %, −2,5 % | 44,8 % | |
+
+Les seuls aveugles : 5 sur 6 (44 à 97 %), biais moyen +29,6 %, médian +6,0 %.
+
+**La loi tirable** porte sur ln(simulé / publié), une Student prédictive par famille
+(μ + s·√(1 + 1/n)·T(n − 1)), avec le repli sur l'ensemble sous trois cas. Le module
+l'expose (`loi_erreur.loi(famille)`) ; le Monte-Carlo n'est pas branché dessus : c'est au
+propriétaire de le décider. Un test sur un registre synthétique tient les nombres (biais,
+dispersion, Wilson, quantiles, repli) ; la Student est codée à la main, scipy étant absent,
+et testée contre les tables.
+
+**Ce qui se lit avec réserve.** L'art. 2 du PLF 2027 compte sur sa révision, écrite après
+l'annexe ; son enregistrement aveugle, hors (−30,3 %), reste noté et le rapport donne la
+variante : 13 sur 16, et 5 aveugles sur 7. Le choix par défaut est à confirmer. La loi
+mêle aveugles et connus, et les connus sont peut-être optimistes. L'ensemble est tiré par
+la prime d'activité (+167 %) et les allègements (+40 %). Les tolérances vont de ±15 à
+±40 % : le taux dans la tolérance n'est pas homogène. Trois cas d'impôts de production
+donnent une Student à deux degrés de liberté, de variance infinie.

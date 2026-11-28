@@ -1471,6 +1471,27 @@ def cmd_chiffrage_revise(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_chiffrage_loi_erreur(args: argparse.Namespace) -> int:
+    """The L2 error law by instrument family, read on the graded cases (but 30)."""
+    from impots import loi_erreur
+    from impots import preregistration as chiffrages_module
+
+    directory = Path(args.dir) if args.dir else None
+    try:
+        commit = chiffrages_module.head_commit()
+    except chiffrages_module.ChiffrageError:
+        commit = None
+    try:
+        payload = loi_erreur.construire(directory, commit=commit)
+    except (loi_erreur.LoiErreurError, chiffrages_module.ChiffrageError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    sortie = Path(args.out) if args.out else loi_erreur.SORTIE
+    for path in loi_erreur.ecrire(payload, sortie):
+        print(f"  -> {path}")
+    return 0
+
+
 def cmd_chiffrage_report(args: argparse.Namespace) -> int:
     from impots import preregistration as chiffrages_module
 
@@ -2593,6 +2614,13 @@ def build_parser() -> argparse.ArgumentParser:
     reviser.add_argument("--raison", required=True)
     reviser.add_argument("--dir")
     reviser.set_defaults(func=cmd_chiffrage_revise)
+
+    loi_parser = chiffrage_actions.add_parser(
+        "loi-erreur", help="the L2 error law by instrument family, from the graded cases, "
+                           "into reports/verification/loi_erreur_l2.json and .md (but 30)")
+    loi_parser.add_argument("--out", help="the output path, without its suffix")
+    loi_parser.add_argument("--dir")
+    loi_parser.set_defaults(func=cmd_chiffrage_loi_erreur)
 
     reporter = chiffrage_actions.add_parser(
         "report", help="regenerate reports/chiffrages.md")
