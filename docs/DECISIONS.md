@@ -44897,3 +44897,39 @@ la révision de l'ASF du 1er novembre reste dans les deux passes ; de novembre �
 la réforme combine ce taux avec la BMAF d'avant juillet. Les aides au logement de J3 sont
 retirées jusqu'au 2022-09-30 (OpenFisca ne porte pas de révision en octobre 2022). Les
 pronostics de D-709 ne changent pas.
+
+## D-712 — Les juges par décile notés : J3 tient, J4 manque, de trois fois et demie
+
+**Ce qui a été fait.** La figure 3a du dossier sur les réformes de 2022 (*France, portrait
+social* 2023, Insee, dossier 7666909, fichier `FPORSOC23-D1.xlsx`, manifesté) a été ouverte
+après le commit et la poussée des chiffres du modèle (e17a1ca). Elle sépare les deux
+mesures. Sa note ne dit pas l'année des euros : 2022, déduit des sources (ERFS 2020
+actualisée 2022, Ines 2022). Le verdict est celui que D-709 et D-710 ont codé, sans rien
+changer : `scripts/juges_deciles_b30.py rapport`, `reports/verification/juges_deciles_b30/`.
+
+| juge | G1, ensemble (€) | G2 dans | G3 | G4 | verdict |
+|---|---|---|---|---|---|
+| J3, juillet 2022 | 42,7 contre 50 (−15 %) | 10 sur 10 | 3 sur 3 | D1 / D1-D2 | **tient** |
+| J4, ASF, novembre 2022 | 70,3 contre 20 (+252 %) | 1 sur 10 | 1 sur 3 | D3 / D1 | **manque** |
+
+**J3** tient sur les quatre grandeurs, avec le pronostic de D-709 (« dans de peu, sous le
+juge ») : D1–D3 portent 63 % du gain contre 61 %, D8–D10 6 % contre 8 %. Le modèle est
+sous le juge partout sauf en D1, ce que l'AAH, l'Asi et l'AEEH manquantes laissaient
+attendre. Il est « aveugle avec réserve » (D-709).
+
+**J4 manque**, du côté que D-710 annonçait (au-dessus), mais d'un ordre de grandeur que rien
+n'annonçait : trois fois et demie l'effet de l'ensemble, et un gain étalé jusqu'au milieu
+de la distribution (D4–D7 38 % contre 24 %), quand le juge le met au tout bas. La cause
+dite d'avance est la plus probable : sans l'imputation des ménages, les pensions
+alimentaires sont nulles, et l'ASF va à tous les parents isolés, au lieu des seuls qui
+n'en reçoivent pas. Ce n'est pas vérifié, et le juge reste manqué. Un contrôle hors juge
+reste à faire : le nombre de bénéficiaires de l'ASF dans la population, contre celui de
+la Cnaf.
+
+**Ce qui se lit de J4 pour les études.** Toute mesure qui passe par l'ASF, ou par une
+prestation dont l'éligibilité dépend d'une pension alimentaire reçue, est surestimée et mal
+placée dans la distribution. Les programmes de 2027 qui touchent l'ASF sont à relire sous
+cet angle.
+
+**Le compte des juges par décile.** Deux notés, un tient ; J1 et J5 refusés (D-710), J2 en
+attente (D-709).

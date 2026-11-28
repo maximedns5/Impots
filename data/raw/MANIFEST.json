@@ -2859,6 +2859,15 @@
       "licence": "securite-sociale.fr — publication officielle",
       "description": "PLFSS 2025, annexe 9, « Fiches d'évaluation préalable des articles du projet de loi » (172 p.), projet n° 325. URL relevée sur la page « Années passées > LFSS 2025 » de securite-sociale.fr (lien « Consulter l'annexe 9 »). ATTENTION : métadonnées du PDF datées du 27 novembre 2024, après le dépôt du 10 octobre ; le tableau de l'art. 6 porte une colonne « 2024 (rectificatif) ». Manifestée le 2026-11-28, APRÈS le push des sept enregistrements du but 30 (D-702, 657ae1b).\nComparateur du cas plfss2025_art_6 : fiche p. 24-34 imprimées (PDF + 2), tableau « Impact financier en droits constatés » p. 28-29 imprimées (p. 30-31 du PDF). Voir docs/triage_retro/fiches_b30.md.",
       "quarantined": false
+    },
+    "insee_pfs2023_dossier_reformes_2022_FPORSOC23-D1.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/7666909/FPORSOC23-D1.xlsx",
+      "sha256": "cbc0e8f540b371857bdb31010fec3650333318e041795010cb123c1f32d638e6",
+      "bytes": 47303,
+      "downloaded": "2026-11-28",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, France, portrait social, édition 2023, dossier « bilan des réformes de 2022 » (page https://www.insee.fr/fr/statistiques/7666909), fichier des données des figures (lien de téléchargement unique de la page, fichier d'origine FPORSOC23-D1.xlsx ; onglets Figure 1 à Figure 6b). Juges J3 et J4 du but 30 : onglet « Figure 3a ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J3 et J4 (e17a1ca).",
+      "quarantined": false
     }
   }
 }
