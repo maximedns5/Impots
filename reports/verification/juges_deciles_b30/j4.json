@@ -1,0 +1,325 @@
+{
+ "commit": "dcba78b319eb19e14968cb5bc3694425e5e56db7",
+ "juge": "j4",
+ "mesure": "ASF relevée de 50 % au 1er novembre 2022, année pleine",
+ "figure": "PFS 2023, fig. 3a",
+ "annee_loi": 2022,
+ "annee_population": 2022,
+ "alternative": false,
+ "vieillissement": {
+  "jeu": "insee_constate",
+  "source": "Insee, constaté : salaires par tête, D11 sur l'emploi intérieur salarié (comptes nationaux base 2020, tableaux 6.205 et 6.210) ; prix, IPC hors tabac, ensemble des ménages, France (BDM 001768695)",
+  "de": 2024,
+  "vers": 2022,
+  "salaires": {
+   "2023": 0.046620701783021135,
+   "2024": 0.026386633280596428
+  },
+  "prix": {
+   "2023": 0.048,
+   "2024": 0.018000000000000002
+  },
+  "facteur_salaires": 0.9308928439626207,
+  "facteur_prix": 0.9373265945800026,
+  "colonnes": {
+   "salaire_brut_annuel": "wage",
+   "pension_annuelle": "price",
+   "chomage_annuel": "wage",
+   "loyer_mensuel": "price",
+   "revenu_non_salarie_annuel": "wage"
+  }
+ },
+ "menages": 20000,
+ "surcharges": {
+  "reference": [
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.asf.montant_asf.orphelin_assimile_seul_parent",
+    "debut": "2022-01-01",
+    "fin": "2022-12-31",
+    "pose": 0.422,
+    "origine_au_debut": 0.2813
+   },
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.asf.montant_asf.orphelin_assimile_deux_parents",
+    "debut": "2022-01-01",
+    "fin": "2022-12-31",
+    "pose": 0.5625,
+    "origine_au_debut": 0.375
+   }
+  ],
+  "reforme": [
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.asf.montant_asf.orphelin_assimile_seul_parent",
+    "debut": "2022-01-01",
+    "fin": "2022-12-31",
+    "pose": 0.2813,
+    "origine_au_debut": 0.2813
+   },
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.asf.montant_asf.orphelin_assimile_deux_parents",
+    "debut": "2022-01-01",
+    "fin": "2022-12-31",
+    "pose": 0.375,
+    "origine_au_debut": 0.375
+   }
+  ]
+ },
+ "temoins": [
+  {
+   "menage": {
+    "adults": [
+     {
+      "salaire_brut_annuel": 0,
+      "annee_naissance": 1985
+     }
+    ],
+    "children": [
+     {
+      "annee_naissance": 2014
+     },
+     {
+      "annee_naissance": 2009
+     }
+    ],
+    "parent_isole": true
+   },
+   "variable": "asf",
+   "reference": 4343.46875,
+   "reforme": 2895.302978515625
+  }
+ ],
+ "totaux": {
+  "asf": {
+   "reference_md": 8.479442894550418,
+   "reforme_md": 5.652292397389923
+  },
+  "rsa": {
+   "reference_md": 11.253562738032954,
+   "reforme_md": 11.253562738032954
+  },
+  "ppa": {
+   "reference_md": 9.995519125126286,
+   "reforme_md": 9.995519125126286
+  },
+  "aide_logement": {
+   "reference_md": 13.168326339098572,
+   "reforme_md": 13.168326339098572
+  },
+  "revenu_disponible": {
+   "reference_md": 1193.655423844032,
+   "reforme_md": 1190.8424085359682
+  },
+  "revenu_disponible_droit": {
+   "reference_md": 1205.6368486478088,
+   "reforme_md": 1202.8238333397446
+  }
+ },
+ "duree_s": 122.4,
+ "sens": "gain = revenu_disponible − revenu_disponible_reform (la loi avec la mesure, moins la loi sans)",
+ "decisions": [
+  "D-709"
+ ],
+ "note": "noté : `servi_au_champ` ; le reste est rapporté, non noté",
+ "servi_au_champ": {
+  "menages": 19029,
+  "personnes": 63990142.156512976,
+  "ensemble": 70.34757820333242,
+  "deciles": [
+   109.84113403795615,
+   103.84931629413761,
+   145.04756558332397,
+   104.32042693806216,
+   66.74066005123485,
+   56.87931481671139,
+   36.68792638691802,
+   40.047001295970574,
+   26.18780776406867,
+   13.916859583262347
+  ],
+  "parts": {
+   "D1-D3": 0.5099201575696664,
+   "D4-D7": 0.3761500393684233,
+   "D8-D10": 0.11392980306191045
+  },
+  "decile_max": 3,
+  "pct_niveau_de_vie": [
+   1.1373057083687248,
+   0.7554282472614156,
+   0.8720289214716969,
+   0.5440967499093293,
+   0.30770923700374175,
+   0.2326443155717964,
+   0.1329692700537447,
+   0.1270217250744249,
+   0.06979755873840222,
+   0.02499464754368079
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9658.013076845004,
+   13747.078782215647,
+   16633.343460504908,
+   19173.13914399352,
+   21689.521153511323,
+   24449.045607201977,
+   27591.282085017967,
+   31527.678649070564,
+   37519.66148589705,
+   55679.35918656649
+  ],
+  "cout_md": 2.5562442512420485,
+  "gagnants_menages": 2302212.7525831806
+ },
+ "droit_au_champ": {
+  "menages": 19029,
+  "personnes": 63990142.156512976,
+  "ensemble": 70.34757820333243,
+  "deciles": [
+   103.05047562276476,
+   105.43687321466037,
+   146.62678406046425,
+   106.35192307468853,
+   65.98212782723068,
+   59.47407239611735,
+   36.44018488979364,
+   40.02499384344066,
+   25.615222381432613,
+   14.502685522793533
+  ],
+  "parts": {
+   "D1-D3": 0.5047781605576125,
+   "D4-D7": 0.38130244627205395,
+   "D8-D10": 0.11391939317033349
+  },
+  "decile_max": 3,
+  "pct_niveau_de_vie": [
+   0.9760069790945058,
+   0.7399020500364035,
+   0.8626384694097617,
+   0.5464230205419077,
+   0.3020980525949228,
+   0.24232014014766287,
+   0.13177136339621676,
+   0.12670507039375237,
+   0.06818716939146102,
+   0.02603392931510606
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   10558.374871291417,
+   14250.11232358024,
+   16997.47800034815,
+   19463.29475087185,
+   21841.295321325622,
+   24543.59442012355,
+   27654.100216162642,
+   31589.101934956372,
+   37566.04447733589,
+   55706.8637133405
+  ],
+  "cout_md": 2.5562442512420485,
+  "gagnants_menages": 2302212.7525831806
+ },
+ "servi_au_champ_avec_les_etudiants": {
+  "menages": 19416,
+  "personnes": 65103827.29197213,
+  "ensemble": 71.92331481712027,
+  "deciles": [
+   111.74899033425055,
+   98.87367726483286,
+   150.6109260627412,
+   108.96048912203068,
+   69.2324959979448,
+   56.61987110653982,
+   40.33834210474719,
+   41.959588378593025,
+   26.29471654078992,
+   14.632339607602638
+  ],
+  "parts": {
+   "D1-D3": 0.5022215193328391,
+   "D4-D7": 0.3825415335029558,
+   "D8-D10": 0.1152369471642052
+  },
+  "decile_max": 3,
+  "pct_niveau_de_vie": [
+   1.208119693229028,
+   0.7308157962338192,
+   0.9175901972585212,
+   0.5743020357134961,
+   0.3219408324989969,
+   0.23327547288560338,
+   0.14712316511437407,
+   0.1337850519310549,
+   0.07035701564502927,
+   0.0263617805875817
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9249.82772489794,
+   13529.220054406014,
+   16413.746192224,
+   18972.680287762058,
+   21504.726648229844,
+   24271.67777484511,
+   27418.076598194457,
+   31363.43543090044,
+   37373.26874899596,
+   55505.88496474903
+  ],
+  "cout_md": 2.6524307655975905,
+  "gagnants_menages": 2379832.872360091
+ },
+ "servi_champ_complet": {
+  "menages": 20000,
+  "personnes": 67267876.2313524,
+  "ensemble": 73.81958543245057,
+  "deciles": [
+   115.81738528571728,
+   97.2498073190158,
+   154.51871432283284,
+   111.19138080966712,
+   73.71448722720332,
+   60.63450730798727,
+   39.77224416290414,
+   43.60888309236466,
+   25.848162345205747,
+   15.882689006423949
+  ],
+  "parts": {
+   "D1-D3": 0.4979231318757864,
+   "D4-D7": 0.3864776924023464,
+   "D8-D10": 0.11559917572186712
+  },
+  "decile_max": 3,
+  "pct_niveau_de_vie": [
+   1.2675892758789438,
+   0.7231402107748651,
+   0.9465893284869097,
+   0.5886244670910669,
+   0.3440749849968276,
+   0.25090947203622893,
+   0.14561735660572342,
+   0.13962168219988397,
+   0.06945404099182936,
+   0.028717660111938978
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9136.822746106758,
+   13448.26437113902,
+   16323.73297191356,
+   18890.037201335796,
+   21423.960020773662,
+   24165.890118023217,
+   27312.845865340274,
+   31233.603839505166,
+   37216.21085841002,
+   55306.347886682226
+  ],
+  "cout_md": 2.813015308063921,
+  "gagnants_menages": 2525758.6975406846
+ },
+ "hors_champ_menages": {
+  "dom": 584,
+  "pr_etudiante_probable": 404,
+  "revenu_negatif": 0
+ },
+ "verdict": "juge non lu : `juges_deciles_publies.json` est vide"
+}

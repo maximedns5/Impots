@@ -1,0 +1,900 @@
+{
+ "commit": "dcba78b319eb19e14968cb5bc3694425e5e56db7",
+ "juge": "j3",
+ "mesure": "revalorisation anticipée du 1er juillet 2022",
+ "figure": "PFS 2023, fig. 3a",
+ "annee_loi": 2022,
+ "annee_population": 2022,
+ "alternative": false,
+ "vieillissement": {
+  "jeu": "insee_constate",
+  "source": "Insee, constaté : salaires par tête, D11 sur l'emploi intérieur salarié (comptes nationaux base 2020, tableaux 6.205 et 6.210) ; prix, IPC hors tabac, ensemble des ménages, France (BDM 001768695)",
+  "de": 2024,
+  "vers": 2022,
+  "salaires": {
+   "2023": 0.046620701783021135,
+   "2024": 0.026386633280596428
+  },
+  "prix": {
+   "2023": 0.048,
+   "2024": 0.018000000000000002
+  },
+  "facteur_salaires": 0.9308928439626207,
+  "facteur_prix": 0.9373265945800026,
+  "colonnes": {
+   "salaire_brut_annuel": "wage",
+   "pension_annuelle": "price",
+   "chomage_annuel": "wage",
+   "loyer_mensuel": "price",
+   "revenu_non_salarie_annuel": "wage"
+  }
+ },
+ "menages": 20000,
+ "surcharges": {
+  "reference": [],
+  "reforme": [
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minima_sociaux.ppa.pa_m.montant_de_base",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 563.68,
+    "origine_au_debut": 586.23
+   },
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minima_sociaux.rsa.rsa_m.montant_de_base_du_rsa",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 575.52,
+    "origine_au_debut": 598.54
+   },
+   {
+    "chemin": "prestations_sociales.prestations_familiales.bmaf.bmaf",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 422.28,
+    "origine_au_debut": 439.17
+   },
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minimum_vieillesse.aspa.montant_maximum_annuel.personnes_seules",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 11001.44,
+    "origine_au_debut": 11441.5
+   },
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minimum_vieillesse.aspa.montant_maximum_annuel.couples",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 17079.77,
+    "origine_au_debut": 17762.96
+   },
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minimum_vieillesse.aspa.plafond_ressources.personnes_seules",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 11001.44,
+    "origine_au_debut": 11441.5
+   },
+   {
+    "chemin": "prestations_sociales.solidarite_insertion.minimum_vieillesse.aspa.plafond_ressources.couples",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 17079.77,
+    "origine_au_debut": 17762.96
+   },
+   {
+    "chemin": "prestations_sociales.prestations_etat_de_sante.invalidite.aah.montant",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 919.86,
+    "origine_au_debut": 956.65
+   },
+   {
+    "chemin": "prestations_sociales.prestations_etat_de_sante.invalidite.asi.plafond_ressource_seul",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 9772.8,
+    "origine_au_debut": 10163.71
+   },
+   {
+    "chemin": "prestations_sociales.prestations_etat_de_sante.invalidite.asi.plafond_ressource_couple",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 17102.4,
+    "origine_au_debut": 17786.49
+   },
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.aeeh.complement_allocation.categorie_6",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 1146.69,
+    "origine_au_debut": 1192.55
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.accession.formule.c_forfait_charges.cas_general",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 54.22,
+    "origine_au_debut": 56.12
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.accession.formule.c_forfait_charges.par_personne_supplementaire",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 12.29,
+    "origine_au_debut": 12.72
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.c_forfait_charges.cas_general",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 54.22,
+    "origine_au_debut": 56.12
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.c_forfait_charges.par_personne_supplementaire",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 12.29,
+    "origine_au_debut": 12.72
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.autres_personnes.couple",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 264.4,
+    "origine_au_debut": 273.65
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.autres_personnes.personne_isolee",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 170.12,
+    "origine_au_debut": 176.07
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.etudiants_en_chambre.couple",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 131.0,
+    "origine_au_debut": 135.59
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.etudiants_en_chambre.personne_isolee",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 84.14,
+    "origine_au_debut": 87.08
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.etudiants_en_chambre_rehabilitee.couple",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 264.4,
+    "origine_au_debut": 273.65
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.etudiants_en_chambre_rehabilitee.personne_isolee",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 170.12,
+    "origine_au_debut": 176.07
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.personnes_agees.couple",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 320.73,
+    "origine_au_debut": 331.96
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.al.formule.l_plafonds_loyers.personnes_agees.personne_isolee",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 206.4,
+    "origine_au_debut": 213.62
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_ou_isole_avec_1_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 557.88,
+    "origine_au_debut": 577.41
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_ou_isole_avec_2_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 597.04,
+    "origine_au_debut": 617.94
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_ou_isole_avec_3_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 636.35,
+    "origine_au_debut": 658.62
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_ou_isole_avec_4_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 686.37,
+    "origine_au_debut": 710.39
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_ou_isole_par_enfant_en_plus",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 71.19,
+    "origine_au_debut": 73.68
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.menage_seul",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 523.21,
+    "origine_au_debut": 541.52
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_1.personne_isolee_sans_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 446.3,
+    "origine_au_debut": 461.92
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_ou_isole_avec_1_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 507.87,
+    "origine_au_debut": 525.65
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_ou_isole_avec_2_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 543.65,
+    "origine_au_debut": 562.68
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_ou_isole_avec_3_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 579.29,
+    "origine_au_debut": 599.57
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_ou_isole_avec_4_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 617.27,
+    "origine_au_debut": 638.87
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_ou_isole_par_enfant_en_plus",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 64.34,
+    "origine_au_debut": 66.59
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.menage_seul",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 476.32,
+    "origine_au_debut": 492.99
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_2.personne_isolee_sans_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 408.14,
+    "origine_au_debut": 422.42
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_ou_isole_avec_1_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 478.02,
+    "origine_au_debut": 494.75
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_ou_isole_avec_2_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 509.57,
+    "origine_au_debut": 527.4
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_ou_isole_avec_3_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 541.1,
+    "origine_au_debut": 560.04
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_ou_isole_avec_4_enfants",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 576.57,
+    "origine_au_debut": 596.75
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_ou_isole_par_enfant_en_plus",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 59.71,
+    "origine_au_debut": 61.8
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.menage_seul",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 450.57,
+    "origine_au_debut": 466.34
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.foyer.apl.formule.e_equiv_loyers_eligible.zone_3.personne_isolee_sans_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 387.4,
+    "origine_au_debut": 400.96
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.cas_colocataires.beneficiaire_isole",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 27.1,
+    "origine_au_debut": 28.05
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.cas_colocataires.couple_sans_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 54.22,
+    "origine_au_debut": 56.12
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.cas_colocataires.majoration_par_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 12.29,
+    "origine_au_debut": 12.72
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.cas_general.cas_general",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 54.22,
+    "origine_au_debut": 56.12
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.cas_general.majoration_par_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 12.29,
+    "origine_au_debut": 12.72
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.dom.cas_general",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 36.4,
+    "origine_au_debut": 37.67
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.dom.majoration_par_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 9.36,
+    "origine_au_debut": 9.69
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.dom_colocataires.beneficiaire_isole",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 18.72,
+    "origine_au_debut": 19.38
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.dom_colocataires.couple_sans_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 36.4,
+    "origine_au_debut": 37.67
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.c_forfait_charges.dom_colocataires.majoration_par_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 9.36,
+    "origine_au_debut": 9.69
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_1.couples",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 359.49,
+    "origine_au_debut": 372.07
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_1.majoration_par_enf_supp",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 58.95,
+    "origine_au_debut": 61.01
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_1.personnes_seules",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 298.07,
+    "origine_au_debut": 308.5
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_1.un_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 406.3,
+    "origine_au_debut": 420.52
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_2.couples",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 317.97,
+    "origine_au_debut": 329.1
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_2.majoration_par_enf_supp",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 52.08,
+    "origine_au_debut": 53.9
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_2.personnes_seules",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 259.78,
+    "origine_au_debut": 268.87
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_2.un_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 357.8,
+    "origine_au_debut": 370.32
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_3.couples",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 295.15,
+    "origine_au_debut": 305.48
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_3.majoration_par_enf_supp",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 47.43,
+    "origine_au_debut": 49.09
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_3.personnes_seules",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 243.48,
+    "origine_au_debut": 252
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone.zone_3.un_enfant",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 330.94,
+    "origine_au_debut": 342.52
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.p0_particip_min.p0_forfait",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 35.39,
+    "origine_au_debut": 36.63
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux1pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 8002.0,
+    "origine_au_debut": 8322
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux2pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 8182.0,
+    "origine_au_debut": 8509
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux3pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 8495.0,
+    "origine_au_debut": 8834
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux4pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 8811.0,
+    "origine_au_debut": 9163
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux5pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 9124.0,
+    "origine_au_debut": 9488
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux6pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 9439.0,
+    "origine_au_debut": 9816
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux_couple",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 6709.0,
+    "origine_au_debut": 6977
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux_pac_supp",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 311.0,
+    "origine_au_debut": 323
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.cas_general.taux_seul",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 4683.0,
+    "origine_au_debut": 4870
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.r0_abattement.outre_mer.taux1pac",
+    "debut": "2022-07-01",
+    "fin": "2022-09-30",
+    "pose": 7742.0,
+    "origine_au_debut": 8051
+   },
+   {
+    "chemin": "prestations_sociales.aides_logement.allocations_logement.ressources.personnes_a_charge.plaf_de_ressources_pac_autres",
+    "debut": "2022-07-01",
+    "fin": "2022-12-31",
+    "pose": 13751.8,
+    "origine_au_debut": 14301.88
+   }
+  ]
+ },
+ "temoins": [
+  {
+   "menage": {
+    "adults": [
+     {
+      "salaire_brut_annuel": 0,
+      "annee_naissance": 1985
+     }
+    ]
+   },
+   "variable": "rsa",
+   "reference": 7013.8203125,
+   "reforme": 6875.7001953125
+  },
+  {
+   "menage": {
+    "adults": [
+     {
+      "salaire_brut_annuel": 0,
+      "annee_naissance": 1985
+     }
+    ],
+    "children": [
+     {
+      "annee_naissance": 2014
+     },
+     {
+      "annee_naissance": 2009
+     }
+    ]
+   },
+   "variable": "af",
+   "reference": 1646.7901611328125,
+   "reforme": 1614.39013671875
+  },
+  {
+   "menage": {
+    "adults": [
+     {
+      "salaire_brut_annuel": 0,
+      "pension_annuelle": 3000,
+      "annee_naissance": 1947
+     }
+    ]
+   },
+   "variable": "aspa",
+   "reference": 8221.470703125,
+   "reforme": 8001.43994140625
+  }
+ ],
+ "totaux": {
+  "ppa": {
+   "reference_md": 9.995519125126286,
+   "reforme_md": 9.452594519337444
+  },
+  "rsa": {
+   "reference_md": 11.253562738032954,
+   "reforme_md": 10.98007441983028
+  },
+  "af": {
+   "reference_md": 10.534887464071858,
+   "reforme_md": 10.326823565935317
+  },
+  "cf": {
+   "reference_md": 1.1561991893053885,
+   "reforme_md": 1.13307782684415
+  },
+  "asf": {
+   "reference_md": 6.135369414573466,
+   "reforme_md": 6.005447210937355
+  },
+  "ars": {
+   "reference_md": 1.6828119145976972,
+   "reforme_md": 1.6175454534269833
+  },
+  "paje": {
+   "reference_md": 3.0163309874627586,
+   "reforme_md": 2.9569500324398956
+  },
+  "aspa": {
+   "reference_md": 6.3860366522640595,
+   "reforme_md": 5.97125738362228
+  },
+  "aide_logement": {
+   "reference_md": 13.168326339098572,
+   "reforme_md": 12.940534404496594
+  },
+  "aah": {
+   "reference_md": 0.0,
+   "reforme_md": 0.0
+  },
+  "aeeh": {
+   "reference_md": 0.0,
+   "reforme_md": 0.0
+  },
+  "asi": {
+   "reference_md": 0.0,
+   "reforme_md": 0.0
+  },
+  "revenu_disponible": {
+   "reference_md": 1191.323070798711,
+   "reforme_md": 1189.3770669672253
+  },
+  "revenu_disponible_droit": {
+   "reference_md": 1203.3044956024876,
+   "reforme_md": 1200.8949740112055
+  }
+ },
+ "duree_s": 127.0,
+ "sens": "gain = revenu_disponible − revenu_disponible_reform (la loi avec la mesure, moins la loi sans)",
+ "decisions": [
+  "D-709"
+ ],
+ "note": "noté : `servi_au_champ` ; le reste est rapporté, non noté",
+ "servi_au_champ": {
+  "menages": 19029,
+  "personnes": 63990142.156512976,
+  "ensemble": 42.70060189215988,
+  "deciles": [
+   109.18477077302666,
+   91.72354881604501,
+   69.35248409943479,
+   58.15677820102211,
+   35.60955243673465,
+   22.955937586301403,
+   15.138560554829095,
+   12.730831675389366,
+   8.255201310163931,
+   3.9184903436053484
+  ],
+  "parts": {
+   "D1-D3": 0.6328905150654671,
+   "D4-D7": 0.30878864675846596,
+   "D8-D10": 0.05832083817606686
+  },
+  "decile_max": 1,
+  "pct_niveau_de_vie": [
+   1.141136952261909,
+   0.6708431236559389,
+   0.41803339229134456,
+   0.30396165513122003,
+   0.16435310323458227,
+   0.09394555105722682,
+   0.054887096813469656,
+   0.04038569938463076,
+   0.02200182586851894,
+   0.00703694845416792
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9568.068982132743,
+   13672.876054266311,
+   16590.178052355255,
+   19132.93246673363,
+   21666.492287589423,
+   24435.364238076392,
+   27581.273985535325,
+   31523.11800803982,
+   37520.52833931293,
+   55684.51110771549
+  ],
+  "cout_md": 1.8190421868926159,
+  "gagnants_menages": 14059939.74322103
+ },
+ "droit_au_champ": {
+  "menages": 19029,
+  "personnes": 63990142.156512976,
+  "ensemble": 52.5030817119625,
+  "deciles": [
+   128.73614203030058,
+   105.72186005167724,
+   84.10651390584758,
+   77.91353529820668,
+   47.331345489079894,
+   29.62300084386903,
+   19.757719995405083,
+   15.902338931496207,
+   10.527937643356303,
+   5.448273890463642
+  ],
+  "parts": {
+   "D1-D3": 0.6067101987876932,
+   "D4-D7": 0.33257669375932675,
+   "D8-D10": 0.0607131074529802
+  },
+  "decile_max": 1,
+  "pct_niveau_de_vie": [
+   1.2320964002597459,
+   0.7464601656434848,
+   0.4965459957710485,
+   0.40154620838818605,
+   0.21707018781703113,
+   0.120791732099011,
+   0.07147732359705394,
+   0.05035617419378436,
+   0.028030263851978023,
+   0.009780778012085161
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   10448.544610889287,
+   14163.094685774675,
+   16938.312789179774,
+   19403.379653602773,
+   21804.627325874695,
+   24524.030187420063,
+   27641.94152929843,
+   31579.720235098972,
+   37559.181386775905,
+   55703.89066934896
+  ],
+  "cout_md": 2.2529404157457913,
+  "gagnants_menages": 14069254.15759426
+ },
+ "servi_au_champ_avec_les_etudiants": {
+  "menages": 19416,
+  "personnes": 65103827.29197213,
+  "ensemble": 43.0974218832602,
+  "deciles": [
+   105.17789023344706,
+   93.62880640611499,
+   70.83698688530527,
+   58.739672425247605,
+   37.417155212564396,
+   23.881940584938555,
+   15.754292111547947,
+   13.15186877444906,
+   8.073729247501209,
+   4.345586699048277
+  ],
+  "parts": {
+   "D1-D3": 0.6256118870321792,
+   "D4-D7": 0.31505930942298654,
+   "D8-D10": 0.059328803544834295
+  },
+  "decile_max": 1,
+  "pct_niveau_de_vie": [
+   1.1476981739173189,
+   0.6960490748019359,
+   0.43277331721265055,
+   0.3102462478385077,
+   0.17420464701201174,
+   0.09845382128241029,
+   0.05747749044117999,
+   0.041939382633428716,
+   0.021606955479465225,
+   0.007831156629564472
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9164.246543536294,
+   13451.466253691597,
+   16368.150268954383,
+   18933.2418472385,
+   21478.850222626043,
+   24256.99711180768,
+   27409.498902305448,
+   31359.233132740657,
+   37366.34369971421,
+   55490.99455682775
+  ],
+  "cout_md": 1.8661772178707074,
+  "gagnants_menages": 14602340.797122115
+ },
+ "servi_champ_complet": {
+  "menages": 20000,
+  "personnes": 67267876.2313524,
+  "ensemble": 43.587381890835736,
+  "deciles": [
+   105.04805212448751,
+   94.43540509240962,
+   71.55863265867124,
+   58.39146632855352,
+   39.081259875693696,
+   25.0006570719899,
+   16.30118869421873,
+   13.343617896291999,
+   8.275189920942118,
+   4.477429819361359
+  ],
+  "parts": {
+   "D1-D3": 0.621780383643763,
+   "D4-D7": 0.3183539008255224,
+   "D8-D10": 0.05986571553071455
+  },
+  "decile_max": 1,
+  "pct_niveau_de_vie": [
+   1.1604284280465713,
+   0.7062777029271269,
+   0.43963667811512724,
+   0.30977003157930477,
+   0.18264062202768477,
+   0.10351839503714304,
+   0.05970531811142659,
+   0.0427301280448289,
+   0.022237119244107182,
+   0.008095473374209997
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9052.523153135959,
+   13370.860314721473,
+   16276.765843438625,
+   18849.940399610485,
+   21397.901212672026,
+   24150.931883188015,
+   27302.74154773988,
+   31227.657175033466,
+   37213.408041309296,
+   55307.81972089795
+  ],
+  "cout_md": 1.9460038314853758,
+  "gagnants_menages": 15179834.488262333
+ },
+ "hors_champ_menages": {
+  "dom": 584,
+  "pr_etudiante_probable": 404,
+  "revenu_negatif": 0
+ },
+ "verdict": "juge non lu : `juges_deciles_publies.json` est vide"
+}
