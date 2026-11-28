@@ -44805,3 +44805,53 @@ mêle aveugles et connus, et les connus sont peut-être optimistes. L'ensemble e
 la prime d'activité (+167 %) et les allègements (+40 %). Les tolérances vont de ±15 à
 ±40 % : le taux dans la tolérance n'est pas homogène. Trois cas d'impôts de production
 donnent une Student à deux degrés de liberté, de variance infinie.
+
+## D-709 — Quatre juges par décile de l'Insee, préenregistrés avant toute lecture
+
+**Ce qui est fixé ici, avant toute passe et toute lecture d'un résultat** (le `/goal` du but
+30 : les effets par décile de l'Insee et de la Drees jugent la colonne « qui y gagne »).
+Le brouillon entier, éditions, mesures, méthode, constructions et pronostics, est commité
+avec cette entrée : `docs/triage_retro/juges_deciles_b30.md`. Les dossiers de bilan de
+*France, portrait social* : 2022 (mesures de 2020 et 2021), 2023 (2022), 2024 (2023) ; les
+mesures de 2024 n'ont pas de juge trouvé. Sur 28 mesures, cinq se chiffrent aujourd'hui,
+par un miroir de paramètres dans l'arbre de l'année, la population ramenée par
+`insee_constate`.
+
+| juge | mesure | figure | pop. | pronostic G1 |
+|---|---|---|---|---|
+| J1 | majoration de l'ARS, 2020 | PFS 2022, fig. 6 | 2021 | dans, −10 à −20 % |
+| J3 | revalorisation anticipée, juillet 2022 | PFS 2023, fig. 3a | 2022 | dans de peu |
+| J4 | ASF relevée de 50 %, novembre 2022 | PFS 2023, fig. 3a | 2022 | dans, sens inconnu |
+| J5 | revalorisation de l'Aspa, 2020 | PFS 2022, fig. 7 | 2021 | hors de peu |
+
+**Les grandeurs et leurs tolérances, communes aux quatre.** L'effet moyen en euros par
+personne et par an sur le niveau de vie, par dixième du niveau de vie contrefactuel, au
+champ de l'Insee (France métropolitaine, logements ordinaires, hors personne de référence
+étudiante et revenus négatifs), le servi :
+
+* G1, l'effet moyen de l'ensemble : ±30 %, au moins 5 € ;
+* G2, chaque décile : max(10 €, 35 % du juge du décile) ; tenu si sept déciles sur dix y
+  sont ;
+* G3, les parts de D1–D3, D4–D7 et D8–D10 : ±10 points chacune ;
+* G4, le décile au gain le plus haut : ±1.
+
+Un juge tient si G1, G2, G3 et G4 tiennent ; chaque grandeur est rapportée, tenue ou non.
+
+**Les choix, faits par le coordinateur.** Les mesures de 2020 sur la population ramenée à
+2021, la situation que l'Insee retient (l'alternative est rapportée, non notée). J2
+(l'aide exceptionnelle de solidarité de 2020) n'est pas enregistré : il attend la
+correction de la formule des aides au logement de 2018 lue en 2020 (D-703). J3 est
+« aveugle avec réserve » : les titres de section du dossier 2023, lus pour trouver les
+mesures, disent où tombe le gain. L'AAH, l'Asi et l'AEEH, dans la mesure J3 de l'Insee et
+nulles dans la population, manquent au modèle : c'est dit, non corrigé.
+
+**Ce qui a fui, dit d'avance.** Aucun nombre par décile d'un juge enregistré. Mais la
+préparation a vu, sans le chercher : l'effet moyen de l'ensemble des mesures de 2018, 2019,
+2022 et 2023 (un résumé de moteur de recherche), deux phrases de lecture du dossier 2023
+(l'effet de l'ensemble sur le dixième le plus aisé, la fin de la taxe d'habitation), la
+moyenne des prestations exceptionnelles de 2021 et 2022 (une note de figure), et D-592.
+
+**Ce qui reste à écrire avant les passes**, sans toucher à ce qui est fixé ici : un miroir
+de paramètres daté (qui généralise `juges_passe_b28._miroir_reformed_for`), le filtre au
+champ de l'Insee, et `scripts/juges_deciles_b30.py`, qui reprend `mesurer` de
+`juges_pouvoir_b29.py` avec un verdict codé selon les règles ci-dessus.
