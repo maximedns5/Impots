@@ -44855,3 +44855,45 @@ moyenne des prestations exceptionnelles de 2021 et 2022 (une note de figure), et
 de paramètres daté (qui généralise `juges_passe_b28._miroir_reformed_for`), le filtre au
 champ de l'Insee, et `scripts/juges_deciles_b30.py`, qui reprend `mesurer` de
 `juges_pouvoir_b29.py` avec un verdict codé selon les règles ci-dessus.
+
+## D-710 — Les juges par décile : deux prêts, deux refusés, les choix d'avant le calcul
+
+**Ce qui est écrit** (D-709, l'outil, `fff96c1`). `src/impots/engine/miroir.py`, un miroir
+de paramètres daté qui refuse une feuille absente, une valeur lue inexistante, une feuille
+surchargée deux fois, un miroir sans effet et une écriture qui déborde de sa plage ;
+`scripts/juges_deciles_b30.py` (`j1`, `j3`, `j4`, `j5`, `rapport`), dont chaque passe
+refuse si un cas type témoin ne bouge pas entre les deux lois ; le verdict de D-709 codé à
+la lettre, qui lit les chiffres du juge dans `docs/triage_retro/juges_deciles_publies.json`,
+vide. Douze tests légers tiennent l'ARS de 2020 et l'ASF de 2022 à la main, les refus du
+miroir, les retraits de J3, le champ et le verdict.
+
+**Deux juges refusés avant toute passe, pas approchés.**
+
+* **J1** (la majoration de l'ARS de 2020) : le paramètre existe dans l'arbre (0,2426 BMAF,
+  du 2020-08-06 au 2021-07-31), mais aucune formule d'OpenFisca ne le lit ; le témoin ne
+  bouge pas. Le chiffrer demande d'écrire la majoration dans la formule de l'ARS : du code
+  neuf, avec sa D-entrée. Il attend.
+* **J5** (l'Aspa de 2020) : le taux légal de 2020 n'est lu sur aucun texte du dépôt (la
+  LFSS 2020, art. 81, est citée à 0,3 % dans `mesures_votees.yaml`, son texte n'est pas
+  lisible sans réseau). Il attend son texte.
+
+**Les choix d'avant le premier calcul, faits par le coordinateur.**
+
+* **Le champ.** La France métropolitaine et le revenu négatif se filtrent exactement ; les
+  logements ordinaires sont le champ de l'enquête Emploi. La personne de référence
+  étudiante n'est pas observée : elle est approchée (18 à 25 ans, inactive ou sous
+  10 600 € de salaire, la règle de `menages._etudiants`). Le noté porte l'approximation ;
+  la variante sans ce filtre est rapportée, non notée.
+* **G4 à égalité.** Le juge est arrondi à la dizaine : si deux déciles sont ex aequo au plus
+  haut, G4 tient quand le décile du modèle est à un décile au plus de l'un d'eux.
+* **Le droit** est rangé sur son propre contrefactuel, au même champ ; rapporté, non noté.
+* **Le rang** est celui du niveau de vie sans la seule mesure jugée ; l'Insee range sans
+  toutes les mesures de l'année. Le revenu disponible n'est pas élargi au chèque énergie
+  ni aux bourses.
+
+**Les limites, dites avant.** J4 : sans l'imputation des ménages, les pensions alimentaires
+sont nulles, et l'ASF va à tous les parents isolés : le modèle est attendu au-dessus. J3 :
+la révision de l'ASF du 1er novembre reste dans les deux passes ; de novembre à décembre,
+la réforme combine ce taux avec la BMAF d'avant juillet. Les aides au logement de J3 sont
+retirées jusqu'au 2022-09-30 (OpenFisca ne porte pas de révision en octobre 2022). Les
+pronostics de D-709 ne changent pas.
