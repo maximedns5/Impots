@@ -1,7 +1,7 @@
 """Les juges par décile de l'Insee (but 30, D-709) : le miroir daté, le champ, le verdict.
 
 Le miroir sur deux cas types calculés à la main : l'ARS de 2020 d'une famille de deux
-enfants, avec la majoration exceptionnelle et sans elle (la correction 28 la lit, D-714 ;
+enfants, avec la majoration exceptionnelle et sans elle (la correction 28 la lit, D-715 ;
 le témoin de J1 bouge) ; l'ASF de 2022 d'un parent
 isolé, au taux du 1er novembre ou au taux d'avant sur toute l'année (J4). Le verdict sur
 des chiffres synthétiques, chaque grandeur dedans et dehors. Le champ sur des ménages
@@ -63,7 +63,7 @@ def test_l_ars_de_2020_avec_et_sans_la_majoration(script, base):
     ressources : la BMAF d'octobre 2020, 414,40 €, fois 0,8972 + 0,9467, soit 764,11 €, plus
     la majoration de 2020, 0,2426 BMAF par enfant (décret n° 2020-985, art. 2), 201,06 € :
     965,17 € dans la loi. Le miroir de J1 la remet à zéro : 764,11 €. Le témoin bouge, de
-    201,06 € (D-714 ; jusqu'à la correction 28, la formule d'openfisca ne lisait pas
+    201,06 € (D-715 ; jusqu'à la correction 28, la formule d'openfisca ne lisait pas
     `ars_maj`, et ce témoin refusait)."""
     sans = miroir.systeme(base, script.j1_surcharges(base.parameters))
     base_ars = 414.40 * (0.8972 + 0.9467)

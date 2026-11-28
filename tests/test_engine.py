@@ -4904,7 +4904,7 @@ def test_a_case_r_person_is_refused_beside_a_rented_dwelling() -> None:
 
 
 # --------------------------------------------------------------------------- #
-# the exceptional majoration of the ARS for the rentrée 2020 (correction 28, D-714)
+# the exceptional majoration of the ARS for the rentrée 2020 (correction 28, D-715)
 # --------------------------------------------------------------------------- #
 #: The BMAF of October 2020, which the ARS of 2020 reads (from 2020-04-01), and the ARS
 #: rates of a child in primary school (6 to 10 in December) and in collège (11 to 14).

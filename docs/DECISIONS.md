@@ -45084,3 +45084,52 @@ foyers à 0,8 M (débiteur défaillant ou absent), et un tirage des pensions qui
 revenu, sont de la calibration : sous un but qui l'ouvre, avec sa D-entrée et sa source.
 Le passage de l'imputation « menages » dans les passes des juges est un choix de méthode
 à préenregistrer avant toute nouvelle notation de J4.
+
+## D-715 — La majoration de l'ARS de 2020 écrite dans le moteur ; le témoin de J1 bouge
+
+**Ce qui manquait** (D-710). Le décret n° 2020-985 du 5 août 2020 accorde « une majoration
+exceptionnelle des allocations prévues aux articles L. 543-1 à L. 543-3 du code de la
+sécurité sociale » aux familles qui les perçoivent au titre de la rentrée 2020, « pour
+chaque enfant remplissant les conditions d'attribution de ces prestations » (art. 1er) ;
+son montant « est égal à 24,26 % de la base mensuelle de calcul des allocations
+familiales » (art. 2) ; elle fait l'objet d'un versement à part (art. 3). La notice ajoute
+qu'elle « sera également mise en œuvre pour les bénéficiaires de l'ARS différentielle ».
+L'arbre d'openfisca porte le taux (`ars_maj.taux_majoration_exceptionnelle`, 0,2426 du
+2020-08-06 au 2021-07-31) ; aucune formule ne le lit.
+
+**Ce qui est lu, et comment.** Le texte sur Légifrance (JORFTEXT000042211279, le lien des
+métadonnées du paramètre), par un outil de lecture qui ne rend que des citations courtes
+et un résumé : les extraits ci-dessus sont ceux qu'il a rendus. Le texte entier des
+articles n'est pas lu mot à mot ; curl reçoit un 403. Rien de l'Insee n'est ouvert.
+
+**La correction 28** (`engine/corrections.py`). Elle enveloppe la formule `ars` d'openfisca
+pour l'année 2020 seule : le montant d'openfisca, plus le taux fois la BMAF d'octobre
+(414,40 €, celle que l'ARS lit) par enfant que la formule compte, mêmes âges et même
+autonomie financière, dès qu'une ARS est versée. La majoration est une somme par enfant à
+côté de l'allocation, non une hausse du montant dont l'ARS différentielle est retranchée
+(CSS art. R. 543-6-1) : une famille au-dessus du plafond qui touche une ARS différentielle
+reçoit la majoration entière ; celle dont la différentielle tombe sous 15 € (art.
+D. 543-2) ne touche ni l'une ni l'autre. Elle est dans `ars`, donc sous la CRDS de l'ARS.
+À partir de 2021, la formule redevient celle d'openfisca. Inscrite à `CORRECTIONS`, avec
+son test qui tue.
+
+**Les nombres, tenus par des tests** (`test_engine.py`). Un parent sans ressources, un
+enfant de 8 ans et un de 13 ans en décembre 2020 : 414,40 × (0,8972 + 0,9467) = 764,11 €,
+plus 2 × 0,2426 × 414,40 = 201,06 €, soit 965,17 € ; vu rouge sur le code d'avant
+(764,11). Le même à 42 650 € de salaire, 415,08 € au-dessus du plafond de deux enfants
+(30 883,20 €) : la différentielle d'openfisca, 349,03 €, plus 201,06 €, soit 550,10 € ;
+vu rouge. Hors de 2020, rien ne bouge : l'ARS de ce foyer en 2019, 2021 et 2024 est celle
+d'openfisca au centime (761,83 €, 764,87 €, 860,07 €). Le test qui tue : openfisca seul
+paie 764,11 € en 2020.
+
+**Le témoin de J1.** `test_l_ars_de_2020_est_la_meme_avec_et_sans_la_majoration` tenait
+la prémisse du refus de D-710 ; elle a expiré, comme en D-713. Il devient
+`test_l_ars_de_2020_avec_et_sans_la_majoration` : 965,17 € dans la loi, 764,11 € sous le
+miroir de J1, et `temoins` ne refuse plus, l'écart du témoin étant de 201,06 €. La passe
+de J1 n'a pas tourné.
+
+**Ce qui reste.** J1 reste à chiffrer, avec D-709 inchangé : construction, tolérances et
+pronostic. La lecture de la différentielle (majoration entière) est celle de la notice et
+du versement à part ; si la Cnaf l'a servie autrement, seuls les foyers près du plafond en
+changent. Le cas 8 (D-703) chiffre l'impôt, que l'ARS ne touche pas ; J1 et J5 n'ont
+jamais tourné. Aucune passe n'est relancée.

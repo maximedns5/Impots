@@ -21,7 +21,7 @@ intacte (`Reform` copie l'arbre), et refuse :
   de révision de la plage, à la veille du début et au lendemain de la fin.
 
 Un paramètre que le miroir change n'est pas une formule qui le lit : l'ARS de 2020
-d'openfisca ne lit pas `ars_maj` (D-709, J1 ; la correction 28 la lit depuis D-714). Ce que
+d'openfisca ne lit pas `ars_maj` (D-709, J1 ; la correction 28 la lit depuis D-715). Ce que
 le miroir déplace dans les montants se vérifie sur un cas type
 (`scripts/juges_deciles_b30.py`, les témoins).
 """

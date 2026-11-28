@@ -773,7 +773,7 @@ built since D-499 carries one share for every employee of the private field.
 ---
 
 **Correction 28 — the exceptional majoration of the ARS for the rentrée 2020 (décret
-n° 2020-985 du 5 août 2020, art. 1er à 3), but 30, D-714.**
+n° 2020-985 du 5 août 2020, art. 1er à 3), but 30, D-715.**
 
 « Une majoration exceptionnelle des allocations prévues aux articles L. 543-1 à L. 543-3 du
 code de la sécurité sociale » goes to the families who receive them for the rentrée 2020,
@@ -1012,7 +1012,7 @@ CORRECTIONS: tuple[Correction, ...] = (
                  "« pour chaque enfant remplissant les conditions d'attribution de ces "
                  "prestations » (art. 1er), dont le montant « est égal à 24,26 % de la base "
                  "mensuelle de calcul des allocations familiales » (art. 2)",
-        decision="D-714",
+        decision="D-715",
         kill_test="test_the_engine_alone_leaves_the_ars_majoration_of_2020_out",
     ),
 )
@@ -1226,7 +1226,7 @@ def apply_to(system: Any) -> Any:
             self.add_variable(_share_outside_the_contribution_base())
             private_base = self.get_variable(PRIVATE_CONTRIBUTION_BASE).get_formula()
             self.update_variable(_contribution_base_less_the_exempt_share(private_base))
-            # Correction 28 (but 30, D-714).
+            # Correction 28 (but 30, D-715).
             ars_formula = self.get_variable(ARS).get_formula(ARS_MAJORATION_SINCE)
             self.update_variable(_ars_majoration_of_the_rentree_2020(ars_formula))
 
