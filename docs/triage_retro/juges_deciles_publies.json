@@ -1,0 +1,107 @@
+{
+ "statut": "vide. Rempli à l'ouverture des figures, après le commit et la poussée des enregistrements (D-709) ; la passe et le rapport n'en lisent rien d'autre.",
+ "schema": {
+  "ensemble": "l'effet moyen de l'ensemble (« Ensemble »), en euros, tel que publié",
+  "deciles": "dix nombres, D1 à D10, dixièmes du niveau de vie contrefactuel, tels que publiés (arrondis à la dizaine)",
+  "euros_de": "l'année des euros, lue dans la note de la figure",
+  "serie": "l'intitulé exact de la série de la mesure dans la figure"
+ },
+ "juges": {
+  "j1": {
+   "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+   "figure": "fig. 6",
+   "serie": null,
+   "url": null,
+   "euros_de": null,
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": null,
+   "deciles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "lu_le": null,
+   "lu_par": null,
+   "note": null
+  },
+  "j3": {
+   "publication": "Insee, France, portrait social 2023 (dossier 7666909)",
+   "figure": "fig. 3a",
+   "serie": null,
+   "url": null,
+   "euros_de": null,
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": null,
+   "deciles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "lu_le": null,
+   "lu_par": null,
+   "note": null
+  },
+  "j4": {
+   "publication": "Insee, France, portrait social 2023 (dossier 7666909)",
+   "figure": "fig. 3a",
+   "serie": null,
+   "url": null,
+   "euros_de": null,
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": null,
+   "deciles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "lu_le": null,
+   "lu_par": null,
+   "note": null
+  },
+  "j5": {
+   "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+   "figure": "fig. 7",
+   "serie": null,
+   "url": null,
+   "euros_de": null,
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": null,
+   "deciles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "lu_le": null,
+   "lu_par": null,
+   "note": null
+  }
+ }
+}
