@@ -223,11 +223,17 @@ def test_g4_un_decile(script):
               juge=egal)["G4"]["tient"]
 
 
-def test_le_fichier_des_juges_est_vide(script):
+def test_le_fichier_des_juges_ne_porte_que_les_juges_ouverts(script):
+    """Vide à l'enregistrement (D-709) ; J3 et J4 remplis à l'ouverture de leur figure
+    (D-712), J1 et J5 refusés et vides (D-710). Un juge rempli dit sa source."""
     import json
 
     lus = json.loads(script.PUBLIES.read_text(encoding="utf-8"))
     assert set(lus["juges"]) == set(script.JUGES)
-    assert all(script.juge_lu(lus, k) is None for k in script.JUGES)
+    ouverts = {k for k in script.JUGES if script.juge_lu(lus, k) is not None}
+    assert ouverts == {"j3", "j4"}
+    for k in ouverts:
+        juge = lus["juges"][k]
+        assert juge["serie"] and juge["url"] and juge["lu_le"] and juge["note"]
     plein = {"juges": {"j4": {"ensemble": 1.0, "deciles": list(np.arange(10.0))}}}
     assert script.juge_lu(plein, "j4") is not None

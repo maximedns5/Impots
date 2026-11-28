@@ -45012,3 +45012,16 @@ cet angle.
 
 **Le compte des juges par décile.** Deux notés, un tient ; J1 et J5 refusés (D-710), J2 en
 attente (D-709).
+
+## D-713 — Un test dont la prémisse a expiré : le fichier des juges n'est plus vide
+
+`test_le_fichier_des_juges_est_vide` (D-709) tenait que
+`docs/triage_retro/juges_deciles_publies.json` ne porte aucun chiffre : c'était vrai à
+l'enregistrement, et c'était la garde de l'aveugle. Il a échoué à la jonction de D-712,
+parce que J3 et J4 y ont été remplis à l'ouverture de leur figure, après le commit des
+chiffres du modèle. Le test est soupçonné d'abord, et c'est lui : sa prémisse a expiré, le
+code ne change pas. Il devient
+`test_le_fichier_des_juges_ne_porte_que_les_juges_ouverts` : J3 et J4 remplis, chacun avec
+sa série, son URL, sa date de lecture et sa note ; J1 et J5 vides. Aucun nombre ne change.
+La jonction (7e111e7) a été poussée avant que ce rouge soit vu : la chaîne de commandes
+passait le code de sortie de `tail`, pas celui de pytest.
