@@ -769,6 +769,35 @@ with it, which is right for the PPV and the épargne salariale taken in cash.
 
 **Blast radius:** a person with a share above zero. The wire carries none; the population
 built since D-499 carries one share for every employee of the private field.
+
+---
+
+**Correction 28 — the exceptional majoration of the ARS for the rentrée 2020 (décret
+n° 2020-985 du 5 août 2020, art. 1er à 3), but 30, D-714.**
+
+« Une majoration exceptionnelle des allocations prévues aux articles L. 543-1 à L. 543-3 du
+code de la sécurité sociale » goes to the families who receive them for the rentrée 2020,
+« pour chaque enfant remplissant les conditions d'attribution de ces prestations » (art.
+1er); its amount « est égal à 24,26 % de la base mensuelle de calcul des allocations
+familiales » (art. 2); it is paid apart, by the body that pays the allowance (art. 3). The
+notice adds that it « sera également mise en œuvre pour les bénéficiaires de l'ARS
+différentielle ». openfisca carries the rate, `ars_maj.taux_majoration_exceptionnelle`,
+0.2426 from 2020-08-06 to 2021-07-31, and no formula reads it: a family of two children of
+8 and 13 without resources had 764.11 EUR of ARS for 2020, 201.06 short.
+
+The correction wraps openfisca's `ars` for the year 2020 only: openfisca's amount, plus the
+rate times October's BMAF (414.40 EUR, the one the ARS reads) for each child the formula
+counts, the ages and the financial autonomy as openfisca reads them, whenever the family
+is paid an ARS. The majoration is a sum per child beside the allowance, not a raise of the
+amount the differential ARS (CSS art. R. 543-6-1) is cut from: a family above the ceiling
+that is paid a differential ARS has the majoration in full; one whose differential falls
+under the 15 EUR minimum (art. D. 543-2) is paid no ARS and no majoration. It is inside
+`ars`, so the CRDS on the ARS bears on it, and everything that reads `ars` moves with it.
+From 2021, `formula_2021_01_01` is openfisca's formula again: the rate stops on 2021-07-31,
+and reading it in October 2021 would fail.
+
+**Blast radius:** the ARS of 2020, and nothing else. Before 2020 and from 2021 the formula
+is openfisca's own, measured equal on a family of two children in 2019, 2021 and 2024.
 """
 
 from __future__ import annotations
@@ -975,6 +1004,16 @@ CORRECTIONS: tuple[Correction, ...] = (
                  "d'invalidité »",
         decision="D-203",
         kill_test="test_the_engine_alone_leaves_the_mva_of_a_spouse_out_of_the_aspa",
+    ),
+    Correction(
+        name="ars_majoration_exceptionnelle_de_la_rentree_2020",
+        citation="CSS art. L. 543-1 ; décret n° 2020-985 du 5 août 2020 — « Une majoration "
+                 "exceptionnelle des allocations prévues aux articles L. 543-1 à L. 543-3 » "
+                 "« pour chaque enfant remplissant les conditions d'attribution de ces "
+                 "prestations » (art. 1er), dont le montant « est égal à 24,26 % de la base "
+                 "mensuelle de calcul des allocations familiales » (art. 2)",
+        decision="D-714",
+        kill_test="test_the_engine_alone_leaves_the_ars_majoration_of_2020_out",
     ),
 )
 
@@ -1187,6 +1226,9 @@ def apply_to(system: Any) -> Any:
             self.add_variable(_share_outside_the_contribution_base())
             private_base = self.get_variable(PRIVATE_CONTRIBUTION_BASE).get_formula()
             self.update_variable(_contribution_base_less_the_exempt_share(private_base))
+            # Correction 28 (but 30, D-714).
+            ars_formula = self.get_variable(ARS).get_formula(ARS_MAJORATION_SINCE)
+            self.update_variable(_ars_majoration_of_the_rentree_2020(ars_formula))
 
     return BenefitCorrections(system)
 
@@ -2446,3 +2488,54 @@ def _contribution_base_less_the_exempt_share(openfisca_formula: Any) -> Any:
             return montant * (1.0 - share)
 
     return assiette_cotisations_sociales_prive
+
+
+#: The ARS and the year of its exceptional majoration (correction 28): the rate is dated
+#: 2020-08-06 to 2021-07-31 in openfisca's tree, and the ARS of a year reads October's.
+ARS = "ars"
+ARS_MAJORATION_SINCE = "2020-01-01"
+
+
+def _ars_majoration_of_the_rentree_2020(openfisca_formula: Any) -> Any:
+    """`ars`, with the exceptional majoration of the rentrée 2020 (correction 28): for 2020,
+    openfisca's amount plus 24.26 % of October's BMAF for each child the formula counts,
+    whenever an ARS is paid; from 2021, openfisca's formula again."""
+    from numpy import logical_not as not_
+    from openfisca_core.model_api import YEAR, Variable
+    from openfisca_core.periods import Period
+    from openfisca_france.entities import Famille
+    from openfisca_france.model.prestations.prestations_familiales.base_ressource import (
+        nb_enf,
+    )
+
+    class ars(Variable):  # openfisca's naming
+        value_type = float
+        entity = Famille
+        label = ("Allocation de rentrée scolaire, avec la majoration exceptionnelle de la "
+                 "rentrée 2020 (décret n° 2020-985)")
+        reference = "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000042211279"
+        definition_period = YEAR
+
+        def formula_2020_01_01(famille, period, parameters):
+            montant = openfisca_formula(famille, period, parameters)
+            debut = period.start.offset("first-of", "year")
+            octobre = Period(("month", debut.offset(9, "month"), 1))
+            decembre = Period(("month", debut.offset(11, "month"), 1))
+            p = parameters(octobre).prestations_sociales.prestations_familiales
+            regle = p.education_presence_parentale.ars
+            cond = regle.ars_cond
+            # The children openfisca's formula counts, by the same reading of the ages.
+            avant_18 = nb_enf(famille, decembre, cond.age_entree_primaire,
+                              cond.age_sortie_lycee - 1)
+            mois = famille.members("age_en_mois", decembre)
+            autonome = famille.members("autonomie_financiere", decembre)
+            a_18 = famille.sum((mois <= 12 * cond.age_sortie_lycee + 2)
+                               * (mois >= 12 * cond.age_sortie_lycee) * not_(autonome),
+                               role=Famille.ENFANT)
+            majoration = regle.ars_maj.taux_majoration_exceptionnelle * p.bmaf.bmaf
+            return montant + majoration * (avant_18 + a_18) * (montant > 0)
+
+        def formula_2021_01_01(famille, period, parameters):
+            return openfisca_formula(famille, period, parameters)
+
+    return ars

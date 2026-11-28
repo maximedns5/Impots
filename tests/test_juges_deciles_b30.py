@@ -1,8 +1,8 @@
 """Les juges par décile de l'Insee (but 30, D-709) : le miroir daté, le champ, le verdict.
 
 Le miroir sur deux cas types calculés à la main : l'ARS de 2020 d'une famille de deux
-enfants, la même avec et sans la majoration exceptionnelle, parce que la formule
-d'openfisca ne lit pas `ars_maj` (J1 refuse sur ce témoin) ; l'ASF de 2022 d'un parent
+enfants, avec la majoration exceptionnelle et sans elle (la correction 28 la lit, D-714 ;
+le témoin de J1 bouge) ; l'ASF de 2022 d'un parent
 isolé, au taux du 1er novembre ou au taux d'avant sur toute l'année (J4). Le verdict sur
 des chiffres synthétiques, chaque grandeur dedans et dehors. Le champ sur des ménages
 écrits à la main.
@@ -58,22 +58,26 @@ def _montant(systeme, menage: dict, annee: int, variable: str) -> float:
 # --------------------------------------------------------------------------- #
 
 
-def test_l_ars_de_2020_est_la_meme_avec_et_sans_la_majoration(script, base):
+def test_l_ars_de_2020_avec_et_sans_la_majoration(script, base):
     """Un enfant de 8 ans (primaire) et un de 13 ans (collège) en décembre 2020, sans
-    ressources : la BMAF d'octobre 2020, 414,40 €, fois 0,8972 + 0,9467, soit 764,11 €.
-    La majoration de 2020 (0,2426 BMAF par enfant, décret n° 2020-985) en ajouterait
-    201 € ; la formule d'openfisca ne la lit pas, et le miroir n'y change rien."""
+    ressources : la BMAF d'octobre 2020, 414,40 €, fois 0,8972 + 0,9467, soit 764,11 €, plus
+    la majoration de 2020, 0,2426 BMAF par enfant (décret n° 2020-985, art. 2), 201,06 € :
+    965,17 € dans la loi. Le miroir de J1 la remet à zéro : 764,11 €. Le témoin bouge, de
+    201,06 € (D-714 ; jusqu'à la correction 28, la formule d'openfisca ne lisait pas
+    `ars_maj`, et ce témoin refusait)."""
     sans = miroir.systeme(base, script.j1_surcharges(base.parameters))
-    a_la_main = 414.40 * (0.8972 + 0.9467)
+    base_ars = 414.40 * (0.8972 + 0.9467)
+    majoration = 2 * 0.2426 * 414.40
     menage = script._famille(2020)
-    assert _montant(base, menage, 2020, "ars") == pytest.approx(a_la_main, abs=0.01)
-    assert _montant(sans, menage, 2020, "ars") == pytest.approx(a_la_main, abs=0.01)
+    assert _montant(base, menage, 2020, "ars") == pytest.approx(base_ars + majoration,
+                                                                abs=0.01)
+    assert _montant(sans, menage, 2020, "ars") == pytest.approx(base_ars, abs=0.01)
     # Le paramètre, lui, bouge : nul sur la plage, intact au lendemain.
     assert miroir.valeur(base.parameters, script.ARS_MAJ, "2020-09-01") == 0.2426
     assert miroir.valeur(sans.parameters, script.ARS_MAJ, "2020-09-01") == 0.0
     assert miroir.valeur(sans.parameters, script.ARS_MAJ, "2021-01-01") == 0.2426
-    with pytest.raises(miroir.MiroirError, match="témoin inerte"):
-        script.temoins(script.JUGES["j1"], base, sans)
+    (temoin,) = script.temoins(script.JUGES["j1"], base, sans)
+    assert temoin["reference"] - temoin["reforme"] == pytest.approx(majoration, abs=0.01)
 
 
 def test_l_asf_de_2022_en_annee_pleine(script, base):
