@@ -45025,3 +45025,62 @@ code ne change pas. Il devient
 sa série, son URL, sa date de lecture et sa note ; J1 et J5 vides. Aucun nombre ne change.
 La jonction (7e111e7) a été poussée avant que ce rouge soit vu : la chaîne de commandes
 passait le code de sortie de `tail`, pas celui de pytest.
+
+## D-714 — J4 contrôlé hors juge : trois fois trop de foyers servis, pas trop par tête
+
+**Ce qui a été fait.** Le contrôle que D-712 laissait à faire, sans rien corriger : le juge
+reste manqué, aucune tolérance ne bouge, rien n'entre au registre. Les ménages de la passe
+de J4 (dcba78b, 20 000 ménages, population de 2024 ramenée à 2022) sont comptés, joints à
+la population par ménage. Une passe d'essai, hors rapports, refait J4 avec l'imputation
+« menages » (`runner.run(impute_menages=True)`, facteurs de la passe ; 9e8f66d, sans écart
+de `src` ni de `scripts` avec dcba78b). Les publiés : le rapport du directeur comptable de
+la Cnaf sur les comptes 2022 et 2023 (tous régimes, déjà manifestés), deux communiqués de
+la Cnaf (26 octobre 2022 ; 14 août 2025, l'étude Drees-Cnaf), manifestés ce jour.
+
+| grandeur | passe J4 | avec pensions | publié | écart J4 | écart avec |
+|---|---|---|---|---|---|
+| foyers bénéficiaires (M) | 2,53 | 1,37 | 0,80 (oct. 2022) | +216 % | +72 % |
+| masse 2022, Md€ (10 mois avant, 2 après) | 6,12 | 3,36 | 2,01 | +204 % | +67 % |
+| coût de la hausse, 2022 (M€) | 471 | 260 | 140 | +237 % | +86 % |
+| coût de la hausse, année pleine (M€) | 2 827 | 1 559 | 850 (2023) | +233 % | +83 % |
+| ASF par foyer et par an, taux d'après (€) | 3 357 | 3 386 | 3 464 (2023) | −3 % | −2 % |
+| part des familles monoparentales | 98 % | 53 % | un quart | | |
+
+La masse de 2022 du modèle est reconstruite : dix douzièmes de l'année pleine à l'ancien
+taux (5,65 Md€ ; 3,10 avec pensions) et deux douzièmes au nouveau (8,48 ; 4,66). Le
+publié par foyer est 3,04 Md€ pour 879 000 familles (juin 2023), BMAF de 2023 : il est
+un peu haut pour 2022.
+
+**Ce qui se lit.** L'écart n'est pas dans le montant : par foyer servi, le modèle est à
+3 % du publié. Il est dans le nombre, trois fois trop grand. 95 % des foyers servis sont
+parents isolés ; aucun ne reçoit de pension, la passe ne les imputant pas. L'hypothèse de
+D-710 tient pour moitié : avec les pensions imputées, 46 % des foyers servis sortent, la
+masse et le coût baissent de 45 %, l'effet moyen de l'ensemble au champ de l'Insee passe
+de 70,3 à 38,9 € par personne (rapporté, non noté). Il reste 72 % de trop, et le gain
+reste étalé : D4–D7 en portent 42 %, contre 38 % sans pensions et 24 % au juge.
+
+**Pourquoi les pensions ne sont pas dans la passe.** `juges_deciles_b30.passe` appelle
+`runner.run` sans `impute_menages`, et `imputations.exigees` ne la demande que pour un
+bouton de `MENAGES_KNOBS` ; le miroir de l'ASF n'en est pas un (le seul bouton posé est
+la bonification de la prime d'activité, à sa valeur). La formule d'OpenFisca, elle, lit
+la pension : `asf_montant` est l'ASF moins `pensions_alimentaires_percues`, par mois.
+
+**Pourquoi l'imputation n'y suffit pas.** `asf_elig` ne demande que d'être hors couple :
+ni l'enfant privé de l'aide d'un parent, ni le débiteur défaillant (89 % de la masse de
+2022 est l'ASF non récupérable pour débiteur défaillant, 5 % l'ASF complémentaire), ni le
+non-recours n'y sont. Et `menages` tire les pensions au hasard parmi les parents isolés
+(probabilité 0,456), sans lien avec le revenu ; or le non-versement est plus fréquent
+quand le parent non gardien est modeste (Drees, ER 1179, 2021, lu, non manifesté) : les
+foyers qui restent servis gardent la distribution de tous les parents isolés.
+
+**La part publiée de parents isolés recevant une pension n'est pas trouvée.** Le seul
+compte lu est celui de la 2042 : 1 202 751 déclarants des cases 1AO et 1BO, revenus 2022.
+Il ôte 1,2 M des 2,61 M ménages de parents isolés de la population, soit 1,40 M foyers
+restants, ce que l'imputation refait (elle est calée sur le même compte, de 2024) : ce
+n'est pas une vérification indépendante.
+
+**Ce qui reste à décider.** Une condition d'éligibilité à l'ASF qui ramène le nombre de
+foyers à 0,8 M (débiteur défaillant ou absent), et un tirage des pensions qui dépende du
+revenu, sont de la calibration : sous un but qui l'ouvre, avec sa D-entrée et sa source.
+Le passage de l'imputation « menages » dans les passes des juges est un choix de méthode
+à préenregistrer avant toute nouvelle notation de J4.
