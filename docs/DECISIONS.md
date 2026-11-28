@@ -45133,3 +45133,29 @@ pronostic. La lecture de la différentielle (majoration entière) est celle de l
 du versement à part ; si la Cnaf l'a servie autrement, seuls les foyers près du plafond en
 changent. Le cas 8 (D-703) chiffre l'impôt, que l'ARS ne touche pas ; J1 et J5 n'ont
 jamais tourné. Aucune passe n'est relancée.
+
+## D-716 — J1 noté : la majoration de l'ARS de 2020 tient, sur les quatre grandeurs
+
+**La figure** (*France, portrait social* 2022, dossier 6535299, figure 6, fichier
+`FPORSOC22-D2.xlsx`, manifesté), ouverte après le commit des chiffres du modèle
+(1775684), sur le moteur de D-715. La série « Majoration d'ARS, en 2020 » a sa colonne, à
+part de l'aide exceptionnelle de solidarité. Les dix dixièmes : 40, 40, 30, 20, 10, puis 0.
+
+**Un trou de la figure, et ce qui en tient lieu.** La figure ne publie pas d'effet de
+l'ensemble pour la majoration seule ; les figures 1 et 5 la regroupent avec l'AES. G1 est
+noté sur la moyenne des dix dixièmes publiés, 14 € : les dixièmes ont le même effectif,
+l'ensemble est leur moyenne, et l'arrondi à la dizaine y laisse au plus ±5 €, la taille du
+plancher de G1. Cette règle est écrite après l'ouverture de la figure ; elle ne change
+rien au verdict : G2, G3 et G4 tiennent seuls.
+
+| G1, ensemble (€) | G2 dans | G3, D1–D3 / D4–D7 / D8–D10 | G4 | verdict |
+|---|---|---|---|---|
+| 11,4 contre 14 (−2,6 €) | 9 sur 10 | 72 / 26 / 2 % contre 79 / 21 / 0 % | D2 / D1-D2 | **tient** |
+
+Le pronostic de D-709 tient : « dans, de 10 à 20 % sous le juge ; G4 en D2 ou D3 ; D8–D10
+près de zéro ». Le seul décile hors est D1 (24,5 € contre 40), où le plafond de l'ARS, lu
+sur des revenus N−2 que la population ne porte pas, et les enfants en moins (les
+allocations familiales à −18 % dans la grille) pèsent le plus.
+
+**Le compte des juges par décile.** Trois notés, deux tiennent (J1, J3), un manque (J4,
+D-712, D-714) ; J5 attend son texte, J2 la correction des aides au logement de 2020.

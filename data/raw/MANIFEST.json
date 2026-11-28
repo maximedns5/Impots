@@ -2886,6 +2886,15 @@
       "licence": "publication de la Cnaf, réutilisation avec mention de la source",
       "description": "Cnaf, communiqué de presse du 14 août 2025 sur l'étude Drees-Cnaf de la revalorisation de l'ASF : fin juin 2023, 879 000 familles et 1,4 million d'enfants, dont 39 000 familles entrées du fait de la revalorisation (+5 %), un quart des familles monoparentales, 280 € par mois en moyenne ; la masse annuelle passe de 2 à 3 Md€. Lu pour le contrôle hors juge de J4 (but 30, D-712).",
       "quarantined": false
+    },
+    "insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/6535299/FPORSOC22-D2.xlsx",
+      "sha256": "60e7b5b8d2277569f1ecf10c68052d5d29013c718d7e23d6ab588316bdf881b5",
+      "bytes": 50774,
+      "downloaded": "2026-11-28",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, France, portrait social, édition 2022, dossier « bilan des réformes de 2020 et 2021 » (page https://www.insee.fr/fr/statistiques/6535299), fichier des données des figures (lien xlsx de la page, fichier d'origine FPORSOC22-D2.xlsx ; onglets Figure 1 à Figure 8 et Figure encadré). Juge J1 du but 30 : onglet « Figure 6 », colonne « Majoration d'ARS, en 2020 ». Juge J5 : onglet « Figure 7 ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J1 (1775684).",
+      "quarantined": false
     }
   }
 }
