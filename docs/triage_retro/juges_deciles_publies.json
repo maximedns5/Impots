@@ -1,5 +1,5 @@
 {
- "statut": "j3 et j4 remplis le 2026-11-28, après le commit et la poussée des chiffres du modèle (e17a1ca) ; j1 rempli le 2026-11-28, après le commit et la poussée des chiffres du modèle pour J1 (1775684), sans « Ensemble » : la figure 6 n'en publie pas ; j5 vide (D-710).",
+ "statut": "j3 et j4 remplis le 2026-11-28, après le commit et la poussée des chiffres du modèle (e17a1ca) ; j1 rempli le 2026-11-28, après le commit et la poussée des chiffres du modèle pour J1 (1775684), sans « Ensemble » : la figure 6 n'en publie pas ; j5 rempli le 2026-12-02, après le commit et la poussée des chiffres du modèle pour J5 (2bb476f).",
  "schema": {
   "ensemble": "l'effet moyen de l'ensemble (« Ensemble »), en euros, tel que publié",
   "deciles": "dix nombres, D1 à D10, dixièmes du niveau de vie contrefactuel, tels que publiés (arrondis à la dizaine)",
@@ -82,26 +82,26 @@
   "j5": {
    "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
    "figure": "fig. 7",
-   "serie": null,
-   "url": null,
-   "euros_de": null,
+   "serie": "Revalorisation de l'Aspa, en 2020",
+   "url": "https://www.insee.fr/fr/statistiques/6535299",
+   "euros_de": "2021, déduit des sources (ERFS 2019 actualisée 2021, Ines 2021) : la note de la figure ne l'écrit pas, comme pour J1",
    "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
-   "ensemble": null,
+   "ensemble": 5.0,
    "deciles": [
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
+    20,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
-   "lu_le": null,
-   "lu_par": null,
-   "note": null
+   "lu_le": "2026-12-02",
+   "lu_par": "Claude (but 30, D-719)",
+   "note": "Source : fichier FPORSOC22-D2.xlsx (data/raw/insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx, sha256 60e7b5b8… conforme au manifeste), onglet « Figure 7 », intitulé « Figure 7 - Décomposition de l’effet des principales mesures concernant les prestations sur le niveau de vie, par dixième de niveau de vie (effet consolidé) », unité « en euros ». Colonne C, « Revalorisation de l'Aspa, en 2020 » : Inférieur à D1 20, D1 à D2 20, puis 0 jusqu'à Supérieur à D9 ; ligne « Ensemble » : 5 (publiée, pas déduite). Lecture : « les effets de la revalorisation de l'Aspa et des sous-indexations de prestations s'annulent » pour le premier dixième. Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu est positif ou nul et dont la personne de référence n’est pas étudiante. » Sources : « Insee, enquête Revenus fiscaux et sociaux 2019 (actualisée 2021), enquête Budget de famille 2017 ; Insee-Drees-Cnaf, modèle Ines 2021 en juillet 2022. » Niveau de vie élargi au chèque énergie (note de la figure). Les dixièmes sont arrondis à la dizaine, l'ensemble à l'unité près ou à 5."
   }
  }
 }

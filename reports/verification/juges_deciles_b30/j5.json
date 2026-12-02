@@ -1,6 +1,29 @@
 {
  "commit": "7ad5fdd943391bfcfbe5b412486eee28fd225322",
- "juge": "j5",
+ "juge": {
+  "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+  "figure": "fig. 7",
+  "serie": "Revalorisation de l'Aspa, en 2020",
+  "url": "https://www.insee.fr/fr/statistiques/6535299",
+  "euros_de": "2021, déduit des sources (ERFS 2019 actualisée 2021, Ines 2021) : la note de la figure ne l'écrit pas, comme pour J1",
+  "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+  "ensemble": 5.0,
+  "deciles": [
+   20,
+   20,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lu_le": "2026-12-02",
+  "lu_par": "Claude (but 30, D-719)",
+  "note": "Source : fichier FPORSOC22-D2.xlsx (data/raw/insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx, sha256 60e7b5b8… conforme au manifeste), onglet « Figure 7 », intitulé « Figure 7 - Décomposition de l’effet des principales mesures concernant les prestations sur le niveau de vie, par dixième de niveau de vie (effet consolidé) », unité « en euros ». Colonne C, « Revalorisation de l'Aspa, en 2020 » : Inférieur à D1 20, D1 à D2 20, puis 0 jusqu'à Supérieur à D9 ; ligne « Ensemble » : 5 (publiée, pas déduite). Lecture : « les effets de la revalorisation de l'Aspa et des sous-indexations de prestations s'annulent » pour le premier dixième. Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu est positif ou nul et dont la personne de référence n’est pas étudiante. » Sources : « Insee, enquête Revenus fiscaux et sociaux 2019 (actualisée 2021), enquête Budget de famille 2017 ; Insee-Drees-Cnaf, modèle Ines 2021 en juillet 2022. » Niveau de vie élargi au chèque énergie (note de la figure). Les dixièmes sont arrondis à la dizaine, l'ensemble à l'unité près ou à 5."
+ },
  "mesure": "revalorisation exceptionnelle de l'Aspa, 2020",
  "figure": "PFS 2022, fig. 7",
  "annee_loi": 2020,
@@ -306,5 +329,98 @@
   "pr_etudiante_probable": 412,
   "revenu_negatif": 0
  },
- "verdict": "juge non lu : `juges_deciles_publies.json` est vide"
+ "verdict": {
+  "G1": {
+   "modele": 10.839088036068935,
+   "juge": 5.0,
+   "ecart": 5.839088036068935,
+   "tolerance": 5.0,
+   "tient": false
+  },
+  "G2": {
+   "modele": [
+    50.283323380472766,
+    29.706011366291264,
+    12.112202746165176,
+    7.764086770802007,
+    2.925067485295324,
+    2.1664672987281643,
+    1.621621703921168,
+    0.9971405029082633,
+    0.7072677336531988,
+    0.1148086597502906
+   ],
+   "juge": [
+    20.0,
+    20.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tolerance": [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ],
+   "dans": [
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "deciles_dans": 8,
+   "tient": true
+  },
+  "G3": {
+   "tolerance_points": 10.0,
+   "groupes": {
+    "D1-D3": {
+     "modele": 0.849660874659515,
+     "juge": 1.0,
+     "ecart_points": -15.033912534048499,
+     "tient": false
+    },
+    "D4-D7": {
+     "modele": 0.13355637163852563,
+     "juge": 0.0,
+     "ecart_points": 13.355637163852563,
+     "tient": false
+    },
+    "D8-D10": {
+     "modele": 0.01678275370195942,
+     "juge": 0.0,
+     "ecart_points": 1.6782753701959419,
+     "tient": true
+    }
+   },
+   "tient": false
+  },
+  "G4": {
+   "modele": 1,
+   "juge": [
+    1,
+    2
+   ],
+   "tient": true
+  },
+  "tient": false
+ }
 }

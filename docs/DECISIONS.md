@@ -45223,3 +45223,44 @@ connu de celui qui l'enregistre.
 2021 (et l'alternative, 2020, rapportée), détachée ; les chiffres du modèle commités et
 poussés ; puis la figure 7 ouverte, `juges_deciles_publies.json` rempli, le verdict par
 `juges_deciles_b30.py rapport`, dans une nouvelle entrée.
+
+## D-719 — J5 noté : l'Aspa de 2020 manque, deux fois l'effet du juge
+
+**La figure** (*France, portrait social* 2022, dossier 6535299, figure 7, fichier
+`FPORSOC22-D2.xlsx`, sha256 conforme au manifeste), ouverte après le commit et la poussée
+des chiffres du modèle (2bb476f), sur le code de D-718 (7ad5fdd). La série
+« Revalorisation de l'Aspa, en 2020 » a sa colonne : 20 € pour les deux premiers dixièmes,
+0 ensuite ; l'ensemble est publié, 5 €. Le verdict est celui que D-709 et D-710 ont codé,
+sans rien changer (`juges_deciles_b30.py rapport`).
+
+| G1 (€) | G2 dans | G3, D1–D3 / D4–D7 / D8–D10 | G4 | verdict |
+|---|---|---|---|---|
+| 10,8 contre 5 | 8 sur 10 | 85 / 13 / 2 % contre 100 / 0 / 0 % | D1 / D1-D2 | **manque** |
+
+G1 est à +5,8 €, au-delà du plancher de 5 €. Le modèle met 50 € en D1 et 30 en D2, contre
+20 et 20 ; 12 € en D3, contre 0. G2 et G4 tiennent, G1 et G3 non. L'alternative (la
+population ramenée à 2020), rapportée : 11,4 €, le même profil. Le droit, rapporté :
+10,8 €.
+
+**Le pronostic** de D-709 disait « hors, de peu, plus probable que dans ; G1 sous le
+juge ». Le juge est manqué, mais du côté opposé, et pas de peu : le modèle donne plus du
+double de l'effet publié.
+
+**Ce qui se lit, et n'est pas vérifié.** Le montant par tête est juste : 335 € par an et
+par ménage servi, ce que la mesure donne à une personne seule (35 € par mois, moins le
+1 % de l'art. L. 161-25). L'écart est dans le nombre : la population sert l'Aspa à
+1,79 M de ménages, pour 6,42 Md€ en 2020. C'est le motif de J4 (D-714) : une prestation
+servie à tout l'éligible du modèle, sans le non-recours, que l'Insee intègre à Ines par
+ses propres hypothèses, et sur des ressources que la population connaît mal chez les
+retraités modestes (pas de patrimoine, pas de revenus de capital fins). Aucune ligne de
+la grille ne tient l'Aspa. Le contrôle hors juge que D-709 annonçait, le nombre
+d'allocataires du minimum vieillesse publié par la Drees, n'est pas fait ici : sa source
+n'est pas manifestée.
+
+**Ce qui se lit pour les études.** Une mesure qui touche l'Aspa est surestimée, et son gain
+s'étale trop haut (13 % en D4–D7 contre 0 au juge). Les programmes de 2027 qui la
+revalorisent sont à relire sous cet angle, comme ceux qui touchent l'ASF (D-712).
+
+**Le compte des juges par décile.** Quatre notés, deux tiennent (J1, J3), deux manquent
+(J4, J5) ; J2 attend la correction des aides au logement de 2020 (D-703). Aucune
+tolérance n'a bougé ; le juge reste manqué.
