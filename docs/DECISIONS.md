@@ -45180,3 +45180,46 @@ qu'elles portaient sur `main` ; aucune passe n'est relancée.
 leur annexe ; il lit maintenant les cas de l'étude, et le nombre tenu reste 44. Le site
 commité comptait 311 sources ; les annexes manifestées du but 30 en font 319. Le site est
 reconstruit (`cli site construire`) ; seul ce nombre change, sur l'étape 1 du parcours.
+
+## D-718 — J5 : le taux légal de l'Aspa de 2020 lu, avant la passe
+
+**Ce qui manquait** (D-710). J5, la revalorisation exceptionnelle de l'Aspa de 2020,
+était refusé faute du taux que la loi aurait appliqué sans elle : D-709 le voulait « lu
+dans le texte, pas dans le dossier », et le conteneur n'avait pas de réseau. L'Assemblée
+est maintenant joignable ; Légifrance renvoie une page anti-robot, et n'est pas lu.
+
+**Ce qui est lu, et manifesté.**
+
+* **Le texte** : la LFSS 2020, texte définitif (AN, T.A. n° 360, 3 décembre 2019, loi
+  n° 2019-1446), art. 81, p. 156 à 158 : « Au titre de 2020, par dérogation à l'article
+  L. 161-25 du code de la sécurité sociale, les montants des prestations et pensions […]
+  sont revalorisés de 0,3 %. Toutefois, ne sont pas concernés par cette dérogation : […]
+  5° L'allocation de solidarité aux personnes âgées mentionnée à l'article L. 815-1 ».
+  Sans la mesure, l'Aspa suit donc l'art. L. 161-25 lui-même, pas les 0,3 %.
+* **Le coefficient de l'art. L. 161-25 au 1er janvier 2020** : la moyenne des douze
+  derniers indices des prix hors tabac publiés l'avant-dernier mois avant la date, soit
+  de novembre 2018 à octobre 2019, sur celle des douze précédents. Calculé sur la série
+  001763852 de l'Insee (IPC, base 2015, ensemble des ménages, France, hors tabac) :
+  **1,01013**. Le script retient 1,010, au millième ; l'écart, 0,013 % de l'Aspa, est
+  très en dessous du plancher de G1 (5 €). La règle de l'avant-dernier mois est celle
+  du dépôt (D-298) ; elle n'est pas relue ici dans le code, que Légifrance ne sert pas.
+
+**La construction de D-709, à la lettre.** Le montant maximal et le plafond de ressources,
+personnes seules et couples, ramenés au 2020-01-01 à leur valeur de 2019 multipliée par
+1,010 : 10 522,58 € par an pour une personne seule, contre 10 418,40 € en 2019 et
+10 838,40 € dans l'arbre de 2020 ; 16 336,34 € pour un couple. Un test léger tient ces
+nombres (`test_j5_ramene_l_aspa_de_2019_au_coefficient_de_l_art_l_161_25`), rouge sur le
+code d'avant, où la passe refusait.
+
+**Ce qui ne bouge pas.** Le pronostic de D-709 (« hors, de peu, plus probable que dans ;
+G1 sous le juge ; G4 en D1 ou D2 ; G3 dans »), les tolérances communes et les choix de
+D-710. La figure 7 de *France, portrait social* 2022 n'est pas ouverte. Le fichier qui la
+porte (`FPORSOC22-D2.xlsx`) est au manifeste depuis D-716, qui n'en a lu que l'onglet de
+la figure 6 ; il est retéléchargé dans ce conteneur et reste fermé jusqu'au commit et à
+la poussée des chiffres du modèle pour J5. Le juge est aveugle : son montant n'est pas
+connu de celui qui l'enregistre.
+
+**L'ordre.** Ce commit poussé ; la passe de J5, 20 000 ménages, la population ramenée à
+2021 (et l'alternative, 2020, rapportée), détachée ; les chiffres du modèle commités et
+poussés ; puis la figure 7 ouverte, `juges_deciles_publies.json` rempli, le verdict par
+`juges_deciles_b30.py rapport`, dans une nouvelle entrée.

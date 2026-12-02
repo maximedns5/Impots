@@ -15,7 +15,8 @@ résultat de *France, portrait social* :
 * J5, la revalorisation exceptionnelle de l'Aspa de 2020 (CSS, art. D. 815-1, décret
   n° 2018-227) : la loi de 2020 contre la même loi, le montant et le plafond de l'Aspa
   ramenés à leur valeur de 2019 revalorisée au taux légal, lu dans un texte
-  (`ASPA_2020`, vide tant qu'il n'est pas lu : la passe refuse).
+  (`ASPA_2020`, 1,010, l'art. L. 161-25 dont l'art. 81 de la LFSS 2020 exclut l'Aspa,
+  D-718).
 
 Chaque passe : la population de 2024 ramenée par `insee_constate` à l'année de D-709
 (2021 pour les mesures de 2020, la situation que l'Insee retient ; `--alternative` la
@@ -97,10 +98,18 @@ J3_FEUILLES = (
 #: personne seule (lu dans l'arbre, en 2022 et en 2023) : il suit l'Aspa.
 J3_AL_COMME_ASPA = (f"{_AL}.ressources.personnes_a_charge.plaf_de_ressources_pac_autres",)
 #: J5 : le coefficient légal de 2020 appliqué aux montants de 2019, et le texte où il est
-#: lu. Vide : ni le texte de l'art. 81 de la LFSS 2020 (loi n° 2019-1446) ni celui de
-#: l'art. L. 816-2 du CSS ne sont lisibles hors réseau dans ce dépôt. Rempli avec sa
-#: source dans le commit d'un enregistrement, avant la passe.
-ASPA_2020: dict[str, Any] = {"coefficient": None, "source": None}
+#: lu (D-718). L'art. 81 de la LFSS 2020 (loi n° 2019-1446, texte définitif, AN T.A.
+#: n° 360) revalorise de 0,3 % les prestations de l'art. L. 161-25 du CSS, et en exclut
+#: l'Aspa (5°) : sans la mesure, l'Aspa suit L. 161-25, la moyenne des douze derniers
+#: indices des prix hors tabac publiés, de novembre 2018 à octobre 2019, sur celle des
+#: douze précédents. Calculée sur la série 001763852 de l'Insee : 1,01013 ; 1,010 est
+#: retenu, au millième, et l'écart de 0,013 % sur l'Aspa est dit dans D-718.
+ASPA_2020: dict[str, Any] = {
+    "coefficient": 1.010,
+    "source": "LFSS 2020, art. 81, 5° (AN T.A. n° 360) ; CSS, art. L. 161-25 ; Insee, "
+              "IPC hors tabac, série 001763852, nov. 2018-oct. 2019 sur nov. 2017-oct. 2018 "
+              "(1,01013) ; data/raw/an_lfss2020_ta0360_texte_definitif.pdf, "
+              "insee_bdm_001763852_ipc_hors_tabac_2017_2020.xml (D-718)"}
 
 
 def j1_surcharges(parametres: Any) -> list[Any]:

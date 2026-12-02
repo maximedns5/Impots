@@ -122,8 +122,18 @@ def test_j3_retire_chaque_revision_de_juillet_jusqu_a_sa_date(script, base):
     assert al and all(surcharges[c].fin == "2022-09-30" for c in al
                       if c not in script.J3_AL_COMME_ASPA)
     assert "saint_pierre_et_miquelon" not in " ".join(al)
-    with pytest.raises(miroir.MiroirError, match="n'est pas lu"):
-        script.j5_surcharges(base.parameters)
+
+
+def test_j5_ramene_l_aspa_de_2019_au_coefficient_de_l_art_l_161_25(script, base):
+    # D-718 : l'Aspa d'une personne seule, 868,20 € par mois en 2019 (10 418,40 € par an),
+    # 903,20 € en 2020 avec la revalorisation exceptionnelle ; sans elle, 10 418,40 × 1,010.
+    surcharges = {s.chemin: s for s in script.j5_surcharges(base.parameters)}
+    seule = f"{script._ASPA}.montant_maximum_annuel.personnes_seules"
+    assert surcharges[seule].valeur == 10522.58
+    assert surcharges[f"{script._ASPA}.montant_maximum_annuel.couples"].valeur == 16336.34
+    assert miroir.valeur(base.parameters, seule, "2020-06-01") == 10838.4
+    sans = miroir.systeme(base, list(surcharges.values()))
+    assert miroir.valeur(sans.parameters, seule, "2020-06-01") == 10522.58
 
 
 # --------------------------------------------------------------------------- #

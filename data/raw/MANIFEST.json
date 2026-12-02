@@ -2895,6 +2895,24 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, France, portrait social, édition 2022, dossier « bilan des réformes de 2020 et 2021 » (page https://www.insee.fr/fr/statistiques/6535299), fichier des données des figures (lien xlsx de la page, fichier d'origine FPORSOC22-D2.xlsx ; onglets Figure 1 à Figure 8 et Figure encadré). Juge J1 du but 30 : onglet « Figure 6 », colonne « Majoration d'ARS, en 2020 ». Juge J5 : onglet « Figure 7 ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J1 (1775684).",
       "quarantined": false
+    },
+    "an_lfss2020_ta0360_texte_definitif.pdf": {
+      "url": "https://www.assemblee-nationale.fr/15/pdf/ta/ta0360.pdf",
+      "sha256": "8eacf9536860f0349a05e1c5b92792786925739e51946272d24da2bd08fcb82d",
+      "bytes": 769263,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Assemblée nationale, texte adopté n° 360 (XVe législature), 3 décembre 2019 : projet de loi de financement de la sécurité sociale pour 2020, texte définitif (loi n° 2019-1446). Art. 81, p. 156-158 : la revalorisation de 0,3 % au titre de 2020, par dérogation à l'art. L. 161-25 du CSS, dont l'Aspa est exclue (5°). Juge J5 du but 30 (D-718).",
+      "quarantined": false
+    },
+    "insee_bdm_001763852_ipc_hors_tabac_2017_2020.xml": {
+      "url": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/001763852?startPeriod=2017-01&endPeriod=2020-01",
+      "sha256": "7c2bcc55120370a1fa43d17c2f1487e6ae4214c0103d150aec6476db91a43281",
+      "bytes": 5946,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, BDM, série 001763852 : indice des prix à la consommation, base 2015, ensemble des ménages, France, ensemble hors tabac, mensuel (série arrêtée), de janvier 2017 à janvier 2020 (SDMX). Le coefficient de l'art. L. 161-25 au 1er janvier 2020 : la moyenne des douze indices de novembre 2018 à octobre 2019 sur celle de novembre 2017 à octobre 2018, 1,0101. Juge J5 du but 30 (D-718).",
+      "quarantined": false
     }
   }
 }
