@@ -45264,3 +45264,43 @@ revalorisent sont à relire sous cet angle, comme ceux qui touchent l'ASF (D-712
 **Le compte des juges par décile.** Quatre notés, deux tiennent (J1, J3), deux manquent
 (J4, J5) ; J2 attend la correction des aides au logement de 2020 (D-703). Aucune
 tolérance n'a bougé ; le juge reste manqué.
+
+## D-720 — J5 contrôlé hors juge ; `make impact` sur le but 30, vert après les données
+
+**Le contrôle que D-709 annonçait pour J5**, fait sans rien corriger : le juge reste
+manqué, aucune tolérance ne bouge, rien n'entre au registre. Le site de la Drees renvoie
+une page anti-robot au conteneur ; la même série est publiée par l'Insee (« Allocataires
+du minimum vieillesse », page 2407793, champ France, source Drees, enquête au
+31 décembre), manifestée ce jour. La passe est celle de J5 (7ad5fdd, 20 000 ménages, la
+loi de 2020 sur la population ramenée à 2021).
+
+| fin 2020 | modèle | Drees | rapport |
+|---|---|---|---|
+| isolés | 1,12 M ménages d'un adulte servis | 479 200 | × 2,3 |
+| en couple | 0,67 M ménages de deux adultes ou plus | 155 500 personnes | × 4 au moins |
+| ensemble | 1,79 M ménages, au moins autant d'allocataires | 634 800 | × 2,8 au moins |
+
+Le modèle ne sort pas l'allocataire par personne : le ménage est un plancher du nombre
+d'allocataires. L'Aspa servie par ménage d'un adulte, 3 260 € par an, est vraisemblable ;
+le nombre ne l'est pas. Le rapport est de l'ordre de l'écart de G1 (× 2,2) : D-719 se lit
+par le nombre servi, comme J4 par D-714. Le non-recours à l'Aspa et les ressources des
+retraités modestes sont de la calibration, sous un but qui l'ouvre.
+
+**`make impact` au commit 0944c2e** (le propriétaire, 2 décembre : « finis le but 30 »),
+dans le worktree du but, avec les données préparées par `make data` et le manifeste
+téléchargé (le réseau de l'environnement élargi aux sources publiques). Ruff passe. La
+passe légère donne 4 912 passés, 112 sautés, **9 rouges et 24 erreurs**, tous dans
+`test_ij`, `test_ij_moteur` et `test_consommation`, et tous pour un fichier absent du
+conteneur : le rapport de la CCSS de mai 2026 et l'annexe 9 du PLFSS 2026, que
+securite-sociale.fr refuse au téléchargeur (curl les sert, empreintes conformes), et le
+bilan énergétique du SDES, dont l'hôte n'était pas autorisé. Les fichiers posés, les
+trois fichiers de tests passent, 86 sur 86. Aucun code n'a changé.
+
+Les lourds, puis les chronos : **28 lourds verts, 1 rouge**, `test_jumeau_page`, la page
+du jumeau qui charge Pyodide depuis cdn.jsdelivr.net, refusé par le réseau du conteneur.
+L'hôte autorisé, le test passe seul, dans son processus. **Les 5 chronos passent.** La
+passe légère n'est pas refaite : ses seuls rouges étaient ceux des fichiers absents.
+
+**Ce qui change d'autre.** La série de l'Insee entre au manifeste ; le site est reconstruit
+et le nombre de sources de l'étape 1 du parcours passe de 321 à 322. Aucun nombre d'étude
+ne change.

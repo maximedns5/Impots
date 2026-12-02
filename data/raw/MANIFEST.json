@@ -2913,6 +2913,15 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, BDM, série 001763852 : indice des prix à la consommation, base 2015, ensemble des ménages, France, ensemble hors tabac, mensuel (série arrêtée), de janvier 2017 à janvier 2020 (SDMX). Le coefficient de l'art. L. 161-25 au 1er janvier 2020 : la moyenne des douze indices de novembre 2018 à octobre 2019 sur celle de novembre 2017 à octobre 2018, 1,0101. Juge J5 du but 30 (D-718).",
       "quarantined": false
+    },
+    "insee_drees_allocataires_minimum_vieillesse_2005_2024.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/2407793/reve-protec-alloc-mini-vieillesse.xlsx",
+      "sha256": "60ecd4a32cc26045160c8e09716e832dc34dce7e49b25d17dea997c3d43f6cdc",
+      "bytes": 40610,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, « Allocataires du minimum vieillesse » (page https://www.insee.fr/fr/statistiques/2407793), séries 2005 à 2024 par âge, sexe et situation (isolés, en couple). Champ : France. Source : Drees, enquête sur les allocations du minimum vieillesse au 31 décembre. Fin 2020 : 634,8 milliers d'allocataires (ASV ou Aspa), dont 479,2 isolés et 155,5 en couple. Contrôle hors juge de J5, but 30 (D-720).",
+      "quarantined": false
     }
   }
 }

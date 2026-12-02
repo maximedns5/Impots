@@ -1575,6 +1575,21 @@ Les décisions à prendre avant de lancer :
 * **Le périmètre.** Les articles de dépense que le moteur sait chiffrer (les prestations)
   entrent comme les articles fiscaux, à la façon de l'art. 74 (D-298).
 
+**Où il en est** (2 décembre, D-700 à D-720 ; PR #135). Le triage revu ne donne aucun
+chiffrable de plus (D-701) ; le moteur est daté jusqu'à 2020 pour l'IR, 2020 à 2023 pour
+la CVAE (D-703, D-706). **Onze cas préenregistrés, huit notés, sept dans leur tolérance**,
+dont les deux aveugles ; le cas manqué est celui des allègements du PLFSS 2025, l'écart
+dans les bandeaux (D-711). Trois cas attendent leur annexe (PLF 2022 art. 2, PLF 2023
+art. 2 et 5), que budget.gouv.fr refuse au conteneur : à déposer par le propriétaire. La
+loi d'erreur de la première année porte sur 16 cas, 14 dans leur tolérance (64 à 97 %,
+D-708). **Quatre juges par décile notés, deux tiennent** (J1, l'ARS de 2020 ; J3, juillet
+2022), deux manquent (J4, l'ASF ; J5, l'Aspa de 2020), et pour la même raison : le montant
+par foyer est juste, le nombre servi trois fois trop grand (D-714, D-719, D-720) ; J2
+attend la correction des aides au logement de 2020. `make impact` et les lourds sont verts
+au commit 0944c2e, une fois les données du conteneur complètes (D-720). Restent au
+propriétaire : brancher le Monte-Carlo sur la loi d'erreur, le choix par défaut pour
+l'art. 2 du PLF 2027, un but de calibration pour l'Aspa et l'ASF, le merge.
+
 **Ce qui viendrait ensuite**, proposé le 8 novembre et pas encore écrit en but : la
 population des ménages sur l'ERFS 2022, que le propriétaire détient depuis D-134 et dont le
 plan de migration est complet (`docs/PHASE1C_ERFS.md`), mesurée par les juges de ce but ;
