@@ -45304,3 +45304,31 @@ passe légère n'est pas refaite : ses seuls rouges étaient ceux des fichiers a
 **Ce qui change d'autre.** La série de l'Insee entre au manifeste ; le site est reconstruit
 et le nombre de sources de l'étape 1 du parcours passe de 321 à 322. Aucun nombre d'étude
 ne change.
+
+## D-730 — Le but 31 proposé : la population des ménages sur l'ERFS 2022
+
+**La décision** (le propriétaire, 3 décembre : « rédige le but 31 sur l'ERFS 2022 »). Le
+but est écrit dans `docs/BUT.md`, à la suite du but 30, qui l'annonçait. Il est proposé,
+pas lancé : quatre décisions du propriétaire viennent d'abord (où tournent les passes, ce
+qu'on publie, remplacer l'EEC ou garder les deux populations, le millésime).
+
+**Pourquoi maintenant.** La grille de D-371 tient (D-521, D-687), mais le but 30 a noté
+deux juges par décile manqués pour la même raison : le montant par foyer est juste, le
+nombre servi trop grand, × 3 pour l'ASF (D-714), × 2,8 au moins pour l'Aspa (D-719,
+D-720). Les allègements du PLFSS 2025 manquent de −40 % (D-711). Ce sont des défauts de
+la façon dont la population pose les revenus sur les gens ; l'ERFS les observe. Le but 30
+fournit aussi ce qui manquait pour savoir si l'ERFS améliore le modèle : des cas notés,
+une loi d'erreur, des juges par décile.
+
+**La contrainte.** D-134 et D-140 tiennent sans changement : rien d'ERFS-dérivé dans
+git, aucune valeur de ligne, tout opt-in et hors CI, aucun transit par le nuage. Un
+agent dans un conteneur ne fait donc aucune passe sur l'ERFS ; il écrit le constructeur
+et ses tests sur une population factice de même schéma. Les passes tournent sur la
+machine du propriétaire. Toute sortie publique passe par `disclosure.py` et se signale
+selon la convention n° 38715.
+
+**Les numéros.** D-730 à D-769 : D-731 à D-739 pour le constructeur, D-740 à D-744 pour
+la calibration (`calibrate.py` ouvert pour ce but), D-745 à D-754 pour la mesure, D-755 à
+D-759 pour la diffusion, D-760 et la suite pour la jonction.
+
+**Ce qui ne change pas.** Aucun code, aucun nombre. Le but 30 reste ouvert sur sa PR.

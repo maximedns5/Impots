@@ -1596,3 +1596,116 @@ plan de migration est complet (`docs/PHASE1C_ERFS.md`), mesurée par les juges d
 puis une incertitude qui tire l'erreur du coût et un effet sur l'activité lu dans plusieurs
 modèles publiés, impôts des entreprises compris ; puis la dépense et les retraites des
 programmes, à leur montant annoncé et sur des projections publiées.
+
+### But 31 — La population des ménages sur l'ERFS 2022 (proposé le 3 décembre 2026, D-730)
+
+Le propriétaire, 3 décembre : « rédige le but 31 sur l'ERFS 2022 ». C'est le premier des
+buts que le but 30 annonçait. La population du projet est synthétique : l'EEC 2024, ses
+revenus imputés, puis calée sur la grille de D-371, qui tient (D-521, D-687). Mais une
+grille tenue ne fait pas des ménages vrais. Le but 30 l'a montré : **le montant par foyer
+est juste, le nombre servi est trop grand**, trois fois pour l'ASF (J4, D-714), presque
+trois fois pour l'Aspa (J5, D-719, D-720) ; et les allègements du PLFSS 2025 manquent de
+−40 % (D-711). Ce sont des défauts de la façon dont les revenus sont posés sur les gens,
+pas du barème. L'ERFS les observe : les revenus fiscaux appariés aux déclarations, les
+prestations appariées aux fichiers des caisses, sur les mêmes ménages.
+
+Le propriétaire détient l'ERFS 2022 (FPR, lil-1696) depuis D-134 : 43 684 ménages,
+91 921 individus. Le plan de migration est écrit (`docs/PHASE1C_ERFS.md`, jalons C0 à
+C4), la configuration, la règle de diffusion et le tableau de validation existent
+(`src/impots/erfs/`). La validation E2 a déjà dit où l'EEC s'écarte de l'ERFS
+(D-136 à D-138) : les parts de revenu par décile passent ; la composition des ménages par
+quartile échoue (les familles monoparentales à +66 % et +82 % aux Q2 et Q3, les ménages
+« autres » absents) ; la forme des prestations échoue, trop concentrée en bas ; le
+capital (A4) n'a pas de colonne en face.
+
+**La contrainte qui commande tout.** L'ERFS ne se lit que sur la machine du
+propriétaire, chiffrée, sous la convention Progedo-ADISP n° 38715 (D-134, D-140). Rien
+d'ERFS-dérivé n'entre dans git ; aucune valeur de ligne ne sort, seulement des agrégats
+au-dessus du plancher de `disclosure.py` (50 ménages non pondérés ; une case fine refuse
+le tableau entier) ; tout est opt-in et absent de la CI ; **ni les octets ni une sortie
+dérivée de lignes ne transitent par le nuage**. Une session distante ou un agent dans un
+conteneur ne peut donc faire aucune passe sur cette population : il écrit le code et les
+tests sur une population factice de même schéma ; le propriétaire, ou une session sur sa
+machine, lance les passes. Toute publication est signalée à l'ADISP, au Comité du secret
+statistique et à la DGFiP, avec la citation du modèle ; les fichiers sont détruits à la
+fin du travail.
+
+Quatre volets :
+
+1. **Le constructeur** (`erfs-pop`) : un constructeur neuf, à côté de `skeleton.py` et
+   d'`incomes.py` qui restent pour l'EEC, qui lit les tables FPR (ménages et individus),
+   en fait des foyers et des ménages au schéma de la population, avec les poids `wprm` et
+   `wpri`, puis la vieillit de 2022 à 2024 par des indices observés et manifestés
+   (salaires par tête, pensions, prix, prestations), comme le but 30 l'a fait vers
+   l'arrière. Les revenus d'indépendants et du capital (`rpns_*`,
+   `revenus_capitaux_*`) sont câblés, ce qui ouvre la colonne A4.
+2. **La calibration** (`erfs-calage`) : `calibrate.py` est ouvert pour ce but, comme pour
+   les buts 19 et 27. Les marges de la grille de D-371 se relisent : ce que l'ERFS
+   observe (la masse salariale, les pensions, une part des prestations) passe de la
+   calibration à la validation ; une marge qui reste nomme sa source et entre dans un
+   préenregistrement.
+3. **La mesure** (`erfs-juges`) : la population ERFS est mesurée, avant le premier calcul,
+   contre tout ce que le projet sait déjà noter, avec les tolérances déjà écrites : la
+   grille de D-371, le cas d'acceptation de `PHASE1C_ERFS.md`
+   (`ir_bareme_indexation_lfi2024`) en premier, les cas notés du but 30 et sa loi
+   d'erreur, ses quatre juges par décile, J4 et J5 d'abord, et les axes E2 (A2 et A3
+   doivent passer). La note de l'EEC et celle de l'ERFS sont publiées côte à côte, cas par
+   cas, avec leurs intervalles de confiance.
+4. **La diffusion** (`erfs-secret`) : chaque sortie qui quitte la machine du propriétaire
+   (rapports, cellules du jumeau, pages du site, réponses de l'API) passe par
+   `disclosure.py`, et un contrôle le prouve sur la liste des sorties, avant la première
+   publication ; le texte de signalement et la citation sont prêts.
+
+```
+/goal La population des ménages peut être construite sur l'ERFS 2022, vieillie à 2024 par
+des indices observés et manifestés, avec les revenus d'indépendants et du capital, et
+c'est mergé dans main. Le constructeur, sa calibration et ses tests tournent sur une
+population factice de même schéma dans la CI ; les passes sur l'ERFS ne tournent que sur
+la machine du propriétaire, et rien d'ERFS-dérivé n'entre dans git qu'en agrégats passés
+par disclosure.py. Avant le premier calcul sur l'ERFS, une D-entrée commitée et poussée
+préenregistre ce qu'on mesure et le pronostic : la grille de D-371, le cas
+ir_bareme_indexation_lfi2024, les cas notés du but 30 et ses quatre juges par décile, les
+axes E2, chacun avec la tolérance déjà écrite ; aucune tolérance n'est modifiée après. Les
+marges que l'ERFS observe passent en validation ; celles qui restent nomment leur source.
+Les cas manqués restent notés. Preuve attendue : le tableau de la note de l'EEC et de
+l'ERFS cas par cas, avec leurs intervalles de confiance ; J4 et J5 avant et après ; les
+axes A2 et A3 ; la liste des sorties contrôlées par disclosure.py ; la sortie verte des
+tests ciblés, l'URL de la PR et le SHA du merge. Ou s'arrêter après 60 tours, en disant
+ce qui reste.
+```
+
+**Ce qui tourne** : dans un conteneur, le code, les tests légers sur la population
+factice, la lecture des indices publics. Sur la machine du propriétaire, et seulement là,
+la construction de la population ERFS, la calibration et les passes de mesure, détachées,
+une à la fois ; leurs sorties ne quittent la machine qu'après `disclosure.py`. Pas de
+`make full` sans son accord. L'EEC reste la population par défaut tant que la note de
+l'ERFS n'est pas publiée.
+
+**Les limites, dites d'avance.** Le sommet de la distribution reste sous-compté : la
+CDHR et le prélèvement forfaitaire unique ne s'observent pas dans l'ERFS, il faudrait
+POTE (D-141). L'ERFS est métropolitaine : l'outre-mer reste sur l'EEC ou hors du champ.
+Le millésime est 2022, vieilli de deux ans, et le vieillissement garde la structure de
+2022. 43 684 ménages font des cases fines vite refusées par le plancher : certaines
+lectures par territoire ou par cas type ne sortiront pas.
+
+Les numéros réservés : D-730 pour la proposition, D-731 à D-739 pour `erfs-pop`, D-740 à
+D-744 pour `erfs-calage`, D-745 à D-754 pour `erfs-juges`, D-755 à D-759 pour
+`erfs-secret` ; D-760 et la suite pour la jonction.
+
+Les décisions à prendre avant de lancer :
+
+* **Où et par qui.** Les passes ne peuvent tourner que sur la machine du propriétaire.
+  Les lance-t-il lui-même, sur un script écrit ici, ou ouvre-t-il une session Claude Code
+  locale sur cette machine ? Dans ce second cas, une sortie de la session vers le modèle
+  est-elle un transit par le nuage au sens de D-134 ? La lecture prudente dit oui pour
+  toute ligne, non pour un agrégat déjà passé par `disclosure.py`.
+* **Ce qu'on publie.** Les rapports, le site et le jumeau peuvent-ils porter des agrégats
+  dérivés de l'ERFS, avec le signalement à l'ADISP, au Comité du secret statistique et à
+  la DGFiP ? Sinon, l'ERFS ne sert qu'à mesurer et à caler l'EEC, et rien de public n'en
+  dérive directement.
+* **Remplacer ou garder les deux.** L'ERFS remplace-t-elle l'EEC si sa note est
+  meilleure, ou les deux populations restent-elles, l'EEC pour ce qui est public et
+  l'outre-mer, l'ERFS pour la mesure ?
+* **Le millésime.** L'ERFS 2022 maintenant, ou attendre 2023 (ou 2024), au prix d'une
+  nouvelle demande et de quelques mois ; la convention détruit les fichiers à la fin du
+  travail.
