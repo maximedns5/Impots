@@ -45332,3 +45332,46 @@ la calibration (`calibrate.py` ouvert pour ce but), D-745 à D-754 pour la mesur
 D-759 pour la diffusion, D-760 et la suite pour la jonction.
 
 **Ce qui ne change pas.** Aucun code, aucun nombre. Le but 30 reste ouvert sur sa PR.
+
+## D-760 — Le but 31 ouvert, sur `claude/but31`, avec les choix prudents par défaut
+
+**La décision** (le propriétaire, 3 décembre : « ouvre le but 31 sur sa branche »). Le
+but 31 de D-730 est ouvert sur `claude/but31`, partie de `claude/but30` (d1b8df15), non
+mergée, dont il dépend : le texte du but, les cas notés et les juges J4 et J5 y vivent.
+C'est le précédent du but 29, parti de `claude/but28`. Quand la PR #135 sera mergée, la
+branche se rebase sur main. Ce numéro est pris dans la plage de la jonction (D-760 et la
+suite), puisque D-730 a déjà servi à la proposition.
+
+**Les quatre décisions de D-730 ne sont pas prises.** Le but s'ouvre sur le choix qui ne
+ferme aucune d'elles, et chacune peut être retournée par le propriétaire sans rien
+défaire :
+
+| décision | ce qui vaut tant qu'il ne dit rien |
+|---|---|
+| où et par qui | les scripts s'écrivent ici ; le propriétaire les lance chez lui |
+| ce qu'on publie | rien de public ne dérive de l'ERFS ; les agrégats restent sur sa machine |
+| remplacer ou garder | les deux populations ; l'EEC reste celle par défaut |
+| le millésime | l'ERFS 2022, celle qui est détenue |
+
+**Ce qui manque pour commencer le constructeur.** Le jalon C0 est fait (`verify_erfs.py`,
+D-135) ; le constructeur est le jalon C1. Le dépôt ne connaît aucun nom de colonne des
+tables FPR : la validation E2 (D-136 à D-138) a tourné sur la machine du propriétaire sans
+laisser son code de lecture ici. Les noms des variables, leur type et leur libellé sont
+de la métadonnée, publiée par l'Insee avec la documentation du millésime, et non des
+valeurs de ligne : ils peuvent entrer dans git. Le premier pas est donc un script qui
+écrit l'en-tête des deux tables (nom, type déclaré par le `.dta`, libellé), sans aucune
+valeur, que le propriétaire lance et dépose ; ou le dictionnaire des variables de la
+documentation publique. La population factice des tests se construit sur ce schéma.
+
+**L'ordre.** Le dictionnaire des variables ; la population factice de même schéma, dans
+`tests/fixtures`, entièrement synthétique ; le constructeur (D-731 à D-739) et ses tests
+sur la factice ; le préenregistrement de la mesure (D-745), commité et poussé avant la
+première passe sur l'ERFS ; les passes, chez le propriétaire.
+
+**Fait dans le même commit.** `src/impots/erfs/schema.py` lit l'en-tête d'un `.dta` au
+format 111 (type, format, libellé de chaque variable) et la seule première ligne du CSV,
+apparie les deux noms et refuse ceux qui diffèrent autrement que par la casse ;
+`scripts/schema_erfs.py` écrit le dictionnaire des deux tables, opt-in, sans valeur de
+ligne. Deux tests légers sur un en-tête fabriqué. Au propriétaire : lancer le script sur
+sa machine, relire le fichier, le déposer sous `docs/erfs/dictionnaire_fpr_2022.json`.
+Aucun nombre ne change.

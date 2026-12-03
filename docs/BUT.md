@@ -1597,7 +1597,7 @@ puis une incertitude qui tire l'erreur du coût et un effet sur l'activité lu d
 modèles publiés, impôts des entreprises compris ; puis la dépense et les retraites des
 programmes, à leur montant annoncé et sur des projections publiées.
 
-### But 31 — La population des ménages sur l'ERFS 2022 (proposé le 3 décembre 2026, D-730)
+### But 31 — La population des ménages sur l'ERFS 2022 (ouvert le 3 décembre 2026, D-730, D-760)
 
 Le propriétaire, 3 décembre : « rédige le but 31 sur l'ERFS 2022 ». C'est le premier des
 buts que le but 30 annonçait. La population du projet est synthétique : l'EEC 2024, ses
