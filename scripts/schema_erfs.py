@@ -6,7 +6,8 @@
     PYTHONPATH=src .venv/bin/python scripts/schema_erfs.py docs/erfs/dictionnaire_fpr_2022.json
 
 Le fichier écrit ne porte que de la métadonnée publique (D-760) : il se relit, puis se
-commite. Le nombre d'observations de chaque table y figure, comme dans D-135. Sans
+commite, une fois inscrit par le propriétaire dans `ERFS_NAME_ALLOWED` de
+`scripts/check_no_data_committed.py`, qui refuse sinon tout chemin au nom ERFS. Le nombre d'observations de chaque table y figure, comme dans D-135. Sans
 `IMPOTS_ERFS_DIR`, le script sort à 0 avec un message : opt-in, hors CI.
 """
 

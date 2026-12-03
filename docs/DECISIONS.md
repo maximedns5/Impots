@@ -45374,4 +45374,12 @@ apparie les deux noms et refuse ceux qui diffèrent autrement que par la casse ;
 `scripts/schema_erfs.py` écrit le dictionnaire des deux tables, opt-in, sans valeur de
 ligne. Deux tests légers sur un en-tête fabriqué. Au propriétaire : lancer le script sur
 sa machine, relire le fichier, le déposer sous `docs/erfs/dictionnaire_fpr_2022.json`.
-Aucun nombre ne change.
+
+**Le garde-fou le refuse, et c'est au propriétaire de l'ouvrir.** Essayé ici sur un
+fichier vide : `check_no_data_committed.py` refuse tout chemin suivi dont le nom porte
+« erfs », « fpr_ » ou le numéro de la livraison, sauf les sources Python et une liste
+écrite une par une (`ERFS_NAME_ALLOWED` : le plan, la passation, `verify_erfs.py`). Le
+dictionnaire n'y entre que par une ligne de plus, avec sa raison (« noms, types et
+libellés, aucune valeur »), que le coordinateur n'écrit pas seul : le garde-fou est un
+rail de la convention, pas une commodité. Le garde-fou n'est pas modifié ici. Aucun
+nombre ne change.
