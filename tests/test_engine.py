@@ -4901,3 +4901,73 @@ def test_a_case_r_person_is_refused_beside_a_rented_dwelling() -> None:
         _avec_case_r(_adulte(40_000), logement=RENTING)
     owner = {"statut": "proprietaire", "loyer_mensuel": 0, "zone_apl": 2}
     assert _avec_case_r(_adulte(40_000), logement=owner).personnes_invalides_recueillies == 1
+
+
+# --------------------------------------------------------------------------- #
+# the exceptional majoration of the ARS for the rentrée 2020 (correction 28, D-715)
+# --------------------------------------------------------------------------- #
+#: The BMAF of October 2020, which the ARS of 2020 reads (from 2020-04-01), and the ARS
+#: rates of a child in primary school (6 to 10 in December) and in collège (11 to 14).
+BMAF_OCTOBRE_2020 = 414.40
+ARS_PRIMAIRE, ARS_COLLEGE = 0.8972, 0.9467
+#: Décret n° 2020-985, art. 2: 24,26 % of the BMAF, for each child.
+ARS_MAJORATION_2020 = 0.2426
+
+
+def _ars(year: int, salaire: float = 0, system: str = "corrected") -> float:
+    """The ARS of `year` of a parent born in 1985 earning `salaire`, with a child of 8 and
+    one of 13 in December, priced as `compute` prices a household."""
+    from impots.engine.compute import _build
+    from impots.engine.system import baseline as corrected
+    from impots.engine.system import uncorrected_baseline
+
+    household = HouseholdInput.model_validate(
+        {"adults": [{"salaire_brut_annuel": salaire, "annee_naissance": 1985}],
+         "children": [{"annee_naissance": year - 8}, {"annee_naissance": year - 13}]})
+    system_ = corrected() if system == "corrected" else uncorrected_baseline()
+    simulation = _build(system_, build_situation(household, year), year, "full")
+    return float(simulation.calculate_add("ars", str(year)).sum())
+
+
+def test_the_ars_of_2020_carries_the_exceptional_majoration_for_each_child() -> None:
+    """Décret n° 2020-985 du 5 août 2020: « Une majoration exceptionnelle des allocations
+    prévues aux articles L. 543-1 à L. 543-3 » « pour chaque enfant remplissant les conditions
+    d'attribution de ces prestations » (art. 1er), « égal à 24,26 % de la base mensuelle de
+    calcul des allocations familiales » (art. 2). A parent without resources, a child of 8 and
+    one of 13: 414.40 x (0.8972 + 0.9467) = 764.11 EUR of ARS, plus 2 x 0.2426 x 414.40 =
+    201.06 EUR, 965.17 EUR in all."""
+    base = BMAF_OCTOBRE_2020 * (ARS_PRIMAIRE + ARS_COLLEGE)
+    majoration = 2 * ARS_MAJORATION_2020 * BMAF_OCTOBRE_2020
+    assert _ars(2020) == pytest.approx(base + majoration, abs=0.01)
+
+
+def test_the_differential_ars_of_2020_carries_the_whole_majoration() -> None:
+    """The notice of décret n° 2020-985: the majoration « sera également mise en œuvre pour
+    les bénéficiaires de l'ARS différentielle »; it is paid apart (art. 3), per child, not
+    cut with the allowance (CSS art. R. 543-6-1). 42 650 EUR of salary puts the family's
+    resources 415.08 EUR above the ceiling of two children, 19 302 x 1.6 = 30 883.20 EUR:
+    openfisca's differential ARS, 349.03 EUR, and the majoration in full beside it."""
+    majoration = 2 * ARS_MAJORATION_2020 * BMAF_OCTOBRE_2020
+    raw = _ars(2020, 42_650, system="raw")
+    assert 0 < raw < BMAF_OCTOBRE_2020 * (ARS_PRIMAIRE + ARS_COLLEGE)
+    assert _ars(2020, 42_650) == pytest.approx(raw + majoration, abs=0.01)
+    # Above the ceiling by more than the allowance: no ARS, and no majoration.
+    assert _ars(2020, 45_000) == 0.0
+
+
+def test_the_ars_outside_2020_is_openfisca_s() -> None:
+    """Correction 28 is for the rentrée 2020 only: the rate ends on 2021-07-31, and the ARS of
+    2019, 2021 and 2024 is openfisca's own, to the cent."""
+    for year in (2019, 2021, 2024):
+        assert _ars(year) == _ars(year, system="raw"), year
+        assert _ars(year) > 0, year
+
+
+def test_the_engine_alone_leaves_the_ars_majoration_of_2020_out() -> None:
+    """The kill test for correction 28: raw openfisca's `ars` never reads
+    `ars_maj.taux_majoration_exceptionnelle`, and pays the family of a child of 8 and one of
+    13 without resources 764.11 EUR for 2020, the allowance without the majoration. The day
+    this fails, openfisca pays the majoration, and the correction must go."""
+    assert _ars(2020, system="raw") == pytest.approx(
+        BMAF_OCTOBRE_2020 * (ARS_PRIMAIRE + ARS_COLLEGE), abs=0.01), (
+        "openfisca now pays the majoration of the ARS of 2020: remove correction 28")

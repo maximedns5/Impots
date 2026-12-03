@@ -50,10 +50,12 @@ def test_les_juges_et_ce_que_vaut_la_note(page: parcours.Page) -> None:
     bas, haut = cout.clopper_pearson(3, 5)
     assert round(bas, 3) == 0.147 and round(haut, 3) == 0.947  # « 15 % à 95 % », BUT.md
     # 44 mesures en attente de juge : les enregistrements des programmes de D-394
-    # (13 sur la série du but 19).
+    # (13 sur la série du but 19). Les cas rétrospectifs du but 30 qui attendent leur annexe
+    # ne sont pas de l'étude (D-717).
     from impots import preregistration as pr
 
-    attente = [n for n in pr.available() if pr.load(n).comparator is None]
+    attente = [n for n in filter(parcours.cas_de_l_etude, pr.available())
+               if pr.load(n).comparator is None]
     assert len(attente) == 44 and all(n.startswith("pres2027_") for n in attente)
     assert "6 sur 9" in page.corps and f"{len(attente)} mesures" in page.corps
 

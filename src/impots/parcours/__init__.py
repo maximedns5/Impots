@@ -88,6 +88,17 @@ class Page:
     style: str = ""
 
 
+# Les études du parcours sont celles de 2027 : le PLF 2027 et les programmes présidentiels.
+# Les cas rétrospectifs du but 30 (PLF et PLFSS de 2021 à 2025) ont leurs juges et leur
+# loi d'erreur à eux (D-717) ; ils n'entrent ni dans la note des pages ni dans leur attente.
+_DE_L_ETUDE = re.compile(r"^(plf|plfss|pres)2027_")
+
+
+def cas_de_l_etude(nom: str) -> bool:
+    """Le cas du registre appartient-il aux études de 2027 que le parcours expose ?"""
+    return bool(_DE_L_ETUDE.match(nom))
+
+
 def fichier(chemin: str, texte: str | None = None) -> str:
     """Un lien vers un fichier du dépôt public, qui doit exister ici."""
     if not (ROOT / chemin).exists():

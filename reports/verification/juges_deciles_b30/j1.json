@@ -1,0 +1,408 @@
+{
+ "commit": "4326c0681b547c9bc1cc88bd4a40b51089155ba5",
+ "juge": {
+  "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+  "figure": "fig. 6",
+  "serie": "Majoration d'ARS, en 2020",
+  "url": "https://www.insee.fr/fr/statistiques/6535299",
+  "euros_de": "2021, déduit des sources (ERFS 2019 actualisée 2021, Ines 2021) : la note de la figure ne l'écrit pas",
+  "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+  "ensemble": 14.0,
+  "deciles": [
+   40,
+   40,
+   30,
+   20,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lu_le": "2026-11-28",
+  "lu_par": "Claude (sous-agent, but 30)",
+  "note": "Source : fichier FPORSOC22-D2.xlsx (https://www.insee.fr/fr/statistiques/fichier/6535299/FPORSOC22-D2.xlsx), onglet « Figure 6 », intitulé « Figure 6 - Décomposition de l'effet des mesures exceptionnelles sur le niveau de vie, par dixième de niveau de vie (effet consolidé) » ; le tableau HTML de la page ajoute l'unité « effet moyen sur le niveau de vie annuel, en euros » ; valeurs identiques au tableau HTML ; copie dans data/raw/insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx. Lignes « Inférieur à D1 », « D1 à D2 », …, « Supérieur à D9 » : la figure n'a PAS de ligne « Ensemble », ni dans le xlsx ni dans le tableau HTML ; ensemble laissé à null. Intitulé de colonne tel qu'écrit dans le xlsx, colonne C, retour à la ligne remplacé par une espace (« Majoration d'ARS,\\nen 2020 ») ; la colonne est rangée sous « Mesures exceptionnelles 2020 », à côté de « Aides Exceptionnelles de Solidarité (AES), en 2020 », qui en est séparée : la série est propre à la majoration de l'ARS. Le texte du dossier la décrit comme « la majoration de 100 euros de l'allocation de rentrée scolaire (ARS) ». Ailleurs dans le dossier (figures 1 et 5, taux de pauvreté et masses), la majoration n'a pas de ligne propre : elle est regroupée avec l'AES sous « Mesures exceptionnelles (AES et majoration d'ARS), en 2020 » ; aucun « Ensemble » propre à l'ARS ne s'en tire. Effet consolidé : la colonne voisine « Extinction des mesures exceptionnelles 2020, en 2021 » porte le retrait de l'AES et de la majoration en 2021, et la Lecture dit que « les mesures exceptionnelles 2020 ont un effet nul sur la période 2020-2021 » ; la série J1 est l'effet de la majoration seule, avant extinction. Le même onglet donne aussi la série en % du niveau de vie (colonne I, « Majoration d'ARS,en 2020 », non arrondie), non relevée ici. Note de la figure : « la définition du niveau de vie retenue ici est une définition élargie au chèque énergie. » Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu est positif ou nul et dont la personne de référence n'est pas étudiante. » Sources : « Insee, enquête Revenus fiscaux et sociaux 2019 (actualisée 2021), enquête Budget de famille 2017 ; Insee-Drees-Cnaf, modèle Ines 2021 en juillet 2022. » Année des euros : ni la note de la figure ni le texte du dossier ne la disent (aucune mention « euros 2021 », « euros courants » ou « euros constants ») ; seul indice : ERFS 2019 actualisée 2021, Ines 2021, et la législation contrefactuelle « qui aurait été appliquée en 2021 » (note de la figure 5), ce qui suggère des euros de 2021, sans que la figure l'écrive. Les valeurs D6 à D10 valent 0 en arrondi à la dizaine. | ENSEMBLE NON PUBLIÉ : la figure n'a pas de ligne « Ensemble ». Pris égal à la moyenne des dix dixièmes publiés (les dixièmes sont de même effectif, l'ensemble est leur moyenne), soit 14.0 € ; l'arrondi des dixièmes à la dizaine y laisse au plus ±5 € (D-716)."
+ },
+ "mesure": "majoration exceptionnelle de l'ARS, 2020",
+ "figure": "PFS 2022, fig. 6",
+ "annee_loi": 2020,
+ "annee_population": 2021,
+ "alternative": false,
+ "vieillissement": {
+  "jeu": "insee_constate",
+  "source": "Insee, constaté : salaires par tête, D11 sur l'emploi intérieur salarié (comptes nationaux base 2020, tableaux 6.205 et 6.210) ; prix, IPC hors tabac, ensemble des ménages, France (BDM 001768695)",
+  "de": 2024,
+  "vers": 2021,
+  "salaires": {
+   "2022": 0.055844276565951256,
+   "2023": 0.046620701783021135,
+   "2024": 0.026386633280596428
+  },
+  "prix": {
+   "2022": 0.053,
+   "2023": 0.048,
+   "2024": 0.018000000000000002
+  },
+  "facteur_salaires": 0.8816573282854502,
+  "facteur_prix": 0.890148712801522,
+  "colonnes": {
+   "salaire_brut_annuel": "wage",
+   "pension_annuelle": "price",
+   "chomage_annuel": "wage",
+   "loyer_mensuel": "price",
+   "revenu_non_salarie_annuel": "wage"
+  }
+ },
+ "menages": 20000,
+ "surcharges": {
+  "reference": [],
+  "reforme": [
+   {
+    "chemin": "prestations_sociales.prestations_familiales.education_presence_parentale.ars.ars_maj.taux_majoration_exceptionnelle",
+    "debut": "2020-08-06",
+    "fin": "2020-12-31",
+    "pose": 0.0,
+    "origine_au_debut": 0.2426
+   }
+  ]
+ },
+ "temoins": [
+  {
+   "menage": {
+    "adults": [
+     {
+      "salaire_brut_annuel": 0,
+      "annee_naissance": 1985
+     }
+    ],
+    "children": [
+     {
+      "annee_naissance": 2012
+     },
+     {
+      "annee_naissance": 2007
+     }
+    ]
+   },
+   "variable": "ars",
+   "reference": 965.1790161132812,
+   "reforme": 764.1121826171875
+  }
+ ],
+ "totaux": {
+  "ars": {
+   "reference_md": 2.0942182775806497,
+   "reforme_md": 1.6598697144213137
+  },
+  "revenu_disponible": {
+   "reference_md": 1152.740791495955,
+   "reforme_md": 1152.3086147432052
+  },
+  "revenu_disponible_droit": {
+   "reference_md": 1164.873170150832,
+   "reforme_md": 1164.4409933980826
+  }
+ },
+ "duree_s": 136.6,
+ "sens": "gain = revenu_disponible − revenu_disponible_reform (la loi avec la mesure, moins la loi sans)",
+ "decisions": [
+  "D-709"
+ ],
+ "note": "noté : `servi_au_champ` ; le reste est rapporté, non noté",
+ "servi_au_champ": {
+  "menages": 19021,
+  "personnes": 63969960.925370984,
+  "ensemble": 11.404823935756486,
+  "deciles": [
+   24.531259128547205,
+   30.20223148130516,
+   27.577245054345003,
+   15.859864029144132,
+   7.5501880148303036,
+   4.003766158166719,
+   2.297877969444069,
+   1.3891348580096787,
+   0.5163119749976136,
+   0.14400293162819885
+  ],
+  "parts": {
+   "D1-D3": 0.7215690186695026,
+   "D4-D7": 0.2604646802939764,
+   "D8-D10": 0.017966301036520995
+  },
+  "decile_max": 2,
+  "pct_niveau_de_vie": [
+   0.2464379006421286,
+   0.2182125864568905,
+   0.16670983349866922,
+   0.08460937652923502,
+   0.0358912071570648,
+   0.016946797870082554,
+   0.008651599649501731,
+   0.00459322887277509,
+   0.0014406553869426159,
+   0.0002721658590906219
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9954.337001178617,
+   13840.73759066681,
+   16542.06262197793,
+   18744.806639325707,
+   21036.31672735234,
+   23625.502521835504,
+   26560.151446402288,
+   30243.101236329323,
+   35838.68700851076,
+   52909.991028761186
+  ],
+  "cout_md": 0.4001874168645386,
+  "gagnants_menages": 2814608.306160832
+ },
+ "droit_au_champ": {
+  "menages": 19021,
+  "personnes": 63969960.925370984,
+  "ensemble": 11.404823935756488,
+  "deciles": [
+   22.019471079068925,
+   32.652904362746234,
+   28.595740758407583,
+   14.593912735259615,
+   7.6241503822395496,
+   4.081252670422112,
+   2.3442037763425807,
+   1.4397610316201095,
+   0.5577507903074894,
+   0.14417764333210456
+  ],
+  "parts": {
+   "D1-D3": 0.7300805656695185,
+   "D4-D7": 0.25114146831374734,
+   "D8-D10": 0.01877796601673415
+  },
+  "decile_max": 2,
+  "pct_niveau_de_vie": [
+   0.204284129860394,
+   0.2273997989977262,
+   0.1688021885721378,
+   0.07656588388783714,
+   0.035951753098277694,
+   0.017198295342851434,
+   0.008803292001810036,
+   0.004750642353877271,
+   0.0015541221862691685,
+   0.0002722843143039916
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   10778.845666629533,
+   14359.249439386153,
+   16940.385074561495,
+   19060.594607173247,
+   21206.616437863755,
+   23730.565088350497,
+   26628.717709927056,
+   30306.660118184616,
+   35888.477446321514,
+   52951.138114822716
+  ],
+  "cout_md": 0.4001874168645387,
+  "gagnants_menages": 2814608.306160832
+ },
+ "servi_au_champ_avec_les_etudiants": {
+  "menages": 19416,
+  "personnes": 65103827.29197213,
+  "ensemble": 11.543618777969895,
+  "deciles": [
+   23.289313375956503,
+   30.155884618488745,
+   28.086242578648577,
+   16.9931733875307,
+   7.686238576987848,
+   4.463623140863337,
+   2.454051669532457,
+   1.5460085229615337,
+   0.5492896015250723,
+   0.22752573587334807
+  ],
+  "parts": {
+   "D1-D3": 0.7061973698856484,
+   "D4-D7": 0.2736831266520866,
+   "D8-D10": 0.020119503462265168
+  },
+  "decile_max": 2,
+  "pct_niveau_de_vie": [
+   0.2376255426602174,
+   0.22077264861608006,
+   0.17164622512343522,
+   0.09141301989705664,
+   0.03683365784246834,
+   0.01902195020558977,
+   0.009294477590412506,
+   0.005137718896226263,
+   0.0015383959761071904,
+   0.00043124594916739027
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9800.845950832008,
+   13659.248465569357,
+   16362.866447223663,
+   18589.445362014405,
+   20867.432199812087,
+   23465.644124920804,
+   26403.330855989952,
+   30091.341200023646,
+   35705.345701372244,
+   52760.08651504639
+  ],
+  "cout_md": 0.4118340353737407,
+  "gagnants_menages": 2898438.035519896
+ },
+ "servi_champ_complet": {
+  "menages": 20000,
+  "personnes": 67267876.2313524,
+  "ensemble": 11.709349890901132,
+  "deciles": [
+   23.158042325395094,
+   30.61368055288638,
+   28.303518292043904,
+   17.380809891588715,
+   8.176786406371678,
+   4.508027243211104,
+   2.502715372995064,
+   1.7038122437660237,
+   0.48982683591805265,
+   0.26225246963671833
+  ],
+  "parts": {
+   "D1-D3": 0.7009018915728905,
+   "D4-D7": 0.2781254130335664,
+   "D8-D10": 0.020972695393543093
+  },
+  "decile_max": 2,
+  "pct_niveau_de_vie": [
+   0.23827294650201733,
+   0.22527789256387554,
+   0.17374746100867602,
+   0.09380907003570703,
+   0.039316899689523635,
+   0.019284112479978237,
+   0.009514486645590877,
+   0.005684679336418185,
+   0.0013774290932698243,
+   0.0004988148435449719
+  ],
+  "niveau_de_vie_contrefactuel_moyen": [
+   9719.123662744074,
+   13589.296403865348,
+   16290.032745071641,
+   18527.856512139995,
+   20797.129150420933,
+   23376.89768140261,
+   26304.260715472774,
+   29972.002692408074,
+   35560.947442693556,
+   52575.11339737713
+  ],
+  "cout_md": 0.4321767527493047,
+  "gagnants_menages": 3050573.4702826417
+ },
+ "hors_champ_menages": {
+  "dom": 584,
+  "pr_etudiante_probable": 412,
+  "revenu_negatif": 0
+ },
+ "verdict": {
+  "G1": {
+   "modele": 11.404823935756486,
+   "juge": 14.0,
+   "ecart": -2.595176064243514,
+   "tolerance": 5.0,
+   "tient": true
+  },
+  "G2": {
+   "modele": [
+    24.531259128547205,
+    30.20223148130516,
+    27.577245054345003,
+    15.859864029144132,
+    7.5501880148303036,
+    4.003766158166719,
+    2.297877969444069,
+    1.3891348580096787,
+    0.5163119749976136,
+    0.14400293162819885
+   ],
+   "juge": [
+    40.0,
+    40.0,
+    30.0,
+    20.0,
+    10.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tolerance": [
+    14.0,
+    14.0,
+    10.5,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ],
+   "dans": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "deciles_dans": 9,
+   "tient": true
+  },
+  "G3": {
+   "tolerance_points": 10.0,
+   "groupes": {
+    "D1-D3": {
+     "modele": 0.7215690186695026,
+     "juge": 0.7857142857142857,
+     "ecart_points": -6.414526704478307,
+     "tient": true
+    },
+    "D4-D7": {
+     "modele": 0.2604646802939764,
+     "juge": 0.21428571428571427,
+     "ecart_points": 4.617896600826213,
+     "tient": true
+    },
+    "D8-D10": {
+     "modele": 0.017966301036520995,
+     "juge": 0.0,
+     "ecart_points": 1.7966301036520995,
+     "tient": true
+    }
+   },
+   "tient": true
+  },
+  "G4": {
+   "modele": 2,
+   "juge": [
+    1,
+    2
+   ],
+   "tient": true
+  },
+  "tient": true
+ }
+}

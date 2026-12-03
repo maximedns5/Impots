@@ -44443,3 +44443,892 @@ l'est désormais, par le but 28 ; D-695 reste libre.
 page est celle de ses rapports » ; `site verifier`, « le site est celui des études » ;
 `ruff` sur `src`, `tests` et `scripts`, propre ; `test_etude` et `test_dependances`, 117
 verts. Aucun nombre ne change. La PR #134 visait `claude/but28` ; elle vise main.
+
+## D-700 — Le but 30 ouvert : les juges du passé, sur le triage de D-360 revu
+
+**La décision** (le propriétaire, 28 novembre : « ouvre le but suivant »). Le but 29 est
+mergé (PR #134, merge afc2d7b). Le premier but de `docs/BUT.md` qui n'est pas fait est
+celui que D-361 avait mis de côté, « lorsque tout est vérifié » : les juges du passé. La
+grille tient depuis D-521 (35 lignes sur 35 en 2024), et les buts 28 et 29 sont mergés. Il
+devient le but 30, sur `claude/but30`, parti de main (afc2d7b).
+
+**Les décisions de D-359 tiennent**, et le `/goal` est mis à leur lettre : les PLF et
+PLFSS de 2021 à 2025, pas de 2019 (le propriétaire, 9 novembre : « en commençant en
+2021 ») ; les articles de prestations entrent comme l'art. 74 (D-298) ; un rendement
+déjà connu de celui qui enregistre se note à part, comme une révision. Aucune évaluation
+préalable de 2021 à 2025 n'est dans `data/raw` ; seule celle du PLFSS 2026 y est (D-592),
+hors du but.
+
+**Pourquoi revoir le triage avant de chiffrer.** D-360 a trié les 531 articles sur le
+moteur du 9 novembre (0ad1622) : 9 chiffrables, 111 hors de sa structure, 16 hors de ses
+données. Depuis, `ReformSpec` a reçu trente-quatre boutons, entre autres les heures
+supplémentaires, les indexations, le Smic et le point d'indice, les pensions
+alimentaires, les intérêts d'emprunt, la réduction de loyer de solidarité, l'ARS, la
+PAJE, la CVEC, la garantie jeunes. Un article refusé en novembre pour un bouton absent
+peut être chiffrable aujourd'hui : c'est le deuxième chiffre de la règle de priorité, le
+nombre de cas notés.
+
+**Ce qui est fait ici, sans aucune ouverture de fiche.** Les dix textes de D-359 sont
+redécoupés par `scripts/decoupe_textes.py`, montants masqués, hors de git : 531 articles,
+le même compte que D-360. Les 127 articles « structure » ou « données » sont relus sur
+la consigne de D-360 (`docs/triage_retro/CONSIGNE.md`), sur le code d'afc2d7b, sans
+réseau ni `data/raw` ; les 395 articles « périmètre » ne sont pas relus, et les neuf
+chiffrables restent. Le triage revu s'écrit à côté de l'ancien, qui ne change pas.
+
+**L'ordre.** Le triage revu (D-701) ; le préenregistrement de chaque cas, tolérance,
+raison et pronostic, commité et poussé (D-702) ; l'ouverture des fiches et les passes, une
+à la fois ; les juges par décile de l'Insee et de la Drees, enregistrés avant d'être lus ;
+la loi d'erreur de la première année par famille d'instrument. Les numéros : D-700 à
+D-729.
+
+**Les limites, dites d'avance.** La fenêtre des années servies commence en 2022
+(`api/schemas.MIN_YEAR`) : les indexations des revenus 2020 et 2021 demandent de
+l'élargir, après vérification. La population ramenée en arrière garde sa structure de
+2024. L'aveugle est percé (D-360) : les relecteurs sont le même modèle que celui qui
+enregistre.
+
+## D-701 — Le triage revu sur le moteur d'afc2d7b : aucun chiffrable de plus
+
+**Ce qui a été fait** (D-700). Les 127 articles que D-360 classait « structure » ou
+« données » ont été relus par trois relecteurs indépendants, sur la consigne de D-360 :
+le texte seul, exposés montants masqués, le code d'afc2d7b, sans réseau, sans `data/raw`,
+sans aucun chiffrage du dépôt. Le triage revu est figé dans `docs/triage_retro/revu/`,
+avant l'ouverture de toute évaluation préalable ; l'ancien ne change pas. Les montants
+qui y restent sont des tarifs de dispositif (21 €/MWh, 0,5 €), pas des rendements.
+
+**Le compte.** Aucun article ne devient chiffrable : 113 « structure », 14 « données ».
+Quatre changent de case sans changer le verdict : les art. 13, 47 et 48 du PLFSS 2022
+passent de « données » à « structure » (la population porte maintenant les indépendants et
+les exploitants agricoles, mais aucune de ces règles n'est codée) ; l'art. 23 du PLFSS
+2025 (le report de la revalorisation des pensions) passe de « structure » à « données »,
+comme l'art. 35 du PLFSS 2027 (la pension totale, pas sa part de base). Le banc reste
+celui de D-360 : 9 cas, dont 3 aveugles.
+
+**Pourquoi les boutons neufs n'ont rien ouvert.** Ils ont été écrits pour les programmes
+de 2027 (heures supplémentaires, indexations, Smic, point d'indice), et ce qui ferme les
+textes de 2021 à 2025 est ailleurs :
+
+* **les années** : `MIN_YEAR` vaut 2022, le module entreprises refuse aussi avant 2022, le
+  bouton `indexations` ne sert que 2024 à 2040 ;
+* **la consommation** n'est servie qu'en 2024 et 2026 : la TVA et les accises de 2021 à
+  2023 et de 2025 sont refusées, quel que soit le bouton ;
+* **la CVAE** n'a de barème daté qu'à partir de 2024 : sa division par deux en 2021 et sa
+  suppression étalée restent sans assiette ;
+* **les règles absentes** : pas de bouton sur les plafonds de la RLS, la base ressources
+  de l'AAH, le CMG, la C2S, la CDHR, les cotisations des indépendants ou de la MSA.
+
+Ce qui rouvrirait le plus d'articles est donc de dater le moteur en arrière (2021 à 2023
+pour la CVAE et la consommation, 2021 pour la fenêtre), pas d'ajouter des boutons. Rien
+n'est fait ici : c'est un choix de travail, à prendre avant le préenregistrement.
+
+**Les doutes des relecteurs, gardés.** L'art. 11 du PLF 2024 (le bouclier sur
+l'électricité) se chiffrerait contre le tarif de 2024 que l'arbre porte, qui est celui que
+l'article a fixé : ce serait chiffrer le passage de 21 à 1 €/MWh, pas le texte ; il reste
+« structure ». La suppression de la CVAE (PLF 2023, art. 5) se chiffrerait sur 2024 contre
+un arbre qui porte la trajectoire votée plus tard ; elle reste « structure ».
+
+## D-702 — Les sept cas servis aujourd'hui, préenregistrés avant toute passe
+
+**Ce qui est fixé ici, avant toute passe et toute ouverture de fiche** (le propriétaire,
+28 novembre : préenregistrer d'abord les cas que le moteur sert, puis dater le moteur en
+arrière). Les sept chiffrables de D-360 dont l'année est servie (2022 et après). Les
+indexations des revenus 2020 et 2021 (PLF 2021 et 2022, art. 2) attendent la fenêtre. Le
+texte entier de chaque cas, sa construction, sa raison et sa commande, est dans
+`docs/triage_retro/preenregistrement_b30.md`, commité avec cette entrée ; les raisons R1 à
+R7 y sont celles que les commandes écrivent dans les fiches du registre.
+
+| # | cas | année | construction | tolérance | pronostic |
+|---|---|---|---|---|---|
+| 1 | `plf2023_art_2` | rev. 2022 | miroir, ramenée | ±20 %, 200 M€ | dans, sens inconnu |
+| 2 | `plf2024_art_2` | rev. 2023 | miroir, ramenée | ±15 %, 200 M€ | dans, près de zéro |
+| 3 | `plf2025_art_2` | rev. 2024 | projet moins gel | ±15 %, 200 M€ | dans, en dessous |
+| 4 | `plf2024_art_8` | 2024 | miroir | ±30 %, 200 M€ | dans, en dessous |
+| 5 | `plf2025_art_11` | ex. 2024 | direct | ±40 %, 300 M€ | dans, sens inconnu |
+| 6 | `plf2025_art_15` | 2025 | direct, vieillie | ±30 %, 100 M€ | dans, en dessous |
+| 7 | `plfss2025_art_6` | 2025 | projet moins 2024 | ±25 %, 200 M€ | dans, au-dessus |
+
+Les cas 1 à 3 et 7 sont des ménages (20 000), les cas 4 à 6 des entreprises (population
+complète du millésime 2023). « Ramenée » : la population de 2024 ramenée à l'année par les
+indices constatés de l'Insee (`--vieillir insee_constate`), sa structure gardée.
+
+**Les choix, faits par le coordinateur et dits d'avance.**
+
+* **Le projet contre la loi d'avant** (cas 3 et 7). L'arbre porte la loi votée, qui
+  diffère du projet : 1,8 % au lieu de 2 % pour l'indexation de 2025 ; ni la baisse de deux
+  points du coefficient, ni toute l'ampleur des plafonds pour les allègements. Le miroir de
+  la loi votée (D-360) jugerait l'écart entre le projet et la loi, pas le modèle. Le cas
+  est donc la différence de deux passes sur les mêmes ménages : le projet contre la loi
+  votée, moins la loi d'avant contre la loi votée (`chiffrage register --moins`, ajouté
+  ici). C'est ce que l'annexe chiffre.
+* **Le miroir des entreprises** (cas 4). La CVAE de 2024 est l'article ; la loi d'avant la
+  supprimait. `register-entreprises` reçoit `--mirror`, que la notation lit comme côté
+  ménages (D-298).
+* **La règle de base des indexations** (cas 1 à 3). Le moteur chiffre l'année pleine des
+  revenus. Si la fiche publie l'effet budgétaire de la première année, le cas est noté sur
+  cette base, converti par le calendrier du PAS (`pas.budget_effects`, l'année pleine
+  tenue constante, D-292). La règle est fixée ici, avant l'ouverture : la conversion n'est
+  pas une révision, et le cas 3 reste aveugle. Pour le cas 3, une différence, la
+  conversion porte sur le chiffre enregistré ; ses deux termes restent en année pleine.
+* **La loi d'avant des allègements** (cas 7) est la règle de 2024 reconduite, lue en Smic du
+  1er janvier 2025 : 2,4242 et 3,3939 Smic, puis 2,1333 et 3,1030 pour le projet. Une
+  fiche qui lirait 2,5 et 3,5 Smic courants déplacerait la bande d'environ 3 % ; cet écart
+  est dit, pas corrigé.
+* **Net du retour d'IS** (cas 4 et 6), comme le moteur (D-347). Une fiche brute le dit
+  dans le champ `net_of` du comparateur, et le pronostic glisse vers le bas.
+* **20 000 ménages partout**, cas 7 compris : le bruit des bandes étroites est dans sa
+  tolérance.
+
+**L'aveugle, compté d'avance.** Un seul cas est aveugle, le cas 3. Les six autres ont un
+rendement connu de mémoire (D-360) ; ils se notent à part, comme des révisions, et le
+rapport les sépare. Le cas 5 l'est deux fois : la préparation a lu le début de
+`chiffrages_preregistres/plf2027_art_15.yaml`, dont la raison cite le rendement du premier
+exercice voté de la CEBGE (2025). Sa tolérance ne s'appuie pas sur ce chiffre.
+
+**Ce qui ne bouge plus.** Les tolérances, leurs raisons et les constructions ci-dessus. Les
+passes se lancent après le commit et le push de cette entrée, une à la fois ; les fiches
+s'ouvrent après le commit des fiches du registre. Un cas qui manque reste noté.
+
+## D-703 — La fenêtre ouverte à 2020 ; les indexations de 2020 et 2021 préenregistrées
+
+**La fenêtre.** `MIN_YEAR` passe de 2022 à 2020 (`api/schemas.py`). Il ne bornait que
+l'API : `chiffrage register` et `population.runner.run` servaient déjà ces années, sans
+vérification (D-535 a tourné en 2014 et en 2019). La vérification est faite ici :
+l'arbre réformé rend exactement les cinq boutons du barème au 2020-01-01 et au
+2021-01-01, et la loi votée y est égale au projet. Un test tient le nombre
+(`test_the_income_tax_of_2020_and_2021_is_the_published_scale_by_hand`, `test_api.py`) :
+cinq foyers salariés, sur la loi de 2020 et de 2021 et sous le miroir, dont l'IR du
+moteur égale à l'euro un calcul à la main sur l'art. 197 tel que les textes l'écrivent ;
+vu rouge sur le code d'avant (422). Les docstrings de `engine/corrections.py` disent que la
+formule de 2018 des aides au logement, lue en 2020, n'est pas corrigée : sans effet sur
+l'impôt, à corriger avant de chiffrer une prestation de 2020.
+
+**Les deux cas, préenregistrés avant toute passe** (construction, raisons R8 et R9 et
+commandes dans `docs/triage_retro/preenregistrement_b30.md`, « Les cas 8 et 9 ») :
+
+| # | cas | année | construction | tolérance | pronostic |
+|---|---|---|---|---|---|
+| 8 | `plf2021_art_2` | rev. 2020 | miroir, ramenée | ±30 %, 50 M€ | dans, plutôt en dessous |
+| 9 | `plf2022_art_2` | rev. 2021 | miroir, ramenée | ±25 %, 140 M€ | dans, sens inconnu |
+
+La grille n'a pas de ligne en 2020 ni en 2021 : la fenêtre s'élargit d'un cran par année
+hors d'elle (±20 % à deux ans de 2024, ±25 % à trois, ±30 % à quatre, avec l'activité
+partielle que D11 ne compte pas et qui manque aux revenus ramenés à 2020). Les planchers
+suivent le taux d'indexation du texte (0,2 % et 1,4 %, contre 200 M€ pour 2 %), sans aucun
+montant connu. La règle de base de D-702 vaut ici : une fiche en première année se note
+convertie par le calendrier du PAS. Le contrefactuel de 2020 n'est pas l'arbre au
+2019-01-01 (le barème à 14 %), mais le barème à 11 % de la LF 2020 avant indexation, lu
+dans le texte.
+
+**Ce que l'aveugle a vu, dit d'avance.** La préparation des deux cas est faite à
+l'aveugle, sans fiche ni réseau, et achevée avant que les fiches de D-702 ne soient
+relevées. Mais celui qui commite cette entrée a reçu, avant le commit, le relevé des
+fiches des PLF 2024 et 2025 : le coût officiel de leurs indexations. Ce n'est pas le
+rendement des cas 8 et 9, mais c'est une échelle : le coût d'un point d'indexation. Les
+tolérances, les raisons et les pronostics ci-dessus sont ceux de la préparation, inchangés
+après ce relevé. Les deux cas se comptent aveugles, avec cette réserve écrite sur chacun.
+
+## D-704 — Les fiches ouvertes : cinq cas sur six dans leur tolérance, l'aveugle compris
+
+**Ce qui a été fait.** Les fiches des sept cas de D-702 ont été ouvertes après le commit de
+leurs fiches du registre (657ae1b). Trois documents sont lus et manifestés : les
+évaluations préalables du PLF 2024 (n° 1680) et du PLF 2025 (n° 324), sur le site de
+l'Assemblée, et l'annexe 9 du PLFSS 2025, sur securite-sociale.fr (le fichier en ligne est
+daté du 27 novembre 2024). Les citations, les pages et le chiffre retenu de chaque cas sont
+dans `docs/triage_retro/fiches_b30.md`. Celle du PLF 2023 n'a pas pu être lue :
+budget.gouv.fr renvoie une page anti-robot au conteneur, et ni l'Assemblée ni le Sénat ne
+la lient. Le cas 1 attend son document ; il n'est noté sur aucun chiffre de presse. Les
+tolérances n'ont pas changé.
+
+**Les notes** (`chiffrage grade`, coût positif, gain négatif ; Md€) :
+
+| # | cas | simulé | publié | écart | toléré | verdict |
+|---|---|---|---|---|---|---|
+| 1 | `plf2023_art_2` | +6,453 | — | — | ±20 % | en attente du document |
+| 2 | `plf2024_art_2` | +6,003 | +6,1 | −1,6 % | ±15 % | **dans** |
+| 3 | `plf2025_art_2_budget2025` | +3,429 | +3,7 | −7,3 % | ±15 % | **dans** (aveugle) |
+| 4 | `plf2024_art_8` | −2,646 | −3,0 | +11,8 % | ±30 % | **dans** |
+| 5 | `plf2025_art_11` | −9,521 | −8,0 | −19,0 % | ±40 % | **dans** |
+| 6 | `plf2025_art_15` | −0,827 | −1,0 | +17,3 % | ±30 % | **dans** |
+| 7 | `plfss2025_art_6` | −7,159 | −5,1 | −40,4 % | ±25 % | **hors** |
+
+**Le cas 3, le seul aveugle,** est noté sur l'effet budgétaire de 2025, par la règle que
+D-702 a fixée avant l'ouverture : l'année pleine des revenus 2024 (+2,571 Md€) convertie
+par le calendrier du PAS (`chiffrage revise`, ×4/3). L'outil range la conversion parmi les
+révisions écrites après l'annexe ; par D-702, elle n'en est pas une, et le cas compte
+aveugle. Non converti, il serait à −30,5 %, hors : c'est la base, pas le modèle.
+
+**Les pronostics** tiennent pour les cas 2 à 6, et le sens annoncé aussi : en dessous pour
+2 et 3, en dessous du gain pour 4 et 6. Le cas 5 est au-dessus du gain, que le pronostic ne
+savait pas dire. **Le cas 7 manque**, du côté annoncé (au-dessus en valeur absolue), mais
+de quatre fois l'écart prévu : +40 % au lieu de +10 %. Ce qui pourrait l'expliquer, et qui
+n'est pas vérifié : la fiche ne compte que les régimes de base, alors que le moteur compte
+aussi la réduction générale sur les cotisations Agirc-Arrco et Unédic ; la réduction
+générale de la population est déjà à +11 à +13 % de la CCSS ; la loi d'avant est lue à
+2,4242 et 3,3939 Smic du 1er janvier 2025. Le cas reste noté hors. Sa décomposition par
+branche, contre les 2,7 (vieillesse) et 2,5 Md€ (maladie et famille) de la fiche, est une
+mesure à faire, pas une correction de tolérance.
+
+**Le compte.** Six cas notés, cinq dans leur tolérance ; un seul aveugle, dans. Avec les
+cinq cas d'avant le but (D-360), onze cas notés, dont huit dans leur tolérance. Les cas 8 et
+9 (D-703) attendent les fiches des PLF 2021 et 2022, à ouvrir ; le cas 1 attend celle du
+PLF 2023. Six des sept cas ont un rendement connu de mémoire (D-360) : leur note se lit à
+part.
+
+## D-705 — Le cas 8 noté : l'indexation des revenus 2020, dans sa tolérance
+
+**Ce qui a été fait.** L'évaluation préalable du PLF 2021 (n° 3360) est lue et manifestée
+(budget.gouv.fr, `EP_PLF_2021-W.pdf`, 375 p.). Art. 2, § 4.2.1, p. 17 : « le rendement de
+l'IR aurait été majoré d'environ 230 M€ au titre des revenus de 2020 », l'année pleine des
+revenus, à revenus constants, contre la LF 2020 : le contrefactuel de D-703. Le cas 8
+(`plf2021_art_2`), chiffré sur la population ramenée à 2020, en miroir : +0,217 Md€ contre
++0,230, **−5,7 %, dans** sa tolérance de ±30 % (pronostic : dans, plutôt en dessous).
+Les citations sont dans `docs/triage_retro/fiches_b30.md`.
+
+**Ce qui attend.** Les fiches du PLF 2022 (cas 9) et du PLF 2023 (cas 1) : budget.gouv.fr
+renvoie une page anti-robot au conteneur pour ces deux pièces, et ni l'Assemblée ni le
+Sénat ne les lient. Les pistes, à ouvrir depuis un navigateur : `budget.gouv.fr`,
+`documentation/file-download/13324` (2022) et `file-download/18984` (2023).
+
+**Le compte.** Sept cas notés dans ce but, six dans leur tolérance ; deux aveugles (3 et 8,
+le second avec la réserve de D-703), tous deux dans. Avec les cinq d'avant, douze cas
+notés, neuf dans leur tolérance.
+
+## D-706 — Le module entreprises daté en arrière : la CVAE de 2020 à 2023, l'IS de 2021
+
+**Ce qui est fait** (D-701 : dater le moteur rouvre plus que des boutons). Le barème de la
+CVAE est daté de 2020 à 2023, lu dans les textes du dépôt : les taux que le PLF 2021 (art.
+3, I, D et F) remplace, ceux qu'il met à leur place, ceux que le PLF 2023 (art. 5, I, H et
+I) met à la place de ceux-ci. 2020 : 0,5 % ; 0,5 + 0,9 % ; 1,4 + 0,1 % ; 1,5 % ; dégrèvement
+de 1 000 € sous 2 M€ de chiffre d'affaires. 2021 et 2022 : la moitié, 500 €. 2023 : le
+quart, 250 €. La cotisation minimale de l'art. 1586 septies (250, 125 et 63 € au-delà de
+500 000 € de chiffre d'affaires) devient une branche de la formule, que la franchise de
+2024 remplace ; `cvae_echelle` la déplace avec le barème. L'IS de 2021 est daté : 26,5 %,
+27,5 % à partir de 250 M€ de chiffre d'affaires (LF 2018, art. 84 ; LF 2020, art. 39 ; lus
+au JORF par D-413), taux réduit 15 %. `EARLIEST_YEAR` passe de 2022 à 2021.
+
+**Deux tests changent de règle, pas d'assertion.** `test_the_normal_rate_has_no_value_…`
+tenait qu'aucun taux n'existe en 2021, faute d'un taux selon le chiffre d'affaires ; le
+module le porte, et le test tient désormais 2020 vide et 2021 à 26,5 et 27,5 %. Le refus
+d'année de `test_predictif_entreprises.py` passe de 2021 à 2020.
+
+**Les nombres tenus**, à la main sur le barème des textes, vus rouges sur le code d'avant
+(la CVAE de ces années valait zéro, l'IS de 2021 ne se calculait pas) : la CVAE de quatre
+entreprises types en 2020, 2021 et 2023 ; le minimum de 2021 dû au-delà de 500 000 €
+seulement ; l'IS de 2021 au-delà de 250 M€ ; le barème doublé de 2021 et de 2023 égal à la
+loi d'avant, à 1 € près sur le minimum de 2023 (2 × 63 contre 125 €). 200 tests légers des
+fichiers touchés passent ; ruff est propre.
+
+**Ce qui change hors des cas.** La CVAE de 2022 et 2023 valait zéro en silence, y compris
+dans `/entreprises/simulate` ; elle est désormais due. Les lignes de la CVAE de la grille
+en 2022 et 2023 sont refusées (D-362) et l'IS de la loi ne dépend pas de la CVAE : la
+grille ne bouge pas. Aucune étude ne lit ces années.
+
+**À vérifier, dit dans les fichiers.** Les coefficients d'avant 2024 sont ceux des projets ;
+seul le taux plafond voté est vérifié. L'ordre du minimum après le dégrèvement, le taux
+réduit de 2021 et l'absence de tranche de bénéfice en 2021 ne sont lus sur aucun texte du
+dépôt. Le dégrèvement de 2023 vaut « inférieur à 2 000 000 € » au texte, le code teste
+« inférieur ou égal » : non changé. 2010 à 2019 restent sans barème.
+
+**Les cas 10 et 11, préenregistrés avant toute passe** (construction, raisons R10 et R11 et
+commandes dans `docs/triage_retro/preenregistrement_b30.md`) :
+
+| # | cas | année | construction | tolérance | pronostic |
+|---|---|---|---|---|---|
+| 10 | `plf2023_art_5` | 2023 | miroir, ramenée | ±35 %, 200 M€ | en dessous, dans si net |
+| 11 | `plf2021_art_3` | 2021 | miroir, ramenée | ±40 %, 200 M€ | en dessous, dans si net |
+
+Le bouton est `cvae_echelle = 2` : la loi d'avant de chaque article. Le moteur ne porte ni
+le plafonnement de la CET, ni la TACVAE, ni la CFE ; l'étape 2024 du PLF 2023, remplacée
+par la LF 2024 avant son effet, n'est pas chiffrée. Si la fiche du PLF 2021 ne chiffre que
+l'ensemble des impôts de production (art. 3 et 4 ensemble), le cas 11 reste non noté. Les
+deux ont un rendement connu de mémoire (D-360) et se notent à part ; le cas 11 l'est deux
+fois, sa fiche étant dans l'évaluation préalable du PLF 2021, ouverte pour le cas 8 (son
+art. 2 seul a été lu).
+
+## D-707 — Le cas 11 noté : la CVAE divisée par deux en 2021, dans sa tolérance
+
+**La fiche** (évaluation préalable du PLF 2021, art. 3, lue après le commit du cas,
+059fbdb). Le tableau du § 4.2, p. 30 : « État -5,9 » Md€ en 2021, net d'IR et d'IS (un taux
+moyen de 20 %, 70 % de l'effet dès 2021, § 4.3.3). Le périmètre est l'article entier : la
+baisse de moitié de la CVAE et de la cotisation minimale, et la baisse du taux du
+plafonnement en fonction de la valeur ajoutée de 3 à 2 %, que le moteur ne porte pas ; la
+fiche ne les sépare pas. Le brut de la seule CVAE est donné à part, 7,2 Md€ (§ 4.3.1). Le
+comparateur retenu est le net de l'État, comme aux cas 4 et 6, sur la base du moteur.
+
+**La note.** Le cas 11 (`plf2021_art_3`) : +5,962 Md€ contre +5,9, **+1,0 %, dans** sa
+tolérance de ±40 %. Le pronostic disait « en dessous » : il est au-dessus, de peu. L'accord
+est en partie fortuit : le moteur ne porte pas le plafonnement, qui réduit le gain des
+entreprises plafonnées, et sa population est celle de 2024 ramenée au PIB, sur les seuils
+de 2021. Le rendement était connu de mémoire (D-360) : la note se lit à part.
+
+**Ce qui attend.** Le cas 10 (`plf2023_art_5`) attend, comme les cas 1 et 9, une fiche
+que budget.gouv.fr refuse au conteneur. Le compte du but : huit cas notés, sept dans leur
+tolérance ; deux aveugles, dans.
+
+## D-708 — La loi d'erreur du coût de la première année, par famille d'instrument
+
+**Ce qui est fait** (le `/goal` du but 30). `impots chiffrage loi-erreur`
+(`src/impots/loi_erreur.py`) lit les cas notés du registre, chacun par
+`preregistration.grade` après la vérification que sa tolérance n'a pas bougé, et écrit
+`reports/verification/loi_erreur_l2.{json,md}`. L'écart d'un cas est simulé / publié − 1,
+le miroir retourné : positif quand le moteur chiffre plus grand que la fiche, coût ou gain
+(sur les gains, l'opposé de l'écart de `grade` de D-704).
+
+**Les cas : 16 retenus, dont 6 aveugles.** Une révision et son cas ne comptent qu'une fois :
+le cas 3 sur sa conversion (D-704), l'art. 2 du PLF 2027 sur sa révision de base (D-292),
+les cinq `*_vieilli` écartés (D-317). La suite rétrospective de `behavioural/chiffrages`
+n'entre pas : aucun chiffre simulé n'y est stocké, et ses cas ont été écrits la réponse
+connue. Un cas noté ni retenu ni écarté est refusé, pas compté en silence.
+
+| famille | n | dans | biais (moyenne, médiane) | écart-type | loi |
+|---|---|---|---|---|---|
+| IR, barème et paramètres | 7 | 7 | +0,5 %, −3,3 % | 9,8 % | propre |
+| Prestations | 2 | 1 | +72,3 % | 134 % | repli |
+| Cotisations, CSG et allègements | 2 | 1 | +13,5 % | 38,0 % | repli |
+| Impôts de production | 3 | 3 | −9,4 %, −11,8 % | 9,4 % | propre |
+| IS et contributions | 2 | 2 | +23,6 % | 6,5 % | repli |
+| **Ensemble** | 16 | 14 (64 à 97 %) | +12,1 %, −2,5 % | 44,8 % | |
+
+Les seuls aveugles : 5 sur 6 (44 à 97 %), biais moyen +29,6 %, médian +6,0 %.
+
+**La loi tirable** porte sur ln(simulé / publié), une Student prédictive par famille
+(μ + s·√(1 + 1/n)·T(n − 1)), avec le repli sur l'ensemble sous trois cas. Le module
+l'expose (`loi_erreur.loi(famille)`) ; le Monte-Carlo n'est pas branché dessus : c'est au
+propriétaire de le décider. Un test sur un registre synthétique tient les nombres (biais,
+dispersion, Wilson, quantiles, repli) ; la Student est codée à la main, scipy étant absent,
+et testée contre les tables.
+
+**Ce qui se lit avec réserve.** L'art. 2 du PLF 2027 compte sur sa révision, écrite après
+l'annexe ; son enregistrement aveugle, hors (−30,3 %), reste noté et le rapport donne la
+variante : 13 sur 16, et 5 aveugles sur 7. Le choix par défaut est à confirmer. La loi
+mêle aveugles et connus, et les connus sont peut-être optimistes. L'ensemble est tiré par
+la prime d'activité (+167 %) et les allègements (+40 %). Les tolérances vont de ±15 à
+±40 % : le taux dans la tolérance n'est pas homogène. Trois cas d'impôts de production
+donnent une Student à deux degrés de liberté, de variance infinie.
+
+## D-709 — Quatre juges par décile de l'Insee, préenregistrés avant toute lecture
+
+**Ce qui est fixé ici, avant toute passe et toute lecture d'un résultat** (le `/goal` du but
+30 : les effets par décile de l'Insee et de la Drees jugent la colonne « qui y gagne »).
+Le brouillon entier, éditions, mesures, méthode, constructions et pronostics, est commité
+avec cette entrée : `docs/triage_retro/juges_deciles_b30.md`. Les dossiers de bilan de
+*France, portrait social* : 2022 (mesures de 2020 et 2021), 2023 (2022), 2024 (2023) ; les
+mesures de 2024 n'ont pas de juge trouvé. Sur 28 mesures, cinq se chiffrent aujourd'hui,
+par un miroir de paramètres dans l'arbre de l'année, la population ramenée par
+`insee_constate`.
+
+| juge | mesure | figure | pop. | pronostic G1 |
+|---|---|---|---|---|
+| J1 | majoration de l'ARS, 2020 | PFS 2022, fig. 6 | 2021 | dans, −10 à −20 % |
+| J3 | revalorisation anticipée, juillet 2022 | PFS 2023, fig. 3a | 2022 | dans de peu |
+| J4 | ASF relevée de 50 %, novembre 2022 | PFS 2023, fig. 3a | 2022 | dans, sens inconnu |
+| J5 | revalorisation de l'Aspa, 2020 | PFS 2022, fig. 7 | 2021 | hors de peu |
+
+**Les grandeurs et leurs tolérances, communes aux quatre.** L'effet moyen en euros par
+personne et par an sur le niveau de vie, par dixième du niveau de vie contrefactuel, au
+champ de l'Insee (France métropolitaine, logements ordinaires, hors personne de référence
+étudiante et revenus négatifs), le servi :
+
+* G1, l'effet moyen de l'ensemble : ±30 %, au moins 5 € ;
+* G2, chaque décile : max(10 €, 35 % du juge du décile) ; tenu si sept déciles sur dix y
+  sont ;
+* G3, les parts de D1–D3, D4–D7 et D8–D10 : ±10 points chacune ;
+* G4, le décile au gain le plus haut : ±1.
+
+Un juge tient si G1, G2, G3 et G4 tiennent ; chaque grandeur est rapportée, tenue ou non.
+
+**Les choix, faits par le coordinateur.** Les mesures de 2020 sur la population ramenée à
+2021, la situation que l'Insee retient (l'alternative est rapportée, non notée). J2
+(l'aide exceptionnelle de solidarité de 2020) n'est pas enregistré : il attend la
+correction de la formule des aides au logement de 2018 lue en 2020 (D-703). J3 est
+« aveugle avec réserve » : les titres de section du dossier 2023, lus pour trouver les
+mesures, disent où tombe le gain. L'AAH, l'Asi et l'AEEH, dans la mesure J3 de l'Insee et
+nulles dans la population, manquent au modèle : c'est dit, non corrigé.
+
+**Ce qui a fui, dit d'avance.** Aucun nombre par décile d'un juge enregistré. Mais la
+préparation a vu, sans le chercher : l'effet moyen de l'ensemble des mesures de 2018, 2019,
+2022 et 2023 (un résumé de moteur de recherche), deux phrases de lecture du dossier 2023
+(l'effet de l'ensemble sur le dixième le plus aisé, la fin de la taxe d'habitation), la
+moyenne des prestations exceptionnelles de 2021 et 2022 (une note de figure), et D-592.
+
+**Ce qui reste à écrire avant les passes**, sans toucher à ce qui est fixé ici : un miroir
+de paramètres daté (qui généralise `juges_passe_b28._miroir_reformed_for`), le filtre au
+champ de l'Insee, et `scripts/juges_deciles_b30.py`, qui reprend `mesurer` de
+`juges_pouvoir_b29.py` avec un verdict codé selon les règles ci-dessus.
+
+## D-710 — Les juges par décile : deux prêts, deux refusés, les choix d'avant le calcul
+
+**Ce qui est écrit** (D-709, l'outil, `fff96c1`). `src/impots/engine/miroir.py`, un miroir
+de paramètres daté qui refuse une feuille absente, une valeur lue inexistante, une feuille
+surchargée deux fois, un miroir sans effet et une écriture qui déborde de sa plage ;
+`scripts/juges_deciles_b30.py` (`j1`, `j3`, `j4`, `j5`, `rapport`), dont chaque passe
+refuse si un cas type témoin ne bouge pas entre les deux lois ; le verdict de D-709 codé à
+la lettre, qui lit les chiffres du juge dans `docs/triage_retro/juges_deciles_publies.json`,
+vide. Douze tests légers tiennent l'ARS de 2020 et l'ASF de 2022 à la main, les refus du
+miroir, les retraits de J3, le champ et le verdict.
+
+**Deux juges refusés avant toute passe, pas approchés.**
+
+* **J1** (la majoration de l'ARS de 2020) : le paramètre existe dans l'arbre (0,2426 BMAF,
+  du 2020-08-06 au 2021-07-31), mais aucune formule d'OpenFisca ne le lit ; le témoin ne
+  bouge pas. Le chiffrer demande d'écrire la majoration dans la formule de l'ARS : du code
+  neuf, avec sa D-entrée. Il attend.
+* **J5** (l'Aspa de 2020) : le taux légal de 2020 n'est lu sur aucun texte du dépôt (la
+  LFSS 2020, art. 81, est citée à 0,3 % dans `mesures_votees.yaml`, son texte n'est pas
+  lisible sans réseau). Il attend son texte.
+
+**Les choix d'avant le premier calcul, faits par le coordinateur.**
+
+* **Le champ.** La France métropolitaine et le revenu négatif se filtrent exactement ; les
+  logements ordinaires sont le champ de l'enquête Emploi. La personne de référence
+  étudiante n'est pas observée : elle est approchée (18 à 25 ans, inactive ou sous
+  10 600 € de salaire, la règle de `menages._etudiants`). Le noté porte l'approximation ;
+  la variante sans ce filtre est rapportée, non notée.
+* **G4 à égalité.** Le juge est arrondi à la dizaine : si deux déciles sont ex aequo au plus
+  haut, G4 tient quand le décile du modèle est à un décile au plus de l'un d'eux.
+* **Le droit** est rangé sur son propre contrefactuel, au même champ ; rapporté, non noté.
+* **Le rang** est celui du niveau de vie sans la seule mesure jugée ; l'Insee range sans
+  toutes les mesures de l'année. Le revenu disponible n'est pas élargi au chèque énergie
+  ni aux bourses.
+
+**Les limites, dites avant.** J4 : sans l'imputation des ménages, les pensions alimentaires
+sont nulles, et l'ASF va à tous les parents isolés : le modèle est attendu au-dessus. J3 :
+la révision de l'ASF du 1er novembre reste dans les deux passes ; de novembre à décembre,
+la réforme combine ce taux avec la BMAF d'avant juillet. Les aides au logement de J3 sont
+retirées jusqu'au 2022-09-30 (OpenFisca ne porte pas de révision en octobre 2022). Les
+pronostics de D-709 ne changent pas.
+
+## D-711 — Le cas 7 décomposé : l'écart est dans les bandeaux, pas dans le coefficient
+
+**Ce qui a été fait.** Des passes d'essai, hors registre, sur le cadre du cas 7 (D-702,
+D-704) : population de 2024 vieillie à 2025 (`insee_constate`), 20 000 ménages, la loi
+d'avant à 2,4242 et 3,3939 Smic, le projet à 2,1333 et 3,1030 et au coefficient abaissé
+de deux points. Chaque volet est chiffré seul contre la loi votée, puis retranché de la
+loi d'avant, comme `chiffrage register --moins`. Rien n'est corrigé : le cas reste noté
+hors, à −40,4 %, et aucune tolérance ne bouge.
+
+**Les volets** (gain, Md€, en valeur absolue) :
+
+| volet | moteur | fiche | écart |
+|---|---|---|---|
+| coefficient, −2 points (réduction générale) | 2,799 | 2,7 (vieillesse) | +3,7 % |
+| bandeau maladie, 2,4242 → 2,1333 Smic | 3,522 | 2,2 | +60 % |
+| bandeau famille, 3,3939 → 3,1030 Smic | 0,838 | 0,3 | +179 % |
+| total | 7,159 | 5,1 | +40,4 % |
+
+Les volets s'ajoutent sans reste : le coefficient seul, contre la loi d'avant, fait
+−2,799, les bandeaux seuls −4,360, et rien d'autre ne bouge (le revenu disponible est
+inchangé). Deux autres graines de l'échantillon donnent 7,268 et 7,079 : le bruit est
+d'un à deux pour cent sur le total, de 8 % sur le bandeau famille (0,71 à 0,84).
+
+**De 7,16 à 5,1, étape par étape** (chaque étape s'applique à la précédente) :
+
+| étape | coef. | maladie | famille | total | écart |
+|---|---|---|---|---|---|
+| 0. le moteur, cas 7 | 2,799 | 3,522 | 0,838 | 7,159 | +40,4 % |
+| 1. hors régimes de base | 2,799 | 3,522 | 0,838 | 7,159 | +40,4 % |
+| 2. bandeaux en Smic courant | 2,799 | 3,072 | 0,814 | 6,685 | +31,1 % |
+| 3. niveau de la réduction générale | 2,500 | 3,072 | 0,814 | 6,386 | +25,2 % |
+| 4. niveau des bandeaux | 2,500 | 2,824 | 0,736 | 6,060 | +18,8 % |
+| 5. densité au-dessus de 3,04 Smic | 2,500 | 2,824 | 0,557 | 5,881 | +15,3 % |
+| reste, contre la fiche | −0,200 | +0,624 | +0,257 | +0,781 | |
+
+1. **Les affectataires.** Le moteur ne ventile pas : `allegement_general` est une seule
+   variable d'OpenFisca, et son T (0,3234 et 0,3194) porte l'Agirc-Arrco (6,01 points) et
+   l'Unédic (4,05). Mais l'imputation sur ces deux régimes se fait au prorata de leur taux
+   dans T, et la réduction est proportionnelle à T : leur part ne dépend pas de T. Les
+   deux points retirés tombent sur la vieillesse, les bandeaux sur la maladie et la
+   famille, comme la fiche le dit (ligne « Autres » vide en 2025). Rien n'est hors des
+   régimes de base. Une ventilation à parts fixes en mettrait 0,87 Md€ (31 % du
+   coefficient) hors ; ce n'est pas la loi, et l'étape ne la prend pas.
+2. **Le Smic** (passes). Loi d'avant à 2,5 et 3,5, projet à 2,2 et 3,2 Smic courant :
+   les bandeaux font 3,886 au lieu de 4,360, −0,47 Md€, presque tout sur la maladie. La
+   lecture mêlée (loi d'avant légale, projet en Smic courant) donne 3,387.
+3. **Le niveau de la réduction générale.** Elle est linéaire en T : son volet suit son
+   niveau, à +11,96 % de la CCSS sur 2022-2024 (`grille.json`). Divisé, 2,500 : −0,30
+   Md€, et le moteur passe sous les 2,7 de la fiche. La fiche, 2/32,34 de sa propre
+   réduction générale de 2025, en suppose 43 à 44 Md€, contre 39,4 constatés en 2024.
+4. **Le niveau des bandeaux** (+8,8 et +10,7 %), s'il passe à la marge : −0,33 Md€. Pour
+   la maladie, la mesure ci-dessous ne le confirme pas.
+5. **La densité au-dessus de 3,04 Smic** (estimation, sans passe). La fonction de la
+   Dares que suit la population (`margins.SALAIRE_HORAIRE_PRIVE_EN_SMIC_2022`) est
+   linéaire de 3,04 à 4 Smic, et le point de D-552 creuse la bande de 2,5 à 3,04 : la
+   masse salariale par dixième de Smic y est de 6,8 Md€, puis de 11 à 13 Md€ de 3,1 à
+   4 Smic. Une densité qui remonte au-dessus du D9 n'est pas plausible. La part de 2,5 à
+   3,5 Smic reste juste (+1,3 %, D-531), mais pas sa forme. À la densité moyenne de la
+   bande, le volet famille perd un quart, −0,18 Md€ ; à une densité décroissante, plus.
+
+**Ce qui reste : 0,78 Md€, +15 %, dont 0,62 sur la maladie.** La population place 6,4 %
+des heures du privé entre 2,2 et 2,5 Smic, les déciles de l'Insee (BTS 2022, T305, D7 et
+D8 interpolés) 6,9 % : la bande n'y est pas trop dense. À ces déciles, les six points de
+la bande coûtent 3,5 à 3,8 Md€ ; les 2,2 de la fiche supposent 4,6 % de la masse
+salariale dans la bande, quand l'Insee en met près de 8 %. Le moteur n'explique pas ce
+chiffre, et la fiche ne dit ni son Smic ni sa méthode (« des ordres de grandeur »). Ce
+qu'elle porte peut-être et que le moteur ne porte pas : l'effet de la baisse de T sur
+LODEOM et TO-DE, et le plafond de la réduction générale fixé par décret.
+
+**Ce qui en sort.** Le pronostic de D-702 (au-dessus, +10 %) supposait des bandeaux
+justes à la marge. Le coefficient l'est, à 4 % près brut ; les bandeaux sortent à +74 %.
+Deux causes sont nommées et mesurées, la lecture du Smic et la forme de la densité
+au-dessus de 3 Smic ; la seconde est un défaut de la population, à reprendre dans
+`incomes._salaires_horaires_en_smic` sous un but qui ouvre la calibration, pas ici. Le
+reste de la maladie n'est pas expliqué.
+
+Les passes et le calcul de densité sont des essais hors git, dans le répertoire de travail
+de la session (`b30c7/passe.py`, `b30c7/densite.py`) ; ils ne sont pas gardés.
+
+## D-712 — Les juges par décile notés : J3 tient, J4 manque, de trois fois et demie
+
+**Ce qui a été fait.** La figure 3a du dossier sur les réformes de 2022 (*France, portrait
+social* 2023, Insee, dossier 7666909, fichier `FPORSOC23-D1.xlsx`, manifesté) a été ouverte
+après le commit et la poussée des chiffres du modèle (e17a1ca). Elle sépare les deux
+mesures. Sa note ne dit pas l'année des euros : 2022, déduit des sources (ERFS 2020
+actualisée 2022, Ines 2022). Le verdict est celui que D-709 et D-710 ont codé, sans rien
+changer : `scripts/juges_deciles_b30.py rapport`, `reports/verification/juges_deciles_b30/`.
+
+| juge | G1, ensemble (€) | G2 dans | G3 | G4 | verdict |
+|---|---|---|---|---|---|
+| J3, juillet 2022 | 42,7 contre 50 (−15 %) | 10 sur 10 | 3 sur 3 | D1 / D1-D2 | **tient** |
+| J4, ASF, novembre 2022 | 70,3 contre 20 (+252 %) | 1 sur 10 | 1 sur 3 | D3 / D1 | **manque** |
+
+**J3** tient sur les quatre grandeurs, avec le pronostic de D-709 (« dans de peu, sous le
+juge ») : D1–D3 portent 63 % du gain contre 61 %, D8–D10 6 % contre 8 %. Le modèle est
+sous le juge partout sauf en D1, ce que l'AAH, l'Asi et l'AEEH manquantes laissaient
+attendre. Il est « aveugle avec réserve » (D-709).
+
+**J4 manque**, du côté que D-710 annonçait (au-dessus), mais d'un ordre de grandeur que rien
+n'annonçait : trois fois et demie l'effet de l'ensemble, et un gain étalé jusqu'au milieu
+de la distribution (D4–D7 38 % contre 24 %), quand le juge le met au tout bas. La cause
+dite d'avance est la plus probable : sans l'imputation des ménages, les pensions
+alimentaires sont nulles, et l'ASF va à tous les parents isolés, au lieu des seuls qui
+n'en reçoivent pas. Ce n'est pas vérifié, et le juge reste manqué. Un contrôle hors juge
+reste à faire : le nombre de bénéficiaires de l'ASF dans la population, contre celui de
+la Cnaf.
+
+**Ce qui se lit de J4 pour les études.** Toute mesure qui passe par l'ASF, ou par une
+prestation dont l'éligibilité dépend d'une pension alimentaire reçue, est surestimée et mal
+placée dans la distribution. Les programmes de 2027 qui touchent l'ASF sont à relire sous
+cet angle.
+
+**Le compte des juges par décile.** Deux notés, un tient ; J1 et J5 refusés (D-710), J2 en
+attente (D-709).
+
+## D-713 — Un test dont la prémisse a expiré : le fichier des juges n'est plus vide
+
+`test_le_fichier_des_juges_est_vide` (D-709) tenait que
+`docs/triage_retro/juges_deciles_publies.json` ne porte aucun chiffre : c'était vrai à
+l'enregistrement, et c'était la garde de l'aveugle. Il a échoué à la jonction de D-712,
+parce que J3 et J4 y ont été remplis à l'ouverture de leur figure, après le commit des
+chiffres du modèle. Le test est soupçonné d'abord, et c'est lui : sa prémisse a expiré, le
+code ne change pas. Il devient
+`test_le_fichier_des_juges_ne_porte_que_les_juges_ouverts` : J3 et J4 remplis, chacun avec
+sa série, son URL, sa date de lecture et sa note ; J1 et J5 vides. Aucun nombre ne change.
+La jonction (7e111e7) a été poussée avant que ce rouge soit vu : la chaîne de commandes
+passait le code de sortie de `tail`, pas celui de pytest.
+
+## D-714 — J4 contrôlé hors juge : trois fois trop de foyers servis, pas trop par tête
+
+**Ce qui a été fait.** Le contrôle que D-712 laissait à faire, sans rien corriger : le juge
+reste manqué, aucune tolérance ne bouge, rien n'entre au registre. Les ménages de la passe
+de J4 (dcba78b, 20 000 ménages, population de 2024 ramenée à 2022) sont comptés, joints à
+la population par ménage. Une passe d'essai, hors rapports, refait J4 avec l'imputation
+« menages » (`runner.run(impute_menages=True)`, facteurs de la passe ; 9e8f66d, sans écart
+de `src` ni de `scripts` avec dcba78b). Les publiés : le rapport du directeur comptable de
+la Cnaf sur les comptes 2022 et 2023 (tous régimes, déjà manifestés), deux communiqués de
+la Cnaf (26 octobre 2022 ; 14 août 2025, l'étude Drees-Cnaf), manifestés ce jour.
+
+| grandeur | passe J4 | avec pensions | publié | écart J4 | écart avec |
+|---|---|---|---|---|---|
+| foyers bénéficiaires (M) | 2,53 | 1,37 | 0,80 (oct. 2022) | +216 % | +72 % |
+| masse 2022, Md€ (10 mois avant, 2 après) | 6,12 | 3,36 | 2,01 | +204 % | +67 % |
+| coût de la hausse, 2022 (M€) | 471 | 260 | 140 | +237 % | +86 % |
+| coût de la hausse, année pleine (M€) | 2 827 | 1 559 | 850 (2023) | +233 % | +83 % |
+| ASF par foyer et par an, taux d'après (€) | 3 357 | 3 386 | 3 464 (2023) | −3 % | −2 % |
+| part des familles monoparentales | 98 % | 53 % | un quart | | |
+
+La masse de 2022 du modèle est reconstruite : dix douzièmes de l'année pleine à l'ancien
+taux (5,65 Md€ ; 3,10 avec pensions) et deux douzièmes au nouveau (8,48 ; 4,66). Le
+publié par foyer est 3,04 Md€ pour 879 000 familles (juin 2023), BMAF de 2023 : il est
+un peu haut pour 2022.
+
+**Ce qui se lit.** L'écart n'est pas dans le montant : par foyer servi, le modèle est à
+3 % du publié. Il est dans le nombre, trois fois trop grand. 95 % des foyers servis sont
+parents isolés ; aucun ne reçoit de pension, la passe ne les imputant pas. L'hypothèse de
+D-710 tient pour moitié : avec les pensions imputées, 46 % des foyers servis sortent, la
+masse et le coût baissent de 45 %, l'effet moyen de l'ensemble au champ de l'Insee passe
+de 70,3 à 38,9 € par personne (rapporté, non noté). Il reste 72 % de trop, et le gain
+reste étalé : D4–D7 en portent 42 %, contre 38 % sans pensions et 24 % au juge.
+
+**Pourquoi les pensions ne sont pas dans la passe.** `juges_deciles_b30.passe` appelle
+`runner.run` sans `impute_menages`, et `imputations.exigees` ne la demande que pour un
+bouton de `MENAGES_KNOBS` ; le miroir de l'ASF n'en est pas un (le seul bouton posé est
+la bonification de la prime d'activité, à sa valeur). La formule d'OpenFisca, elle, lit
+la pension : `asf_montant` est l'ASF moins `pensions_alimentaires_percues`, par mois.
+
+**Pourquoi l'imputation n'y suffit pas.** `asf_elig` ne demande que d'être hors couple :
+ni l'enfant privé de l'aide d'un parent, ni le débiteur défaillant (89 % de la masse de
+2022 est l'ASF non récupérable pour débiteur défaillant, 5 % l'ASF complémentaire), ni le
+non-recours n'y sont. Et `menages` tire les pensions au hasard parmi les parents isolés
+(probabilité 0,456), sans lien avec le revenu ; or le non-versement est plus fréquent
+quand le parent non gardien est modeste (Drees, ER 1179, 2021, lu, non manifesté) : les
+foyers qui restent servis gardent la distribution de tous les parents isolés.
+
+**La part publiée de parents isolés recevant une pension n'est pas trouvée.** Le seul
+compte lu est celui de la 2042 : 1 202 751 déclarants des cases 1AO et 1BO, revenus 2022.
+Il ôte 1,2 M des 2,61 M ménages de parents isolés de la population, soit 1,40 M foyers
+restants, ce que l'imputation refait (elle est calée sur le même compte, de 2024) : ce
+n'est pas une vérification indépendante.
+
+**Ce qui reste à décider.** Une condition d'éligibilité à l'ASF qui ramène le nombre de
+foyers à 0,8 M (débiteur défaillant ou absent), et un tirage des pensions qui dépende du
+revenu, sont de la calibration : sous un but qui l'ouvre, avec sa D-entrée et sa source.
+Le passage de l'imputation « menages » dans les passes des juges est un choix de méthode
+à préenregistrer avant toute nouvelle notation de J4.
+
+## D-715 — La majoration de l'ARS de 2020 écrite dans le moteur ; le témoin de J1 bouge
+
+**Ce qui manquait** (D-710). Le décret n° 2020-985 du 5 août 2020 accorde « une majoration
+exceptionnelle des allocations prévues aux articles L. 543-1 à L. 543-3 du code de la
+sécurité sociale » aux familles qui les perçoivent au titre de la rentrée 2020, « pour
+chaque enfant remplissant les conditions d'attribution de ces prestations » (art. 1er) ;
+son montant « est égal à 24,26 % de la base mensuelle de calcul des allocations
+familiales » (art. 2) ; elle fait l'objet d'un versement à part (art. 3). La notice ajoute
+qu'elle « sera également mise en œuvre pour les bénéficiaires de l'ARS différentielle ».
+L'arbre d'openfisca porte le taux (`ars_maj.taux_majoration_exceptionnelle`, 0,2426 du
+2020-08-06 au 2021-07-31) ; aucune formule ne le lit.
+
+**Ce qui est lu, et comment.** Le texte sur Légifrance (JORFTEXT000042211279, le lien des
+métadonnées du paramètre), par un outil de lecture qui ne rend que des citations courtes
+et un résumé : les extraits ci-dessus sont ceux qu'il a rendus. Le texte entier des
+articles n'est pas lu mot à mot ; curl reçoit un 403. Rien de l'Insee n'est ouvert.
+
+**La correction 28** (`engine/corrections.py`). Elle enveloppe la formule `ars` d'openfisca
+pour l'année 2020 seule : le montant d'openfisca, plus le taux fois la BMAF d'octobre
+(414,40 €, celle que l'ARS lit) par enfant que la formule compte, mêmes âges et même
+autonomie financière, dès qu'une ARS est versée. La majoration est une somme par enfant à
+côté de l'allocation, non une hausse du montant dont l'ARS différentielle est retranchée
+(CSS art. R. 543-6-1) : une famille au-dessus du plafond qui touche une ARS différentielle
+reçoit la majoration entière ; celle dont la différentielle tombe sous 15 € (art.
+D. 543-2) ne touche ni l'une ni l'autre. Elle est dans `ars`, donc sous la CRDS de l'ARS.
+À partir de 2021, la formule redevient celle d'openfisca. Inscrite à `CORRECTIONS`, avec
+son test qui tue.
+
+**Les nombres, tenus par des tests** (`test_engine.py`). Un parent sans ressources, un
+enfant de 8 ans et un de 13 ans en décembre 2020 : 414,40 × (0,8972 + 0,9467) = 764,11 €,
+plus 2 × 0,2426 × 414,40 = 201,06 €, soit 965,17 € ; vu rouge sur le code d'avant
+(764,11). Le même à 42 650 € de salaire, 415,08 € au-dessus du plafond de deux enfants
+(30 883,20 €) : la différentielle d'openfisca, 349,03 €, plus 201,06 €, soit 550,10 € ;
+vu rouge. Hors de 2020, rien ne bouge : l'ARS de ce foyer en 2019, 2021 et 2024 est celle
+d'openfisca au centime (761,83 €, 764,87 €, 860,07 €). Le test qui tue : openfisca seul
+paie 764,11 € en 2020.
+
+**Le témoin de J1.** `test_l_ars_de_2020_est_la_meme_avec_et_sans_la_majoration` tenait
+la prémisse du refus de D-710 ; elle a expiré, comme en D-713. Il devient
+`test_l_ars_de_2020_avec_et_sans_la_majoration` : 965,17 € dans la loi, 764,11 € sous le
+miroir de J1, et `temoins` ne refuse plus, l'écart du témoin étant de 201,06 €. La passe
+de J1 n'a pas tourné.
+
+**Ce qui reste.** J1 reste à chiffrer, avec D-709 inchangé : construction, tolérances et
+pronostic. La lecture de la différentielle (majoration entière) est celle de la notice et
+du versement à part ; si la Cnaf l'a servie autrement, seuls les foyers près du plafond en
+changent. Le cas 8 (D-703) chiffre l'impôt, que l'ARS ne touche pas ; J1 et J5 n'ont
+jamais tourné. Aucune passe n'est relancée.
+
+## D-716 — J1 noté : la majoration de l'ARS de 2020 tient, sur les quatre grandeurs
+
+**La figure** (*France, portrait social* 2022, dossier 6535299, figure 6, fichier
+`FPORSOC22-D2.xlsx`, manifesté), ouverte après le commit des chiffres du modèle
+(1775684), sur le moteur de D-715. La série « Majoration d'ARS, en 2020 » a sa colonne, à
+part de l'aide exceptionnelle de solidarité. Les dix dixièmes : 40, 40, 30, 20, 10, puis 0.
+
+**Un trou de la figure, et ce qui en tient lieu.** La figure ne publie pas d'effet de
+l'ensemble pour la majoration seule ; les figures 1 et 5 la regroupent avec l'AES. G1 est
+noté sur la moyenne des dix dixièmes publiés, 14 € : les dixièmes ont le même effectif,
+l'ensemble est leur moyenne, et l'arrondi à la dizaine y laisse au plus ±5 €, la taille du
+plancher de G1. Cette règle est écrite après l'ouverture de la figure ; elle ne change
+rien au verdict : G2, G3 et G4 tiennent seuls.
+
+| G1, ensemble (€) | G2 dans | G3, D1–D3 / D4–D7 / D8–D10 | G4 | verdict |
+|---|---|---|---|---|
+| 11,4 contre 14 (−2,6 €) | 9 sur 10 | 72 / 26 / 2 % contre 79 / 21 / 0 % | D2 / D1-D2 | **tient** |
+
+Le pronostic de D-709 tient : « dans, de 10 à 20 % sous le juge ; G4 en D2 ou D3 ; D8–D10
+près de zéro ». Le seul décile hors est D1 (24,5 € contre 40), où le plafond de l'ARS, lu
+sur des revenus N−2 que la population ne porte pas, et les enfants en moins (les
+allocations familiales à −18 % dans la grille) pèsent le plus.
+
+**Le compte des juges par décile.** Trois notés, deux tiennent (J1, J3), un manque (J4,
+D-712, D-714) ; J5 attend son texte, J2 la correction des aides au logement de 2020.
+
+## D-717 — Le parcours ne lit que les cas de 2027
+
+**Le rouge.** Le passage complet de `make impact`, au commit 3ba3e74, donne 11 échecs et
+20 erreurs dans les tests légers ; les lourds et les chrono sont verts. Une seule cause :
+les pages du coût et de l'erreur (`src/impots/parcours/cout.py`, `erreur.py`) lisent tout
+le registre. Elles prenaient les cas rétrospectifs du but 30 pour des cas aveugles du PLF
+2027 : le lien vers l'annexe de 2027 refuse le juge de `plf2021_art_2`, et la note de la
+page de l'erreur ne disait plus « 3 sur 5 ». Les tests avaient raison ; le code avait tort.
+
+**La correction.** `parcours.cas_de_l_etude` retient les cas `plf2027_`, `plfss2027_` et
+`pres2027_`, les seuls que le parcours expose. Les cas de 2021 à 2025 ont leurs juges, leur
+compte (D-707, D-716) et leur loi d'erreur (D-708). Les pages retrouvent les nombres
+qu'elles portaient sur `main` ; aucune passe n'est relancée.
+
+**Deux restes, vus à la relance.** Le test du compte des mesures en attente
+(`test_les_juges_et_ce_que_vaut_la_note`) lisait le registre entier et supposait que toutes
+étaient des programmes : sa prémisse a expiré avec les trois cas du but 30 qui attendent
+leur annexe ; il lit maintenant les cas de l'étude, et le nombre tenu reste 44. Le site
+commité comptait 311 sources ; les annexes manifestées du but 30 en font 319. Le site est
+reconstruit (`cli site construire`) ; seul ce nombre change, sur l'étape 1 du parcours.
+
+## D-718 — J5 : le taux légal de l'Aspa de 2020 lu, avant la passe
+
+**Ce qui manquait** (D-710). J5, la revalorisation exceptionnelle de l'Aspa de 2020,
+était refusé faute du taux que la loi aurait appliqué sans elle : D-709 le voulait « lu
+dans le texte, pas dans le dossier », et le conteneur n'avait pas de réseau. L'Assemblée
+est maintenant joignable ; Légifrance renvoie une page anti-robot, et n'est pas lu.
+
+**Ce qui est lu, et manifesté.**
+
+* **Le texte** : la LFSS 2020, texte définitif (AN, T.A. n° 360, 3 décembre 2019, loi
+  n° 2019-1446), art. 81, p. 156 à 158 : « Au titre de 2020, par dérogation à l'article
+  L. 161-25 du code de la sécurité sociale, les montants des prestations et pensions […]
+  sont revalorisés de 0,3 %. Toutefois, ne sont pas concernés par cette dérogation : […]
+  5° L'allocation de solidarité aux personnes âgées mentionnée à l'article L. 815-1 ».
+  Sans la mesure, l'Aspa suit donc l'art. L. 161-25 lui-même, pas les 0,3 %.
+* **Le coefficient de l'art. L. 161-25 au 1er janvier 2020** : la moyenne des douze
+  derniers indices des prix hors tabac publiés l'avant-dernier mois avant la date, soit
+  de novembre 2018 à octobre 2019, sur celle des douze précédents. Calculé sur la série
+  001763852 de l'Insee (IPC, base 2015, ensemble des ménages, France, hors tabac) :
+  **1,01013**. Le script retient 1,010, au millième ; l'écart, 0,013 % de l'Aspa, est
+  très en dessous du plancher de G1 (5 €). La règle de l'avant-dernier mois est celle
+  du dépôt (D-298) ; elle n'est pas relue ici dans le code, que Légifrance ne sert pas.
+
+**La construction de D-709, à la lettre.** Le montant maximal et le plafond de ressources,
+personnes seules et couples, ramenés au 2020-01-01 à leur valeur de 2019 multipliée par
+1,010 : 10 522,58 € par an pour une personne seule, contre 10 418,40 € en 2019 et
+10 838,40 € dans l'arbre de 2020 ; 16 336,34 € pour un couple. Un test léger tient ces
+nombres (`test_j5_ramene_l_aspa_de_2019_au_coefficient_de_l_art_l_161_25`), rouge sur le
+code d'avant, où la passe refusait.
+
+**Ce qui ne bouge pas.** Le pronostic de D-709 (« hors, de peu, plus probable que dans ;
+G1 sous le juge ; G4 en D1 ou D2 ; G3 dans »), les tolérances communes et les choix de
+D-710. La figure 7 de *France, portrait social* 2022 n'est pas ouverte. Le fichier qui la
+porte (`FPORSOC22-D2.xlsx`) est au manifeste depuis D-716, qui n'en a lu que l'onglet de
+la figure 6 ; il est retéléchargé dans ce conteneur et reste fermé jusqu'au commit et à
+la poussée des chiffres du modèle pour J5. Le juge est aveugle : son montant n'est pas
+connu de celui qui l'enregistre.
+
+**L'ordre.** Ce commit poussé ; la passe de J5, 20 000 ménages, la population ramenée à
+2021 (et l'alternative, 2020, rapportée), détachée ; les chiffres du modèle commités et
+poussés ; puis la figure 7 ouverte, `juges_deciles_publies.json` rempli, le verdict par
+`juges_deciles_b30.py rapport`, dans une nouvelle entrée.
+
+## D-719 — J5 noté : l'Aspa de 2020 manque, deux fois l'effet du juge
+
+**La figure** (*France, portrait social* 2022, dossier 6535299, figure 7, fichier
+`FPORSOC22-D2.xlsx`, sha256 conforme au manifeste), ouverte après le commit et la poussée
+des chiffres du modèle (2bb476f), sur le code de D-718 (7ad5fdd). La série
+« Revalorisation de l'Aspa, en 2020 » a sa colonne : 20 € pour les deux premiers dixièmes,
+0 ensuite ; l'ensemble est publié, 5 €. Le verdict est celui que D-709 et D-710 ont codé,
+sans rien changer (`juges_deciles_b30.py rapport`).
+
+| G1 (€) | G2 dans | G3, D1–D3 / D4–D7 / D8–D10 | G4 | verdict |
+|---|---|---|---|---|
+| 10,8 contre 5 | 8 sur 10 | 85 / 13 / 2 % contre 100 / 0 / 0 % | D1 / D1-D2 | **manque** |
+
+G1 est à +5,8 €, au-delà du plancher de 5 €. Le modèle met 50 € en D1 et 30 en D2, contre
+20 et 20 ; 12 € en D3, contre 0. G2 et G4 tiennent, G1 et G3 non. L'alternative (la
+population ramenée à 2020), rapportée : 11,4 €, le même profil. Le droit, rapporté :
+10,8 €.
+
+**Le pronostic** de D-709 disait « hors, de peu, plus probable que dans ; G1 sous le
+juge ». Le juge est manqué, mais du côté opposé, et pas de peu : le modèle donne plus du
+double de l'effet publié.
+
+**Ce qui se lit, et n'est pas vérifié.** Le montant par tête est juste : 335 € par an et
+par ménage servi, ce que la mesure donne à une personne seule (35 € par mois, moins le
+1 % de l'art. L. 161-25). L'écart est dans le nombre : la population sert l'Aspa à
+1,79 M de ménages, pour 6,42 Md€ en 2020. C'est le motif de J4 (D-714) : une prestation
+servie à tout l'éligible du modèle, sans le non-recours, que l'Insee intègre à Ines par
+ses propres hypothèses, et sur des ressources que la population connaît mal chez les
+retraités modestes (pas de patrimoine, pas de revenus de capital fins). Aucune ligne de
+la grille ne tient l'Aspa. Le contrôle hors juge que D-709 annonçait, le nombre
+d'allocataires du minimum vieillesse publié par la Drees, n'est pas fait ici : sa source
+n'est pas manifestée.
+
+**Ce qui se lit pour les études.** Une mesure qui touche l'Aspa est surestimée, et son gain
+s'étale trop haut (13 % en D4–D7 contre 0 au juge). Les programmes de 2027 qui la
+revalorisent sont à relire sous cet angle, comme ceux qui touchent l'ASF (D-712).
+
+**Le compte des juges par décile.** Quatre notés, deux tiennent (J1, J3), deux manquent
+(J4, J5) ; J2 attend la correction des aides au logement de 2020 (D-703). Aucune
+tolérance n'a bougé ; le juge reste manqué.
+
+## D-720 — J5 contrôlé hors juge ; `make impact` sur le but 30, vert après les données
+
+**Le contrôle que D-709 annonçait pour J5**, fait sans rien corriger : le juge reste
+manqué, aucune tolérance ne bouge, rien n'entre au registre. Le site de la Drees renvoie
+une page anti-robot au conteneur ; la même série est publiée par l'Insee (« Allocataires
+du minimum vieillesse », page 2407793, champ France, source Drees, enquête au
+31 décembre), manifestée ce jour. La passe est celle de J5 (7ad5fdd, 20 000 ménages, la
+loi de 2020 sur la population ramenée à 2021).
+
+| fin 2020 | modèle | Drees | rapport |
+|---|---|---|---|
+| isolés | 1,12 M ménages d'un adulte servis | 479 200 | × 2,3 |
+| en couple | 0,67 M ménages de deux adultes ou plus | 155 500 personnes | × 4 au moins |
+| ensemble | 1,79 M ménages, au moins autant d'allocataires | 634 800 | × 2,8 au moins |
+
+Le modèle ne sort pas l'allocataire par personne : le ménage est un plancher du nombre
+d'allocataires. L'Aspa servie par ménage d'un adulte, 3 260 € par an, est vraisemblable ;
+le nombre ne l'est pas. Le rapport est de l'ordre de l'écart de G1 (× 2,2) : D-719 se lit
+par le nombre servi, comme J4 par D-714. Le non-recours à l'Aspa et les ressources des
+retraités modestes sont de la calibration, sous un but qui l'ouvre.
+
+**`make impact` au commit 0944c2e** (le propriétaire, 2 décembre : « finis le but 30 »),
+dans le worktree du but, avec les données préparées par `make data` et le manifeste
+téléchargé (le réseau de l'environnement élargi aux sources publiques). Ruff passe. La
+passe légère donne 4 912 passés, 112 sautés, **9 rouges et 24 erreurs**, tous dans
+`test_ij`, `test_ij_moteur` et `test_consommation`, et tous pour un fichier absent du
+conteneur : le rapport de la CCSS de mai 2026 et l'annexe 9 du PLFSS 2026, que
+securite-sociale.fr refuse au téléchargeur (curl les sert, empreintes conformes), et le
+bilan énergétique du SDES, dont l'hôte n'était pas autorisé. Les fichiers posés, les
+trois fichiers de tests passent, 86 sur 86. Aucun code n'a changé.
+
+Les lourds, puis les chronos : **28 lourds verts, 1 rouge**, `test_jumeau_page`, la page
+du jumeau qui charge Pyodide depuis cdn.jsdelivr.net, refusé par le réseau du conteneur.
+L'hôte autorisé, le test passe seul, dans son processus. **Les 5 chronos passent.** La
+passe légère n'est pas refaite : ses seuls rouges étaient ceux des fichiers absents.
+
+**Ce qui change d'autre.** La série de l'Insee entre au manifeste ; le site est reconstruit
+et le nombre de sources de l'étape 1 du parcours passe de 321 à 322. Aucun nombre d'étude
+ne change.
+
+## D-730 — Le but 31 proposé : la population des ménages sur l'ERFS 2022
+
+**La décision** (le propriétaire, 3 décembre : « rédige le but 31 sur l'ERFS 2022 »). Le
+but est écrit dans `docs/BUT.md`, à la suite du but 30, qui l'annonçait. Il est proposé,
+pas lancé : quatre décisions du propriétaire viennent d'abord (où tournent les passes, ce
+qu'on publie, remplacer l'EEC ou garder les deux populations, le millésime).
+
+**Pourquoi maintenant.** La grille de D-371 tient (D-521, D-687), mais le but 30 a noté
+deux juges par décile manqués pour la même raison : le montant par foyer est juste, le
+nombre servi trop grand, × 3 pour l'ASF (D-714), × 2,8 au moins pour l'Aspa (D-719,
+D-720). Les allègements du PLFSS 2025 manquent de −40 % (D-711). Ce sont des défauts de
+la façon dont la population pose les revenus sur les gens ; l'ERFS les observe. Le but 30
+fournit aussi ce qui manquait pour savoir si l'ERFS améliore le modèle : des cas notés,
+une loi d'erreur, des juges par décile.
+
+**La contrainte.** D-134 et D-140 tiennent sans changement : rien d'ERFS-dérivé dans
+git, aucune valeur de ligne, tout opt-in et hors CI, aucun transit par le nuage. Un
+agent dans un conteneur ne fait donc aucune passe sur l'ERFS ; il écrit le constructeur
+et ses tests sur une population factice de même schéma. Les passes tournent sur la
+machine du propriétaire. Toute sortie publique passe par `disclosure.py` et se signale
+selon la convention n° 38715.
+
+**Les numéros.** D-730 à D-769 : D-731 à D-739 pour le constructeur, D-740 à D-744 pour
+la calibration (`calibrate.py` ouvert pour ce but), D-745 à D-754 pour la mesure, D-755 à
+D-759 pour la diffusion, D-760 et la suite pour la jonction.
+
+**Ce qui ne change pas.** Aucun code, aucun nombre. Le but 30 reste ouvert sur sa PR.

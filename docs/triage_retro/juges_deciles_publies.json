@@ -1,0 +1,107 @@
+{
+ "statut": "j3 et j4 remplis le 2026-11-28, après le commit et la poussée des chiffres du modèle (e17a1ca) ; j1 rempli le 2026-11-28, après le commit et la poussée des chiffres du modèle pour J1 (1775684), sans « Ensemble » : la figure 6 n'en publie pas ; j5 rempli le 2026-12-02, après le commit et la poussée des chiffres du modèle pour J5 (2bb476f).",
+ "schema": {
+  "ensemble": "l'effet moyen de l'ensemble (« Ensemble »), en euros, tel que publié",
+  "deciles": "dix nombres, D1 à D10, dixièmes du niveau de vie contrefactuel, tels que publiés (arrondis à la dizaine)",
+  "euros_de": "l'année des euros, lue dans la note de la figure",
+  "serie": "l'intitulé exact de la série de la mesure dans la figure"
+ },
+ "juges": {
+  "j1": {
+   "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+   "figure": "fig. 6",
+   "serie": "Majoration d'ARS, en 2020",
+   "url": "https://www.insee.fr/fr/statistiques/6535299",
+   "euros_de": "2021, déduit des sources (ERFS 2019 actualisée 2021, Ines 2021) : la note de la figure ne l'écrit pas",
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": 14.0,
+   "deciles": [
+    40,
+    40,
+    30,
+    20,
+    10,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lu_le": "2026-11-28",
+   "lu_par": "Claude (sous-agent, but 30)",
+   "note": "Source : fichier FPORSOC22-D2.xlsx (https://www.insee.fr/fr/statistiques/fichier/6535299/FPORSOC22-D2.xlsx), onglet « Figure 6 », intitulé « Figure 6 - Décomposition de l'effet des mesures exceptionnelles sur le niveau de vie, par dixième de niveau de vie (effet consolidé) » ; le tableau HTML de la page ajoute l'unité « effet moyen sur le niveau de vie annuel, en euros » ; valeurs identiques au tableau HTML ; copie dans data/raw/insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx. Lignes « Inférieur à D1 », « D1 à D2 », …, « Supérieur à D9 » : la figure n'a PAS de ligne « Ensemble », ni dans le xlsx ni dans le tableau HTML ; ensemble laissé à null. Intitulé de colonne tel qu'écrit dans le xlsx, colonne C, retour à la ligne remplacé par une espace (« Majoration d'ARS,\\nen 2020 ») ; la colonne est rangée sous « Mesures exceptionnelles 2020 », à côté de « Aides Exceptionnelles de Solidarité (AES), en 2020 », qui en est séparée : la série est propre à la majoration de l'ARS. Le texte du dossier la décrit comme « la majoration de 100 euros de l'allocation de rentrée scolaire (ARS) ». Ailleurs dans le dossier (figures 1 et 5, taux de pauvreté et masses), la majoration n'a pas de ligne propre : elle est regroupée avec l'AES sous « Mesures exceptionnelles (AES et majoration d'ARS), en 2020 » ; aucun « Ensemble » propre à l'ARS ne s'en tire. Effet consolidé : la colonne voisine « Extinction des mesures exceptionnelles 2020, en 2021 » porte le retrait de l'AES et de la majoration en 2021, et la Lecture dit que « les mesures exceptionnelles 2020 ont un effet nul sur la période 2020-2021 » ; la série J1 est l'effet de la majoration seule, avant extinction. Le même onglet donne aussi la série en % du niveau de vie (colonne I, « Majoration d'ARS,en 2020 », non arrondie), non relevée ici. Note de la figure : « la définition du niveau de vie retenue ici est une définition élargie au chèque énergie. » Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu est positif ou nul et dont la personne de référence n'est pas étudiante. » Sources : « Insee, enquête Revenus fiscaux et sociaux 2019 (actualisée 2021), enquête Budget de famille 2017 ; Insee-Drees-Cnaf, modèle Ines 2021 en juillet 2022. » Année des euros : ni la note de la figure ni le texte du dossier ne la disent (aucune mention « euros 2021 », « euros courants » ou « euros constants ») ; seul indice : ERFS 2019 actualisée 2021, Ines 2021, et la législation contrefactuelle « qui aurait été appliquée en 2021 » (note de la figure 5), ce qui suggère des euros de 2021, sans que la figure l'écrive. Les valeurs D6 à D10 valent 0 en arrondi à la dizaine. | ENSEMBLE NON PUBLIÉ : la figure n'a pas de ligne « Ensemble ». Pris égal à la moyenne des dix dixièmes publiés (les dixièmes sont de même effectif, l'ensemble est leur moyenne), soit 14.0 € ; l'arrondi des dixièmes à la dizaine y laisse au plus ±5 € (D-716)."
+  },
+  "j3": {
+   "publication": "Insee, France, portrait social 2023 (dossier 7666909)",
+   "figure": "fig. 3a",
+   "serie": "Revalorisation anticipée de certaines prestations et minima sociaux au 1er juillet1",
+   "url": "https://www.insee.fr/fr/statistiques/7666909",
+   "euros_de": "2022, déduit des sources (ERFS 2020 actualisée 2022, Ines 2022) : la note de la figure ne l'écrit pas",
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": 50,
+   "deciles": [
+    110,
+    110,
+    90,
+    70,
+    40,
+    30,
+    20,
+    20,
+    10,
+    10
+   ],
+   "lu_le": "2026-11-28",
+   "lu_par": "Claude (sous-agent, but 30)",
+   "note": "Source : fichier FPORSOC23-D1.xlsx (https://www.insee.fr/fr/statistiques/fichier/7666909/FPORSOC23-D1.xlsx), onglet « Figure 3a », intitulé « Figure 3a - Effet moyen des principales mesures de 2022 concernant les prestations sur le niveau de vie annuel, par dixième de niveau de vie (effet consolidé), en euros » ; valeurs identiques au tableau HTML de la page ; copie dans data/raw/insee_pfs2023_dossier_reformes_2022_FPORSOC23-D1.xlsx. Lignes « Inférieur à D1 », « D1 à D2 », …, « Supérieur à D9 », « Ensemble ». Intitulé de colonne tel qu'écrit, avec l'appel de note « 1 » collé ; la colonne est rangée sous « Mesures exceptionnelles ». Renvoi 1 : « Les revalorisations anticipées au 1er juillet dont les effets sont évalués concernent la prime d'activité, le RSA, l'AAH, l'allocation de solidarité aux personnes âgées (Aspa), l'allocation supplémentaire d'invalidité (Asi), les allocations familiales, l'ASF, l'allocation d'éducation de l'enfant handicapé (AEEH), la prime à la naissance ou à l'adoption, l'allocation de rentrée scolaire (ARS) et les aides personnalisées au logement (APL). » La série regroupe donc ces onze prestations en une seule mesure ; la figure ne les sépare pas. Note de la figure : « La définition du niveau de vie retenue ici est une définition élargie au chèque énergie et aux bourses du secondaire. L'effet de la revalorisation des bourses étant très faible (nul en arrondi), il n'est pas présenté dans cette figure. L'effet total inclut celui de cette mesure et n'est donc pas égal à la somme des effets présentés dans cette figure. » Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu du ménage est positif ou nul et dont la personne de référence n'est pas étudiante. » Sources : « Insee-DGFiP-Cnaf-Cnav-CCMSA, enquête Revenus fiscaux et sociaux 2020 (actualisée 2022) ; Insee-Drees-Cnaf, modèle Ines 2022. » Année des euros : la note de la figure ne la dit pas (ni le texte du dossier : aucune mention « euros 2022 », « euros courants » ou « euros constants ») ; euros_de laissé à null. Seul indice : législation 2022 appliquée à l'ERFS 2020 actualisée 2022, ce qui suggère des euros de 2022, sans que la figure l'écrive. Déciles : selon la note de la figure 1 et les définitions du dossier, calculés sur le niveau de vie contrefactuel, élargi au chèque énergie. "
+  },
+  "j4": {
+   "publication": "Insee, France, portrait social 2023 (dossier 7666909)",
+   "figure": "fig. 3a",
+   "serie": "Revalorisation exceptionnelle de 50 % de l’ASF au 1er novembre",
+   "url": "https://www.insee.fr/fr/statistiques/7666909",
+   "euros_de": "2022, déduit des sources (ERFS 2020 actualisée 2022, Ines 2022) : la note de la figure ne l'écrit pas",
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": 20,
+   "deciles": [
+    80,
+    40,
+    40,
+    20,
+    20,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "lu_le": "2026-11-28",
+   "lu_par": "Claude (sous-agent, but 30)",
+   "note": "Source : fichier FPORSOC23-D1.xlsx (https://www.insee.fr/fr/statistiques/fichier/7666909/FPORSOC23-D1.xlsx), onglet « Figure 3a », intitulé « Figure 3a - Effet moyen des principales mesures de 2022 concernant les prestations sur le niveau de vie annuel, par dixième de niveau de vie (effet consolidé), en euros » ; valeurs identiques au tableau HTML de la page ; copie dans data/raw/insee_pfs2023_dossier_reformes_2022_FPORSOC23-D1.xlsx. Lignes « Inférieur à D1 », « D1 à D2 », …, « Supérieur à D9 », « Ensemble ». Intitulé de colonne tel qu'écrit dans le xlsx (retours à la ligne et espaces de fin retirés) ; la colonne est rangée sous « Mesures pérennes ». La série est propre à la hausse de 50 % de l'ASF ; la revalorisation anticipée de l'ASF au 1er juillet est comptée à part, dans la série de J3 (renvoi 1). Note de la figure : « La définition du niveau de vie retenue ici est une définition élargie au chèque énergie et aux bourses du secondaire. L'effet de la revalorisation des bourses étant très faible (nul en arrondi), il n'est pas présenté dans cette figure. L'effet total inclut celui de cette mesure et n'est donc pas égal à la somme des effets présentés dans cette figure. » Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu du ménage est positif ou nul et dont la personne de référence n'est pas étudiante. » Sources : « Insee-DGFiP-Cnaf-Cnav-CCMSA, enquête Revenus fiscaux et sociaux 2020 (actualisée 2022) ; Insee-Drees-Cnaf, modèle Ines 2022. » Année des euros : la note de la figure ne la dit pas (ni le texte du dossier : aucune mention « euros 2022 », « euros courants » ou « euros constants ») ; euros_de laissé à null. Seul indice : législation 2022 appliquée à l'ERFS 2020 actualisée 2022, ce qui suggère des euros de 2022, sans que la figure l'écrive. Déciles : selon la note de la figure 1 et les définitions du dossier, calculés sur le niveau de vie contrefactuel, élargi au chèque énergie. "
+  },
+  "j5": {
+   "publication": "Insee, France, portrait social 2022 (dossier 6535299)",
+   "figure": "fig. 7",
+   "serie": "Revalorisation de l'Aspa, en 2020",
+   "url": "https://www.insee.fr/fr/statistiques/6535299",
+   "euros_de": "2021, déduit des sources (ERFS 2019 actualisée 2021, Ines 2021) : la note de la figure ne l'écrit pas, comme pour J1",
+   "unite": "euros par personne et par an, effet moyen sur le niveau de vie",
+   "ensemble": 5.0,
+   "deciles": [
+    20,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lu_le": "2026-12-02",
+   "lu_par": "Claude (but 30, D-719)",
+   "note": "Source : fichier FPORSOC22-D2.xlsx (data/raw/insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx, sha256 60e7b5b8… conforme au manifeste), onglet « Figure 7 », intitulé « Figure 7 - Décomposition de l’effet des principales mesures concernant les prestations sur le niveau de vie, par dixième de niveau de vie (effet consolidé) », unité « en euros ». Colonne C, « Revalorisation de l'Aspa, en 2020 » : Inférieur à D1 20, D1 à D2 20, puis 0 jusqu'à Supérieur à D9 ; ligne « Ensemble » : 5 (publiée, pas déduite). Lecture : « les effets de la revalorisation de l'Aspa et des sous-indexations de prestations s'annulent » pour le premier dixième. Champ : « France métropolitaine, personnes vivant en logement ordinaire dont le revenu est positif ou nul et dont la personne de référence n’est pas étudiante. » Sources : « Insee, enquête Revenus fiscaux et sociaux 2019 (actualisée 2021), enquête Budget de famille 2017 ; Insee-Drees-Cnaf, modèle Ines 2021 en juillet 2022. » Niveau de vie élargi au chèque énergie (note de la figure). Les dixièmes sont arrondis à la dizaine, l'ensemble à l'unité près ou à 5."
+  }
+ }
+}

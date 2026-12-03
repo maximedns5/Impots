@@ -2823,6 +2823,105 @@
       "licence": "Insee, licence ouverte Etalab",
       "quarantined": false,
       "description": "Insee, France portrait social 2022, dossier « Les réformes sociofiscales de 2020 et 2021 augmentent le revenu disponible des ménages… », texte ; juge du but 29 (D-592)."
+    },
+    "plf2021_evaluations_prealables.pdf": {
+      "url": "https://www.budget.gouv.fr/files/uploads/extract/2021/PLF_2021/EP_PLF_2021-W.pdf",
+      "sha256": "678e1d769693259c71c82f9b7b547e1c8c323a5313123f1fc866b40629506c4e",
+      "bytes": 2491634,
+      "downloaded": "2026-11-28",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "PLF 2021, « Évaluations préalables des articles du PLF » (375 p.), annexe au projet de loi n° 3360 (15e législature), direction du budget ; PDF créé le 2 octobre 2020. Ni le dossier de l'Assemblée (loi_de_finances_pour_2021) ni celui du Sénat ne la lient. URL donnée par un index de recherche restreint à budget.gouv.fr (le titre seul, sans extrait de la fiche) ; le fichier est la pièce elle-même, servie par budget.gouv.fr, dont les pages HTML renvoient au conteneur une page anti-robot. Manifestée le 2026-11-28, APRÈS le commit des enregistrements des cas 8 et 9 (D-703).\nComparateur du cas plf2021_art_2 : fiche p. 7-17, chiffre au 4.2.1, p. 17 (en prose, sans tableau). Les numéros imprimés sont ceux du PDF. Voir docs/triage_retro/fiches_b30.md.",
+      "quarantined": false
+    },
+    "plf2024_evaluations_prealables.pdf": {
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/705211/file/Evaluations%20pr%C3%A9alables%20des%20articles%20du%20projet%20de%20loi.pdf",
+      "sha256": "fbde509e1798506788944ad9206543ebe34e99d23bb22e2fc9abe239a5e5b7c6",
+      "bytes": 4929589,
+      "downloaded": "2026-11-28",
+      "licence": "Assemblée nationale — open data, Licence Ouverte",
+      "description": "PLF 2024, « Évaluations préalables des articles du projet de loi » (535 p.), annexe au projet de loi n° 1680 (16e législature). URL relevée sur la page du dossier plf_2024 de l'Assemblée (lien « Évaluations préalables des articles du projet de loi »), après qu'un index de recherche a donné la même pièce sous /dyn/content/download/705211/ (même sha256). Manifestée le 2026-11-28, APRÈS le push des sept enregistrements du but 30 (D-702, 657ae1b).\nComparateur des cas plf2024_art_2 (fiche p. 7-19, chiffre au 4.2.1, p. 18) et plf2024_art_8 (fiche p. 184-196, chiffre au 4.2.1, p. 196). Les numéros imprimés sont ceux du PDF. Voir docs/triage_retro/fiches_b30.md.",
+      "quarantined": false
+    },
+    "plf2025_evaluations_prealables.pdf": {
+      "url": "https://www2.assemblee-nationale.fr/static/17/Annexes-DL/PLF-2025/PLF-2025_Evaluations%20prealables.pdf",
+      "sha256": "7531aecda4536173e274a5fe151f582cf52cd967dfd389d9c8c31e6a12bd2857",
+      "bytes": 4455325,
+      "downloaded": "2026-11-28",
+      "licence": "Assemblée nationale — open data, Licence Ouverte",
+      "description": "PLF 2025, « Évaluations préalables des articles du projet de loi » (464 p.), annexe au projet de loi n° 324 (17e législature). URL relevée sur la page du dossier PLF2025 de l'Assemblée (lien « Évaluations préalables des articles du projet de loi de finances pour 2025 », en http ; téléchargée en https). Manifestée le 2026-11-28, APRÈS le push des sept enregistrements du but 30 (D-702, 657ae1b).\nComparateur des cas plf2025_art_2 (fiche p. 8-19, chiffre au 4.2.1, p. 18), plf2025_art_11 (p. 119-124, chiffre p. 123) et plf2025_art_15 (p. 166-175, chiffre p. 174). Les numéros imprimés sont ceux du PDF. Voir docs/triage_retro/fiches_b30.md.",
+      "quarantined": false
+    },
+    "plfss2025_annexe9_evaluations_prealables.pdf": {
+      "url": "https://www.securite-sociale.fr/files/live/sites/SSFR/files/medias/PLFSS/2025/PLFSS2025_Annexe%2009.pdf",
+      "sha256": "679cbbcf1d5d75c57089e5f44466182120834364ee80df01e0ce603ff075f628",
+      "bytes": 2492862,
+      "downloaded": "2026-11-28",
+      "licence": "securite-sociale.fr — publication officielle",
+      "description": "PLFSS 2025, annexe 9, « Fiches d'évaluation préalable des articles du projet de loi » (172 p.), projet n° 325. URL relevée sur la page « Années passées > LFSS 2025 » de securite-sociale.fr (lien « Consulter l'annexe 9 »). ATTENTION : métadonnées du PDF datées du 27 novembre 2024, après le dépôt du 10 octobre ; le tableau de l'art. 6 porte une colonne « 2024 (rectificatif) ». Manifestée le 2026-11-28, APRÈS le push des sept enregistrements du but 30 (D-702, 657ae1b).\nComparateur du cas plfss2025_art_6 : fiche p. 24-34 imprimées (PDF + 2), tableau « Impact financier en droits constatés » p. 28-29 imprimées (p. 30-31 du PDF). Voir docs/triage_retro/fiches_b30.md.",
+      "quarantined": false
+    },
+    "insee_pfs2023_dossier_reformes_2022_FPORSOC23-D1.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/7666909/FPORSOC23-D1.xlsx",
+      "sha256": "cbc0e8f540b371857bdb31010fec3650333318e041795010cb123c1f32d638e6",
+      "bytes": 47303,
+      "downloaded": "2026-11-28",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, France, portrait social, édition 2023, dossier « bilan des réformes de 2022 » (page https://www.insee.fr/fr/statistiques/7666909), fichier des données des figures (lien de téléchargement unique de la page, fichier d'origine FPORSOC23-D1.xlsx ; onglets Figure 1 à Figure 6b). Juges J3 et J4 du but 30 : onglet « Figure 3a ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J3 et J4 (e17a1ca).",
+      "quarantined": false
+    },
+    "cnaf_cp_asf_revalorisee_2022-10-26.pdf": {
+      "url": "https://caf.fr/sites/default/files/medias/cnaf/Nous_connaitre/Presse/2022/221026%20CP%20L'Asf%20revaloris%C3%A9e%20de%2050%25.pdf",
+      "sha256": "d1f02afae15b6c7dc24dbf3c510ea36113a3aa7f775813e631354cf24791bff6",
+      "bytes": 158720,
+      "downloaded": "2026-11-28",
+      "licence": "publication de la Cnaf, réutilisation avec mention de la source",
+      "description": "Cnaf et MSA, communiqué de presse du 26 octobre 2022, « L'Allocation de soutien familial revalorisée de 50 % » : l'ASF versée par les Caf et la MSA à 800 000 familles monoparentales, 184,41 € par enfant et par mois au 1er novembre 2022. Lu pour le contrôle hors juge de J4 (but 30, D-712) : le nombre de familles bénéficiaires avant la revalorisation.",
+      "quarantined": false
+    },
+    "cnaf_cp_asf_revalorisation_bilan_2025-08-14.pdf": {
+      "url": "https://caf.fr/sites/default/files/medias/cnaf/Professionnels/Presse/250814%20CP%20La%20revalorisation%20exceptionnelle%20de%20l%E2%80%99ASF%20%20fin%202022%20a%20diminu%C3%A9%20la%20pauvret%C3%A9%20des%20familles%20monoparentales.pdf",
+      "sha256": "66d7008168d9b0f1b4e7b5c72a5c4ccc26e3b4a35d20d38ac33f2ffe4f491e54",
+      "bytes": 110497,
+      "downloaded": "2026-11-28",
+      "licence": "publication de la Cnaf, réutilisation avec mention de la source",
+      "description": "Cnaf, communiqué de presse du 14 août 2025 sur l'étude Drees-Cnaf de la revalorisation de l'ASF : fin juin 2023, 879 000 familles et 1,4 million d'enfants, dont 39 000 familles entrées du fait de la revalorisation (+5 %), un quart des familles monoparentales, 280 € par mois en moyenne ; la masse annuelle passe de 2 à 3 Md€. Lu pour le contrôle hors juge de J4 (but 30, D-712).",
+      "quarantined": false
+    },
+    "insee_pfs2022_dossier_reformes_2020_2021_FPORSOC22-D2.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/6535299/FPORSOC22-D2.xlsx",
+      "sha256": "60e7b5b8d2277569f1ecf10c68052d5d29013c718d7e23d6ab588316bdf881b5",
+      "bytes": 50774,
+      "downloaded": "2026-11-28",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, France, portrait social, édition 2022, dossier « bilan des réformes de 2020 et 2021 » (page https://www.insee.fr/fr/statistiques/6535299), fichier des données des figures (lien xlsx de la page, fichier d'origine FPORSOC22-D2.xlsx ; onglets Figure 1 à Figure 8 et Figure encadré). Juge J1 du but 30 : onglet « Figure 6 », colonne « Majoration d'ARS, en 2020 ». Juge J5 : onglet « Figure 7 ». Manifesté le 2026-11-28, APRÈS le commit et la poussée des chiffres du modèle pour J1 (1775684).",
+      "quarantined": false
+    },
+    "an_lfss2020_ta0360_texte_definitif.pdf": {
+      "url": "https://www.assemblee-nationale.fr/15/pdf/ta/ta0360.pdf",
+      "sha256": "8eacf9536860f0349a05e1c5b92792786925739e51946272d24da2bd08fcb82d",
+      "bytes": 769263,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Assemblée nationale, texte adopté n° 360 (XVe législature), 3 décembre 2019 : projet de loi de financement de la sécurité sociale pour 2020, texte définitif (loi n° 2019-1446). Art. 81, p. 156-158 : la revalorisation de 0,3 % au titre de 2020, par dérogation à l'art. L. 161-25 du CSS, dont l'Aspa est exclue (5°). Juge J5 du but 30 (D-718).",
+      "quarantined": false
+    },
+    "insee_bdm_001763852_ipc_hors_tabac_2017_2020.xml": {
+      "url": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/001763852?startPeriod=2017-01&endPeriod=2020-01",
+      "sha256": "7c2bcc55120370a1fa43d17c2f1487e6ae4214c0103d150aec6476db91a43281",
+      "bytes": 5946,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, BDM, série 001763852 : indice des prix à la consommation, base 2015, ensemble des ménages, France, ensemble hors tabac, mensuel (série arrêtée), de janvier 2017 à janvier 2020 (SDMX). Le coefficient de l'art. L. 161-25 au 1er janvier 2020 : la moyenne des douze indices de novembre 2018 à octobre 2019 sur celle de novembre 2017 à octobre 2018, 1,0101. Juge J5 du but 30 (D-718).",
+      "quarantined": false
+    },
+    "insee_drees_allocataires_minimum_vieillesse_2005_2024.xlsx": {
+      "url": "https://www.insee.fr/fr/statistiques/fichier/2407793/reve-protec-alloc-mini-vieillesse.xlsx",
+      "sha256": "60ecd4a32cc26045160c8e09716e832dc34dce7e49b25d17dea997c3d43f6cdc",
+      "bytes": 40610,
+      "downloaded": "2026-12-02",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "description": "Insee, « Allocataires du minimum vieillesse » (page https://www.insee.fr/fr/statistiques/2407793), séries 2005 à 2024 par âge, sexe et situation (isolés, en couple). Champ : France. Source : Drees, enquête sur les allocations du minimum vieillesse au 31 décembre. Fin 2020 : 634,8 milliers d'allocataires (ASV ou Aspa), dont 479,2 isolés et 155,5 en couple. Contrôle hors juge de J5, but 30 (D-720).",
+      "quarantined": false
     }
   }
 }

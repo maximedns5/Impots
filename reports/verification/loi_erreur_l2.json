@@ -1,0 +1,728 @@
+{
+  "genere_par": "impots chiffrage loi-erreur",
+  "commit": "4782add250e71ce4f65f47354c523d7be268c213",
+  "ecart": "simulé / publié − 1, le miroir retourné : positif quand le moteur chiffre un effet plus grand que la fiche, coût ou gain",
+  "loi": "x = ln(simulé / publié) ~ μ + s √(1 + 1/n) · T(n − 1), par famille ; repli sur l'ensemble sous 3 cas ; publié = simulé / exp(x)",
+  "wilson": "intervalle de score de Wilson à 95%",
+  "cas": [
+    {
+      "case": "plf2021_art_2",
+      "famille": "ir",
+      "aveugle": true,
+      "source": "D-703, D-705",
+      "reserve": "le coût officiel d'un point d'indexation (PLF 2024 et 2025) lu avant le commit",
+      "basis": "annee-pleine",
+      "simule_eur": 216936187,
+      "publie_eur": 230000000,
+      "ecart": -0.0568,
+      "ln_rapport": -0.0585,
+      "ecart_grade": -0.0568,
+      "verdict": "within",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 50000000.0
+    },
+    {
+      "case": "plf2021_art_3",
+      "famille": "production",
+      "aveugle": false,
+      "source": "D-706, D-707",
+      "reserve": "",
+      "basis": "premiere-annee",
+      "simule_eur": 5961596316,
+      "publie_eur": 5900000000,
+      "ecart": 0.0104,
+      "ln_rapport": 0.0104,
+      "ecart_grade": 0.0104,
+      "verdict": "within",
+      "tolerance_relative": 0.4,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2024_art_2",
+      "famille": "ir",
+      "aveugle": false,
+      "source": "D-360, D-702, D-704",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": 6003011079,
+      "publie_eur": 6100000000,
+      "ecart": -0.0159,
+      "ln_rapport": -0.016,
+      "ecart_grade": -0.0159,
+      "verdict": "within",
+      "tolerance_relative": 0.15,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2024_art_8",
+      "famille": "production",
+      "aveugle": false,
+      "source": "D-360, D-702, D-704",
+      "reserve": "",
+      "basis": "premiere-annee",
+      "simule_eur": -2646149946,
+      "publie_eur": -3000000000,
+      "ecart": -0.118,
+      "ln_rapport": -0.1255,
+      "ecart_grade": 0.118,
+      "verdict": "within",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2025_art_11",
+      "famille": "entreprises",
+      "aveugle": false,
+      "source": "D-360, D-702, D-704",
+      "reserve": "connu deux fois : la raison de plf2027_art_15 cite son rendement",
+      "basis": "premiere-annee",
+      "simule_eur": -9520811619,
+      "publie_eur": -8000000000,
+      "ecart": 0.1901,
+      "ln_rapport": 0.174,
+      "ecart_grade": -0.1901,
+      "verdict": "within",
+      "tolerance_relative": 0.4,
+      "tolerance_absolue_eur": 300000000.0
+    },
+    {
+      "case": "plf2025_art_15",
+      "famille": "production",
+      "aveugle": false,
+      "source": "D-360, D-702, D-704",
+      "reserve": "",
+      "basis": "premiere-annee",
+      "simule_eur": -826857323,
+      "publie_eur": -1000000000,
+      "ecart": -0.1731,
+      "ln_rapport": -0.1901,
+      "ecart_grade": 0.1731,
+      "verdict": "within",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 100000000.0
+    },
+    {
+      "case": "plf2025_art_2_budget2025",
+      "famille": "ir",
+      "aveugle": true,
+      "source": "D-702, D-704",
+      "reserve": "la conversion par le calendrier du PAS, fixée avant l'ouverture, n'est pas une révision",
+      "basis": "premiere-annee",
+      "simule_eur": 3428622036,
+      "publie_eur": 3700000000,
+      "ecart": -0.0733,
+      "ln_rapport": -0.0762,
+      "ecart_grade": -0.0733,
+      "verdict": "within",
+      "tolerance_relative": 0.15,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2027_art_15",
+      "famille": "entreprises",
+      "aveugle": true,
+      "source": "D-204",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -7054329156,
+      "publie_eur": -5500000000,
+      "ecart": 0.2826,
+      "ln_rapport": 0.2489,
+      "ecart_grade": -0.2826,
+      "verdict": "within",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2027_art_2_base2027",
+      "famille": "ir",
+      "aveugle": false,
+      "source": "D-292",
+      "reserve": "révision de l'art. 2 sur la base de l'annexe, écrite après son ouverture ; l'enregistrement aveugle, en année pleine, est la variante",
+      "basis": "premiere-annee",
+      "simule_eur": 3902115840,
+      "publie_eur": 4200000000,
+      "ecart": -0.0709,
+      "ln_rapport": -0.0736,
+      "ecart_grade": -0.0709,
+      "verdict": "within",
+      "tolerance_relative": 0.2,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2027_art_2_csg_ij",
+      "famille": "cotisations",
+      "aveugle": false,
+      "source": "D-306, D-308",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -467747115,
+      "publie_eur": -540000000,
+      "ecart": -0.1338,
+      "ln_rapport": -0.1436,
+      "ecart_grade": 0.1338,
+      "verdict": "within",
+      "tolerance_relative": 0.25,
+      "tolerance_absolue_eur": 50000000.0
+    },
+    {
+      "case": "plf2027_art_2_ij_ald",
+      "famille": "ir",
+      "aveugle": false,
+      "source": "D-312",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -258109105,
+      "publie_eur": -267000000,
+      "ecart": -0.0333,
+      "ln_rapport": -0.0339,
+      "ecart_grade": 0.0333,
+      "verdict": "within",
+      "tolerance_relative": 0.25,
+      "tolerance_absolue_eur": 50000000.0
+    },
+    {
+      "case": "plf2027_art_2_ij_atmp",
+      "famille": "ir",
+      "aveugle": false,
+      "source": "D-306, D-308",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -365694338,
+      "publie_eur": -330000000,
+      "ecart": 0.1082,
+      "ln_rapport": 0.1027,
+      "ecart_grade": -0.1082,
+      "verdict": "within",
+      "tolerance_relative": 0.25,
+      "tolerance_absolue_eur": 50000000.0
+    },
+    {
+      "case": "plf2027_art_3",
+      "famille": "ir",
+      "aveugle": true,
+      "source": "D-204",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -1294878105,
+      "publie_eur": -1100000000,
+      "ecart": 0.1772,
+      "ln_rapport": 0.1631,
+      "ecart_grade": -0.1772,
+      "verdict": "within",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 200000000.0
+    },
+    {
+      "case": "plf2027_art_74_apl",
+      "famille": "prestations",
+      "aveugle": true,
+      "source": "D-298, D-300",
+      "reserve": "",
+      "basis": "premiere-annee",
+      "simule_eur": -78244410,
+      "publie_eur": -101000000,
+      "ecart": -0.2253,
+      "ln_rapport": -0.2553,
+      "ecart_grade": 0.2253,
+      "verdict": "within",
+      "tolerance_relative": 0.4,
+      "tolerance_absolue_eur": 20000000.0
+    },
+    {
+      "case": "plf2027_art_74_ppa",
+      "famille": "prestations",
+      "aveugle": true,
+      "source": "D-298, D-300",
+      "reserve": "",
+      "basis": "premiere-annee",
+      "simule_eur": -886654815,
+      "publie_eur": -332000000,
+      "ecart": 1.6706,
+      "ln_rapport": 0.9823,
+      "ecart_grade": -1.6706,
+      "verdict": "outside",
+      "tolerance_relative": 0.3,
+      "tolerance_absolue_eur": 30000000.0
+    },
+    {
+      "case": "plfss2025_art_6",
+      "famille": "cotisations",
+      "aveugle": false,
+      "source": "D-360, D-702, D-704",
+      "reserve": "",
+      "basis": "annee-pleine",
+      "simule_eur": -7159159247,
+      "publie_eur": -5100000000,
+      "ecart": 0.4038,
+      "ln_rapport": 0.3392,
+      "ecart_grade": -0.4038,
+      "verdict": "outside",
+      "tolerance_relative": 0.25,
+      "tolerance_absolue_eur": 200000000.0
+    }
+  ],
+  "ecartes": [
+    {
+      "case": "plf2025_art_2",
+      "raison": "l'année pleine des revenus 2024 contre un effet budgétaire de 2025 ; la base retenue est sa conversion, plf2025_art_2_budget2025 (D-702, D-704)"
+    },
+    {
+      "case": "plf2027_art_15_vieilli",
+      "raison": "révision vieillie de « plf2027_art_15 », écrite après l'annexe (D-317) : le même article, compté une fois, sur son enregistrement"
+    },
+    {
+      "case": "plf2027_art_2",
+      "raison": "l'année pleine des revenus 2026 contre un effet budgétaire de 2027 ; la base retenue est sa révision, plf2027_art_2_base2027 (D-292). Gardé en variante, aveugle"
+    },
+    {
+      "case": "plf2027_art_2_vieilli",
+      "raison": "révision vieillie de « plf2027_art_2 », écrite après l'annexe (D-317) : le même article, compté une fois, sur son enregistrement"
+    },
+    {
+      "case": "plf2027_art_3_vieilli",
+      "raison": "révision vieillie de « plf2027_art_3 », écrite après l'annexe (D-317) : le même article, compté une fois, sur son enregistrement"
+    },
+    {
+      "case": "plf2027_art_74_apl_vieilli",
+      "raison": "révision vieillie de « plf2027_art_74_apl », écrite après l'annexe (D-317) : le même article, compté une fois, sur son enregistrement"
+    },
+    {
+      "case": "plf2027_art_74_ppa_vieilli",
+      "raison": "révision vieillie de « plf2027_art_74_ppa », écrite après l'annexe (D-317) : le même article, compté une fois, sur son enregistrement"
+    }
+  ],
+  "en_attente": [
+    "plf2022_art_2",
+    "plf2023_art_2",
+    "plf2023_art_5",
+    "pres2027_arthaud_revenu_minimum_2200_net",
+    "pres2027_attal_a16_droit_au_brut",
+    "pres2027_attal_a18_suppression_cvae",
+    "pres2027_attal_a22_pensions_alimentaires",
+    "pres2027_bouamrane_hausse_salaires_150",
+    "pres2027_dupont_aignan_nd08_heures_supplementaires",
+    "pres2027_dupont_aignan_nd32_indexation_point_indice",
+    "pres2027_dupont_aignan_nd38_allocations_familiales_universelles",
+    "pres2027_dupont_aignan_nd40_plafond_quotient_familial",
+    "pres2027_glucksmann_smic_1700_net",
+    "pres2027_kazib_smic_2000",
+    "pres2027_labib_revenu_minimum_2200",
+    "pres2027_labib_suppression_tva_taxes_carburants",
+    "pres2027_le_pen_lp20_tva_energie",
+    "pres2027_le_pen_lp21_ir_moins_30_ans",
+    "pres2027_le_pen_lp22_part_pleine_2e_enfant",
+    "pres2027_le_pen_lp26_suppression_cvec",
+    "pres2027_lisnard_l1_csg_activite_6_6",
+    "pres2027_lisnard_l20_deplafonnement_qf",
+    "pres2027_lisnard_l4_suppression_c3s_cvae",
+    "pres2027_melenchon_defiscalisation_pensions_alimentaires",
+    "pres2027_melenchon_exonerations_au_dela_2_smic",
+    "pres2027_melenchon_garantie_autonomie_jeunes",
+    "pres2027_melenchon_indexation_pensions_prestations_10",
+    "pres2027_melenchon_point_indice_10",
+    "pres2027_melenchon_smic_1700_net",
+    "pres2027_melenchon_suppression_pfu",
+    "pres2027_philippe_p10_exoneration_deux_heures",
+    "pres2027_philippe_p11_allocation_familiale_unique",
+    "pres2027_retailleau_r13_zero_cotisation_1623_h",
+    "pres2027_retailleau_r15_revenu_incitation_activite",
+    "pres2027_retailleau_r19_gains_rendus_moitie",
+    "pres2027_retailleau_r21_c3s_cvae_forfait_social_cfe",
+    "pres2027_retailleau_r27_revenu_familial",
+    "pres2027_retailleau_r28_reduction_ir_interets_emprunt",
+    "pres2027_roussel_smic_plus_15",
+    "pres2027_roussel_tva_carburants_5_5",
+    "pres2027_ruffin_credit_impot_domicile_travail",
+    "pres2027_ruffin_smic_1600",
+    "pres2027_tondelier_apl_plus_10",
+    "pres2027_tondelier_point_indice_inflation",
+    "pres2027_tondelier_smic_2000_brut",
+    "pres2027_tondelier_tranche_ir_60",
+    "pres2027_zemmour_ez4_suppression_csg_activite"
+  ],
+  "suite_retrospective": "non lue : aucun chiffre simulé n'y est stocké (seulement dans la prose des « caveat », sur le moteur de septembre), aucune commande ne la fait tourner, ses quatre cas sont écrits la réponse connue, et deux sont déjà au registre (plf2024_art_2, plf2025_art_11)",
+  "familles": {
+    "ir": "IR, barème et paramètres",
+    "prestations": "Prestations",
+    "cotisations": "Cotisations, CSG et allègements",
+    "production": "Impôts de production (CVAE, C3S)",
+    "entreprises": "IS et contributions des entreprises",
+    "autres": "Autres"
+  },
+  "statistiques": {
+    "ir": {
+      "tous": {
+        "n": 7,
+        "dans": 7,
+        "taux": 1.0,
+        "wilson": [
+          0.6457,
+          1.0
+        ],
+        "moyenne": 0.005,
+        "mediane": -0.0333,
+        "ecart_type": 0.0982,
+        "ecart_absolu_median": 0.0376,
+        "mediane_abs": 0.0709,
+        "ln_moyenne": 0.0011,
+        "ln_ecart_type": 0.0941
+      },
+      "aveugles": {
+        "n": 3,
+        "dans": 3,
+        "taux": 1.0,
+        "wilson": [
+          0.4385,
+          1.0
+        ],
+        "moyenne": 0.0157,
+        "mediane": -0.0568,
+        "ecart_type": 0.1401,
+        "ecart_absolu_median": 0.0165,
+        "mediane_abs": 0.0733,
+        "ln_moyenne": 0.0095,
+        "ln_ecart_type": 0.1333
+      }
+    },
+    "prestations": {
+      "tous": {
+        "n": 2,
+        "dans": 1,
+        "taux": 0.5,
+        "wilson": [
+          0.0945,
+          0.9055
+        ],
+        "moyenne": 0.7227,
+        "mediane": 0.7227,
+        "ecart_type": 1.3406,
+        "ecart_absolu_median": 0.948,
+        "mediane_abs": 0.948,
+        "ln_moyenne": 0.3635,
+        "ln_ecart_type": 0.8751
+      },
+      "aveugles": {
+        "n": 2,
+        "dans": 1,
+        "taux": 0.5,
+        "wilson": [
+          0.0945,
+          0.9055
+        ],
+        "moyenne": 0.7227,
+        "mediane": 0.7227,
+        "ecart_type": 1.3406,
+        "ecart_absolu_median": 0.948,
+        "mediane_abs": 0.948,
+        "ln_moyenne": 0.3635,
+        "ln_ecart_type": 0.8751
+      }
+    },
+    "cotisations": {
+      "tous": {
+        "n": 2,
+        "dans": 1,
+        "taux": 0.5,
+        "wilson": [
+          0.0945,
+          0.9055
+        ],
+        "moyenne": 0.135,
+        "mediane": 0.135,
+        "ecart_type": 0.3801,
+        "ecart_absolu_median": 0.2688,
+        "mediane_abs": 0.2688,
+        "ln_moyenne": 0.0978,
+        "ln_ecart_type": 0.3414
+      },
+      "aveugles": {
+        "n": 0,
+        "dans": 0,
+        "taux": null,
+        "wilson": null,
+        "moyenne": null,
+        "mediane": null,
+        "ecart_type": null,
+        "ecart_absolu_median": null,
+        "mediane_abs": null,
+        "ln_moyenne": null,
+        "ln_ecart_type": null
+      }
+    },
+    "production": {
+      "tous": {
+        "n": 3,
+        "dans": 3,
+        "taux": 1.0,
+        "wilson": [
+          0.4385,
+          1.0
+        ],
+        "moyenne": -0.0936,
+        "mediane": -0.118,
+        "ecart_type": 0.0942,
+        "ecart_absolu_median": 0.0552,
+        "mediane_abs": 0.118,
+        "ln_moyenne": -0.1017,
+        "ln_ecart_type": 0.1023
+      },
+      "aveugles": {
+        "n": 0,
+        "dans": 0,
+        "taux": null,
+        "wilson": null,
+        "moyenne": null,
+        "mediane": null,
+        "ecart_type": null,
+        "ecart_absolu_median": null,
+        "mediane_abs": null,
+        "ln_moyenne": null,
+        "ln_ecart_type": null
+      }
+    },
+    "entreprises": {
+      "tous": {
+        "n": 2,
+        "dans": 2,
+        "taux": 1.0,
+        "wilson": [
+          0.3424,
+          1.0
+        ],
+        "moyenne": 0.2364,
+        "mediane": 0.2364,
+        "ecart_type": 0.0654,
+        "ecart_absolu_median": 0.0463,
+        "mediane_abs": 0.2364,
+        "ln_moyenne": 0.2115,
+        "ln_ecart_type": 0.0529
+      },
+      "aveugles": {
+        "n": 1,
+        "dans": 1,
+        "taux": 1.0,
+        "wilson": [
+          0.2065,
+          1.0
+        ],
+        "moyenne": 0.2826,
+        "mediane": 0.2826,
+        "ecart_type": null,
+        "ecart_absolu_median": 0.0,
+        "mediane_abs": 0.2826,
+        "ln_moyenne": 0.2489,
+        "ln_ecart_type": null
+      }
+    },
+    "autres": {
+      "tous": {
+        "n": 0,
+        "dans": 0,
+        "taux": null,
+        "wilson": null,
+        "moyenne": null,
+        "mediane": null,
+        "ecart_type": null,
+        "ecart_absolu_median": null,
+        "mediane_abs": null,
+        "ln_moyenne": null,
+        "ln_ecart_type": null
+      },
+      "aveugles": {
+        "n": 0,
+        "dans": 0,
+        "taux": null,
+        "wilson": null,
+        "moyenne": null,
+        "mediane": null,
+        "ecart_type": null,
+        "ecart_absolu_median": null,
+        "mediane_abs": null,
+        "ln_moyenne": null,
+        "ln_ecart_type": null
+      }
+    },
+    "ensemble": {
+      "tous": {
+        "n": 16,
+        "dans": 14,
+        "taux": 0.875,
+        "wilson": [
+          0.6398,
+          0.965
+        ],
+        "moyenne": 0.1214,
+        "mediane": -0.0246,
+        "ecart_type": 0.4476,
+        "ecart_absolu_median": 0.121,
+        "mediane_abs": 0.1259,
+        "ln_moyenne": 0.0655,
+        "ln_ecart_type": 0.2938
+      },
+      "aveugles": {
+        "n": 6,
+        "dans": 5,
+        "taux": 0.8333,
+        "wilson": [
+          0.4365,
+          0.9699
+        ],
+        "moyenne": 0.2958,
+        "mediane": 0.0602,
+        "ecart_type": 0.6981,
+        "ecart_absolu_median": 0.178,
+        "mediane_abs": 0.2012,
+        "ln_moyenne": 0.1674,
+        "ln_ecart_type": 0.4381
+      }
+    }
+  },
+  "lois": {
+    "ir": {
+      "portee_par": "ir",
+      "n": 7,
+      "mu": 0.0011,
+      "echelle": 0.1006,
+      "nu": 6,
+      "rapport_mediane": 1.0011,
+      "rapport_05": 0.8233,
+      "rapport_95": 1.2173
+    },
+    "prestations": {
+      "portee_par": "ensemble",
+      "n": 16,
+      "mu": 0.0655,
+      "echelle": 0.3028,
+      "nu": 15,
+      "rapport_mediane": 1.0677,
+      "rapport_05": 0.6279,
+      "rapport_95": 1.8155
+    },
+    "cotisations": {
+      "portee_par": "ensemble",
+      "n": 16,
+      "mu": 0.0655,
+      "echelle": 0.3028,
+      "nu": 15,
+      "rapport_mediane": 1.0677,
+      "rapport_05": 0.6279,
+      "rapport_95": 1.8155
+    },
+    "production": {
+      "portee_par": "production",
+      "n": 3,
+      "mu": -0.1017,
+      "echelle": 0.1182,
+      "nu": 2,
+      "rapport_mediane": 0.9033,
+      "rapport_05": 0.6397,
+      "rapport_95": 1.2755
+    },
+    "entreprises": {
+      "portee_par": "ensemble",
+      "n": 16,
+      "mu": 0.0655,
+      "echelle": 0.3028,
+      "nu": 15,
+      "rapport_mediane": 1.0677,
+      "rapport_05": 0.6279,
+      "rapport_95": 1.8155
+    },
+    "autres": {
+      "portee_par": "ensemble",
+      "n": 16,
+      "mu": 0.0655,
+      "echelle": 0.3028,
+      "nu": 15,
+      "rapport_mediane": 1.0677,
+      "rapport_05": 0.6279,
+      "rapport_95": 1.8155
+    },
+    "ensemble": {
+      "portee_par": "ensemble",
+      "n": 16,
+      "mu": 0.0655,
+      "echelle": 0.3028,
+      "nu": 15,
+      "rapport_mediane": 1.0677,
+      "rapport_05": 0.6279,
+      "rapport_95": 1.8155
+    }
+  },
+  "variante": {
+    "remplace": {
+      "plf2027_art_2_base2027": "plf2027_art_2"
+    },
+    "statistiques": {
+      "ir": {
+        "tous": {
+          "n": 7,
+          "dans": 6,
+          "taux": 0.8571,
+          "wilson": [
+            0.4869,
+            0.9743
+          ],
+          "moyenne": -0.0282,
+          "mediane": -0.0333,
+          "ecart_type": 0.1524,
+          "ecart_absolu_median": 0.04,
+          "mediane_abs": 0.0733,
+          "ln_moyenne": -0.04,
+          "ln_ecart_type": 0.1669
+        },
+        "aveugles": {
+          "n": 4,
+          "dans": 3,
+          "taux": 0.75,
+          "wilson": [
+            0.3006,
+            0.9544
+          ],
+          "moyenne": -0.064,
+          "mediane": -0.0651,
+          "ecart_type": 0.1962,
+          "ecart_absolu_median": 0.1232,
+          "mediane_abs": 0.1253,
+          "ln_moyenne": -0.0832,
+          "ln_ecart_type": 0.215
+        }
+      },
+      "ensemble": {
+        "tous": {
+          "n": 16,
+          "dans": 13,
+          "taux": 0.8125,
+          "wilson": [
+            0.5699,
+            0.9341
+          ],
+          "moyenne": 0.1069,
+          "mediane": -0.0246,
+          "ecart_type": 0.4579,
+          "ecart_absolu_median": 0.1407,
+          "mediane_abs": 0.1535,
+          "ln_moyenne": 0.0475,
+          "ln_ecart_type": 0.3111
+        },
+        "aveugles": {
+          "n": 7,
+          "dans": 5,
+          "taux": 0.7143,
+          "wilson": [
+            0.3589,
+            0.9178
+          ],
+          "moyenne": 0.2103,
+          "mediane": -0.0568,
+          "ecart_type": 0.6763,
+          "ecart_absolu_median": 0.234,
+          "mediane_abs": 0.2253,
+          "ln_moyenne": 0.0919,
+          "ln_ecart_type": 0.4471
+        }
+      }
+    }
+  }
+}
