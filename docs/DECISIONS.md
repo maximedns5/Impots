@@ -45465,3 +45465,69 @@ elle-même est testée ici sur des dictionnaires fabriqués.
 **Ce qui ne change pas.** Aucun nombre du modèle, aucun rapport, aucun garde-fou ;
 `calibrate.py` n'est pas touché. Aucun chiffrage n'est comparé à un juge : pas de
 préenregistrement.
+
+## D-732 — Le constructeur ERFS, premier pas : lire, contrôler, structurer, sur la factice
+
+**La décision** (le propriétaire, 3 décembre : « passe au constructeur sur la factice »).
+Le troisième pas de l'ordre de D-760 commence : `src/impots/erfs/construire.py` lit les
+deux tables FPR et en fait des personnes au contrat de `population.build.SCHEMA`. Il est
+écrit et testé sur la factice de D-731 ; il ne tourne sur l'ERFS que chez le propriétaire.
+`skeleton.py` et `incomes.py` restent pour l'EEC, et ne sont pas modifiés.
+
+**Lire.** Les colonnes sont celles de `factice.SCHEMA`, retrouvées à la casse près par
+`factice.colonne()`, et seules celles-là sont chargées : sur la table individus de 467
+variables, le constructeur en lit 18. Tout est lu en texte puis converti sans tolérance.
+Les incohérences lèvent avant toute construction : un ménage ou un individu en double, un
+individu sans ménage, un ménage sans individu, zéro ou deux personnes de référence, deux
+conjoints, un poids nul ou négatif, un identifiant, un âge, un lien ou un sexe vide, un
+code de sexe inconnu, un code d'activité inconnu après 15 ans. **Un montant vide est lu
+comme zéro et compté** (`stats["montants_vides"]`) : la règle est dite, et le compte se
+lit sur la vraie table avant la première passe.
+
+**Structurer, avec les règles du squelette.** Les ménages, foyers et familles sont faits
+par `skeleton._assign_units` et `logement.lodging`, les fonctions mêmes de l'EEC : une
+unité pour la personne de référence, son conjoint et les enfants rattachables, une par
+autre adulte (D-013) ; le cas T ; l'hébergé et la colocation. Les deux populations ont
+ainsi le même vocabulaire et les mêmes règles. Ce que l'EEC devait inférer, l'ERFS le
+donne : le lien à la personne de référence dit qui est conjoint et qui est enfant, l'âge
+est exact, aucun enfant n'est synthétisé. Un enfant est rattachable aux bornes du
+squelette (moins de 21 ans, ou moins de 25 sans emploi) ; un enfant de moins de 15 ans
+est « student », comme au squelette.
+
+**Le registre des colonnes, et aucune valeur par défaut.** `BRANCHEMENTS` classe chacune
+des 36 colonnes du contrat : 5 lues (`weight` sur `wpri`, `age`, `sex`,
+`statut_activite`, `pension_annuelle`), 12 construites (identifiants, rôles, foyers,
+familles, `parent_isole`, `is_salarie`, l'hébergé, la colocation, `synthetic`), 19 à
+brancher, chacune avec sa raison. Une colonne à brancher **manque au cadre** ; elle n'est
+pas remplie. `verifier_pret()` refuse de passer au moteur un cadre où il en manque une.
+`pension_annuelle` est lue telle quelle parce que la colonne est déclarée par
+construction (D-176). Le salaire et le chômage ne le sont pas : l'ERFS déclare un net
+imposable, le moteur lit un brut.
+
+**Les montants déclarés sont gardés à part**, neuf colonnes `*_declare` (salaires,
+chômage, retraites, pensions alimentaires reçues, BA, BIC, BNC, foncier, capitaux), pour
+les pas suivants. **Les prestations observées restent au ménage**
+(`PopulationErfs.menages`), avec le revenu disponible : le moteur les calcule, elles ne
+sont donc pas des entrées. Ce sont les comparateurs du but, J4 pour l'ASF et J5 pour
+l'Aspa (D-714, D-719).
+
+**Les tests** (`tests/test_erfs_construire.py`, 11 légers) : le registre couvre exactement
+le contrat ; aucune colonne à brancher n'est présente et le moteur est refusé ; personnes,
+poids et montants sont conservés ; chaque foyer a un déclarant principal et chaque famille
+un demandeur ; les huit cas de bord se structurent (le monoparental et l'ASF en parent
+isolé, le ménage « autre » en trois foyers en colocation, l'indépendant non salarié,
+l'Aspa observée) ; une autre casse du CSV donne le même cadre ; deux références et un
+individu sans ménage sont refusés ; un montant vide est lu zéro et compté. Avec ceux de
+D-731 et de D-760, 28 tests en 13 secondes ; `ruff` et le garde-fou au vert.
+
+**Ce qui suit, dans la plage D-733 à D-739.** Du déclaré au brut pour les salaires et le
+chômage. Le régime et le secteur des indépendants. Le logement, la région, l'emploi
+(PCS, employeur public, temps partiel, mois travaillés), selon les variables que le
+dictionnaire confirmera. Les foyers déclarés, si l'ERFS porte l'identifiant des
+déclarations : faute de lui, le foyer suit la règle du squelette, sans les tirages de
+D-365 (pas d'union libre séparée, tout enfant rattachable rattaché). Le vieillissement de
+2022 à 2024 par des indices observés, sourcés avant d'être écrits. Le câblage du capital
+et du foncier (colonne A4).
+
+**Ce qui ne change pas.** Aucun nombre du modèle ; `calibrate.py`, le squelette et le
+garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.
