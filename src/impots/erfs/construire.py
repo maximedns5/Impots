@@ -26,8 +26,10 @@ CE PREMIER PAS FAIT TROIS CHOSES.
    par défaut** : elle manque au cadre, et `verifier_pret()` refuse de le passer au moteur
    tant qu'il en manque une. C'est la règle du projet, pas de valeur substituée.
 
-CE QUE CE PAS NE FAIT PAS, ET QUI SUIT. Le passage des montants déclarés (nets
-imposables) aux montants bruts que lit le moteur, salaires et chômage ; le régime et le
+LES BRUTS (D-733). Le salaire et le chômage déclarés sont inversés par le barème de 2022
+(`brut.attacher_bruts`), avec les hypothèses que ce module énumère.
+
+CE QUE CE PAS NE FAIT PAS, ET QUI SUIT. Le régime et le
 secteur des indépendants ; le logement et la région, dont les variables FPR sont à
 confirmer par le dictionnaire ; les foyers déclarés, si l'ERFS porte l'identifiant des
 déclarations (ici, le foyer suit la règle du squelette, sans tirage : pas d'union libre
@@ -48,6 +50,7 @@ from pathlib import Path
 import polars as pl
 
 from impots.erfs import factice
+from impots.erfs.brut import attacher_bruts
 from impots.erfs.config import TABLES, erfs_dir
 from impots.erfs.schema import csv_names
 
@@ -64,11 +67,19 @@ DECLARES: dict[str, str] = {
     "rcapi": "revenu_capitaux_declare",
 }
 
+#: Les colonnes que `brut.attacher_bruts` ajoute après la structure.
+BRUTS = ("salaire_brut_annuel", "chomage_annuel")
+
 #: Le statut d'activité : les codes de la factice, ceux du squelette EEC (`ACTEU`).
 ACTIVITE = {1: "employed", 2: "unemployed", 3: "inactive"}
 SEXE = {1: "male", 2: "female"}
 #: Comme au squelette : un enfant de moins de 15 ans est « student ».
 AGE_ELEVE = 15
+#: L'année des revenus de l'ERFS 2022, dont le barème inverse le déclaré (D-733).
+ANNEE_REVENUS = 2022
+#: La catégorie de salarié de l'inversion, la même pour tous tant que la PCS et
+#: l'employeur public ne sont pas branchés (D-733).
+CATEGORIE_SALARIE = "prive_non_cadre"
 #: Le rattachement au foyer, les bornes du squelette (art. 196 B CGI).
 RATTACHEMENT_AGE, RATTACHEMENT_MAX_AGE = 21, 25
 
@@ -111,12 +122,12 @@ BRANCHEMENTS: tuple[Branchement, ...] = (
     Branchement("quotite_travail", _B, "", "temps partiel à confirmer"),
     Branchement("parent_isole", _C, "foyer, couple", "le cas T du squelette"),
     Branchement("synthetic", _C, "", "personne de l'enquête : faux pour tous"),
-    Branchement("salaire_brut_annuel", _B, "zsali",
-                "l'ERFS déclare un net imposable ; le passage au brut est le pas suivant"),
+    Branchement("salaire_brut_annuel", _C, "zsali",
+                "le net imposable déclaré, inversé par le barème de 2022 (brut.py, D-733)"),
     Branchement("pension_annuelle", _L, "zrsti",
                 "la colonne est déclarée par construction (D-176) : lue telle quelle"),
-    Branchement("chomage_annuel", _B, "zchoi",
-                "l'ERFS déclare un imposable ; le moteur lit un brut"),
+    Branchement("chomage_annuel", _C, "zchoi",
+                "l'imposable déclaré, inversé par le barème de 2022 (brut.py, D-733)"),
     Branchement("loyer_mensuel", _B, "", "loyer FPR à confirmer"),
     Branchement("revenu_non_salarie_annuel", _B, "zragi, zrici, zrnci",
                 "micro ou réel, abattement compris ou non : à confirmer"),
@@ -218,8 +229,11 @@ def _controler(menages: pl.DataFrame, individus: pl.DataFrame) -> None:
 # ---------------------------------------------------------------------------- la structure
 
 
-def construire(csv_dir: Path | None = None) -> PopulationErfs:
-    """Les personnes au contrat de `build.SCHEMA`, moins les colonnes à brancher."""
+def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
+    """Les personnes au contrat de `build.SCHEMA`, moins les colonnes à brancher.
+
+    `system` est le système openfisca de l'inversion des bruts ; à défaut, `baseline()`.
+    """
     from impots.population import logement
     from impots.population.skeleton import _assign_units
 
@@ -257,8 +271,10 @@ def construire(csv_dir: Path | None = None) -> PopulationErfs:
     gens = gens.with_columns(pl.col(i).alias(c) for i, c in DECLARES.items())
     gens = gens.with_columns(pl.col("zrsti").alias("pension_annuelle"))
 
-    lues = [b.colonne for b in BRANCHEMENTS if b.etat != _B]
+    lues = [b.colonne for b in BRANCHEMENTS if b.etat != _B and b.colonne not in BRUTS]
     personnes = gens.select(*lues, *DECLARES.values()).sort("household_id", "person_id")
+    personnes, stats_bruts = attacher_bruts(personnes, ANNEE_REVENUS, CATEGORIE_SALARIE,
+                                            system)
 
     comparateurs = [nom for nom, _ in factice.PRESTATIONS] + ["revdisp"]
     observes = menages.select(
@@ -277,6 +293,7 @@ def construire(csv_dir: Path | None = None) -> PopulationErfs:
         "conjoints_sans_marque_couple": int(
             gens.filter(pl.col("is_conjoint") & (pl.col("couple") != 1)).height),
         "montants_vides": vides,
+        "bruts": stats_bruts,
         "a_brancher": a_brancher(),
     }
     return PopulationErfs(personnes, observes, stats)

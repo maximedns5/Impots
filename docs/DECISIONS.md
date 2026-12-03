@@ -45531,3 +45531,67 @@ et du foncier (colonne A4).
 
 **Ce qui ne change pas.** Aucun nombre du modèle ; `calibrate.py`, le squelette et le
 garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.
+
+## D-733 — Du déclaré au brut : salaires et chômage inversés par le barème de 2022
+
+**La décision** (le propriétaire, 3 décembre : « passe au brut des salaires et du
+chômage »). L'ERFS porte le salaire net imposable (`zsali`) et le chômage imposable
+(`zchoi`) ; le moteur lit des bruts, dont il retire lui-même cotisations et CSG
+déductible. `src/impots/erfs/brut.py` cherche, personne par personne, le brut dont
+openfisca tire exactement le déclaré, **au barème de l'année des revenus**, 2022, avec le
+système corrigé du projet (`engine.system.baseline`). Le constructeur l'appelle ; les deux
+colonnes passent de « à brancher » à « construites ».
+
+**Pourquoi pas un ratio.** `incomes.IMPOSABLE_SUR_BRUT` (0,8285) est la moyenne de
+l'imposable sur le brut de la population EEC de 2024, faite par le modèle. L'appliquer à
+l'ERFS mettrait le modèle dans la donnée, au mauvais millésime, et effacerait ce qui
+varie d'une personne à l'autre : le plafond de la sécurité sociale, l'exonération du
+chômage.
+
+**La méthode.** L'imposable est une fonction croissante et continue du brut, linéaire par
+morceaux. Il est encadré entre le déclaré (un imposable ne dépasse pas son brut) et son
+double, puis resserré par fausse position modifiée (Illinois), une simulation par pas sur
+tout le vecteur, jusqu'à 0,50 € près sur chaque personne. Au-delà de 60 pas, ou hors de
+l'encadrement, l'inversion lève : un brut approché ne sort jamais sans le dire. Sur la
+factice, quatre pas pour les salaires, quatre secondes et 253 Mo en tout, système compris.
+
+**Les hypothèses, chacune en attente d'une variable que le dictionnaire confirmera :**
+
+* une seule catégorie de salarié, `prive_non_cadre`, passée en argument par le
+  constructeur : la PCS et l'employeur public sont à brancher. Un cadre paie l'APEC et la
+  CET au-delà du plafond ; un titulaire a d'autres cotisations ;
+* le salaire sur douze mois égaux, à temps plein : les mois travaillés et la quotité sont
+  à brancher, et le plafond de la sécurité sociale est mensuel ;
+* aucune part exonérée : les heures supplémentaires exonérées ne sont pas dans
+  l'imposable déclaré, donc pas dans le brut reconstruit ;
+* le chômage sur douze mois égaux, sans cotisation de retraite complémentaire (elle lit
+  le salaire journalier de référence, que l'ERFS ne donne pas) ;
+* le RFR de N−2, qui décide de l'exonération de CSG du chômage, approché par celui de
+  l'année, reconstitué du déclaré du foyer : 10 % d'abattement, sans plancher ni plafond,
+  sur salaires, chômage, retraites et pensions alimentaires, le reste entier. Les parts
+  de N−2 sont celles de 2022. Seule l'exonération dépend de ce RFR : la part déductible
+  est de 3,8 % au taux réduit comme au taux plein.
+
+**Ce que dit le barème, vu sur la factice.** Un non-cadre du privé déclare 82,0 % de son
+brut sous le plafond, un peu plus au-delà. Vingt des vingt et un chômeurs factices sont
+exonérés de CSG : leurs allocations mensuelles sont sous le plancher du SMIC. C'est la loi,
+et la factice a des allocations basses ; sur l'ERFS, la part exonérée se lira dans
+`stats["bruts"]`.
+
+**Les tests** (`tests/test_erfs_brut.py`, 6 légers, et une assertion de plus dans
+`test_erfs_construire.py`). Le nombre tenu : 30 000 € bruts d'un non-cadre du privé font
+24 602,70 € imposables en 2022. L'aller-retour retrouve à l'euro six bruts, de zéro à
+250 000 €, de part et d'autre du plafond. Le chômage : exonéré en bas, imposé au-dessus
+à 3,8 % de 98,25 % ; le RFR de N−2 tranche l'exonération à brut égal ; le RFR approché suit
+sa règle. L'inversion seule retrouve un antécédent de part et d'autre d'un coude, et refuse
+un déclaré négatif, un encadrement faux et un défaut de convergence. Deux de ces tests
+étaient faux à la première écriture et ont été corrigés, pas le code : un chômage de
+24 000 € seul n'est pas sous le seuil de RFR ; un segment linéaire se résout en un pas.
+Les tests du constructeur échouent sur le code d'avant, qui n'avait pas les colonnes. En
+tout, 34 tests légers en 11 secondes ; `ruff` et le garde-fou au vert.
+
+**Le registre.** 36 colonnes : 5 lues, 14 construites, 17 à brancher. `verifier_pret()`
+refuse toujours le moteur.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC ; `incomes.py`, `calibrate.py` et le
+garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.

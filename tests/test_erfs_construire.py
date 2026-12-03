@@ -52,6 +52,10 @@ def test_personnes_poids_et_montants_conserves(pop, f):
     assert pop.personnes["pension_annuelle"].sum() == f.individus["zrsti"].sum()
     for erfs, colonne in DECLARES.items():
         assert pop.personnes[colonne].sum() == f.individus[erfs].sum(), colonne
+    declare = pop.personnes["salaire_declare"]
+    assert ((pop.personnes["salaire_brut_annuel"] > declare) | (declare == 0)).all()
+    assert (pop.personnes.filter(declare == 0)["salaire_brut_annuel"] == 0).all()
+    assert (pop.personnes["chomage_annuel"] >= pop.personnes["chomage_declare"]).all()
     assert pop.menages.height == f.menages.height
     assert pop.menages["prest_asf"].sum() == f.menages["prest_asf"].sum()
 
