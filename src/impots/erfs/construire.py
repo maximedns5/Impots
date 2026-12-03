@@ -29,8 +29,10 @@ CE PREMIER PAS FAIT TROIS CHOSES.
 LES BRUTS (D-733). Le salaire et le chômage déclarés sont inversés par le barème de 2022
 (`brut.attacher_bruts`), avec les hypothèses que ce module énumère.
 
-CE QUE CE PAS NE FAIT PAS, ET QUI SUIT. Le régime et le
-secteur des indépendants ; le logement et la région, dont les variables FPR sont à
+LES INDÉPENDANTS (D-734). Leur revenu et leur régime sont lus du déclaré
+(`independants.attacher_independants`) ; leur secteur attend la NAF.
+
+CE QUE CE PAS NE FAIT PAS, ET QUI SUIT. Le secteur des indépendants ; le logement et la région, dont les variables FPR sont à
 confirmer par le dictionnaire ; les foyers déclarés, si l'ERFS porte l'identifiant des
 déclarations (ici, le foyer suit la règle du squelette, sans tirage : pas d'union libre
 séparée, tout enfant rattachable est rattaché) ; le vieillissement de 2022 à 2024 par des
@@ -52,6 +54,7 @@ import polars as pl
 from impots.erfs import factice
 from impots.erfs.brut import attacher_bruts
 from impots.erfs.config import TABLES, erfs_dir
+from impots.erfs.independants import attacher_independants
 from impots.erfs.schema import csv_names
 
 #: Les catégories de revenus déclarés, nom ERFS provisoire → colonne gardée à part.
@@ -69,6 +72,8 @@ DECLARES: dict[str, str] = {
 
 #: Les colonnes que `brut.attacher_bruts` ajoute après la structure.
 BRUTS = ("salaire_brut_annuel", "chomage_annuel")
+#: Celles que `independants.attacher_independants` ajoute (D-734).
+INDEPENDANTS = ("revenu_non_salarie_annuel", "regime_non_salarie")
 
 #: Le statut d'activité : les codes de la factice, ceux du squelette EEC (`ACTEU`).
 ACTIVITE = {1: "employed", 2: "unemployed", 3: "inactive"}
@@ -129,10 +134,12 @@ BRANCHEMENTS: tuple[Branchement, ...] = (
     Branchement("chomage_annuel", _C, "zchoi",
                 "l'imposable déclaré, inversé par le barème de 2022 (brut.py, D-733)"),
     Branchement("loyer_mensuel", _B, "", "loyer FPR à confirmer"),
-    Branchement("revenu_non_salarie_annuel", _B, "zragi, zrici, zrnci",
-                "micro ou réel, abattement compris ou non : à confirmer"),
-    Branchement("regime_non_salarie", _B, "", "régime des indépendants à construire"),
-    Branchement("secteur_non_salarie", _B, "", "secteur des indépendants à construire"),
+    Branchement("revenu_non_salarie_annuel", _C, "zragi, zrici, zrnci",
+                "la somme des montants positifs ; une perte est nulle (independants.py)"),
+    Branchement("regime_non_salarie", _C, "zragi, zrici, zrnci",
+                "le réel de la catégorie du plus grand montant (independants.py, D-734)"),
+    Branchement("secteur_non_salarie", _B, "",
+                "la NAF et la PCS FPR à confirmer ; incomes._sector_cells les lira"),
     Branchement("part_salaire_exoneree", _B, "", "règle de l'EEC à reprendre ou non"),
     Branchement("part_salaire_hors_assiette_cotisations", _B, "", "idem, D-499"),
     Branchement("mois_travailles", _B, "", "calendrier d'activité FPR à confirmer"),
@@ -271,10 +278,12 @@ def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
     gens = gens.with_columns(pl.col(i).alias(c) for i, c in DECLARES.items())
     gens = gens.with_columns(pl.col("zrsti").alias("pension_annuelle"))
 
-    lues = [b.colonne for b in BRANCHEMENTS if b.etat != _B and b.colonne not in BRUTS]
+    lues = [b.colonne for b in BRANCHEMENTS
+            if b.etat != _B and b.colonne not in BRUTS + INDEPENDANTS]
     personnes = gens.select(*lues, *DECLARES.values()).sort("household_id", "person_id")
     personnes, stats_bruts = attacher_bruts(personnes, ANNEE_REVENUS, CATEGORIE_SALARIE,
                                             system)
+    personnes, stats_independants = attacher_independants(personnes)
 
     comparateurs = [nom for nom, _ in factice.PRESTATIONS] + ["revdisp"]
     observes = menages.select(
@@ -294,6 +303,7 @@ def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
             gens.filter(pl.col("is_conjoint") & (pl.col("couple") != 1)).height),
         "montants_vides": vides,
         "bruts": stats_bruts,
+        "independants": stats_independants,
         "a_brancher": a_brancher(),
     }
     return PopulationErfs(personnes, observes, stats)

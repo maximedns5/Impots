@@ -45595,3 +45595,61 @@ refuse toujours le moteur.
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC ; `incomes.py`, `calibrate.py` et le
 garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.
+
+## D-734 — Les indépendants de l'ERFS : le revenu et le régime lus du déclaré
+
+**La décision** (le propriétaire, 3 décembre : « passe aux indépendants »). Au squelette
+EEC, l'indépendant est tiré : secteur sur la NAF, micro ou classique aux parts publiées,
+revenu sur les quantiles de l'Insee, puis calé sur la masse publiée. L'ERFS observe son
+revenu, par catégorie fiscale : bénéfices agricoles, industriels et commerciaux, non
+commerciaux (`zragi`, `zrici`, `zrnci`, noms provisoires). `src/impots/erfs/independants.py`
+en fait les deux colonnes du contrat, `revenu_non_salarie_annuel` et
+`regime_non_salarie`, sans tirage ni calage. Le constructeur l'appelle après les bruts.
+
+**Les règles.**
+
+* Est indépendant qui déclare un montant non nul dans une des trois catégories, perte
+  comprise.
+* Le régime suit la catégorie du plus grand montant en valeur absolue ; à égalité,
+  l'agricole, puis le BIC, puis le BNC. Une personne qui en déclare deux est comptée
+  (`plusieurs_categories`), et tout son revenu va dans la case de la première.
+* **Le régime est le réel** (`reel_ba`, `reel_bic`, `reel_bnc`), faute de savoir si
+  l'ERFS porte le régime fiscal. C'est l'hypothèse qui touche le moins l'impôt sur le
+  revenu, **à une condition que la documentation FPR doit confirmer** : que le montant
+  d'un micro-entrepreneur y soit après l'abattement forfaitaire. Le moteur impose alors le
+  même revenu. Les cotisations et la CSG diffèrent : un micro-entrepreneur cotise sur son
+  chiffre d'affaires, et le versement libératoire n'est pas vu.
+* Une perte est un revenu nul, comme au squelette : le revenu est la somme des montants
+  positifs. Les pertes restent dans les colonnes `*_declare`, et sont comptées
+  (`deficitaires`, `pertes`).
+* Aucun gérant majoritaire : sa rémunération se déclare en salaire (art. 62 du CGI, case
+  1GB). L'ERFS la porte donc déjà dans le salaire déclaré, que D-733 inverse en brut. La
+  conversion du squelette EEC, qui faisait d'un revenu tiré un salaire, n'a pas lieu d'être.
+
+**Le secteur reste à brancher.** `to_openfisca` en tire la catégorie de cotisant d'un réel
+BIC ou BNC (artisan, commerçant, profession libérale). Il lui faut la NAF et la PCS, que
+`incomes._sector_cells` lira quand le dictionnaire les aura nommées. Le défaut de
+l'EEC, la ligne « ensemble », ne convient pas : elle ferait d'un BNC un commerçant.
+
+**La factice gagne deux cas de bord** : un commerçant en perte (−4 000 € de BIC) dont la
+conjointe est salariée, et une salariée qui déclare aussi un BNC et un petit bénéfice
+agricole. Ils prennent la place de deux ménages tirés : la factice compte toujours 300
+ménages, et 668 individus au lieu de 659. Les nombres de la factice cités par D-731 et
+D-733 sont ceux de leur commit.
+
+**Les tests** (`tests/test_erfs_independants.py`, 3 légers) : les régimes construits sont
+de ceux que le moteur câble ; sur cinq personnes écrites à la main, le régime, le revenu,
+la perte, la pluriactivité, l'égalité tranchée et les comptes ; sur la factice, les cas de
+bord et la masse, égale à la somme des montants positifs. Les deux premiers échouent sur
+le code d'avant, qui n'avait pas le module. En tout, 37 tests légers en 13 secondes ;
+`ruff` et le garde-fou au vert.
+
+**Le registre.** 36 colonnes : 5 lues, 16 construites, 15 à brancher.
+
+**À regarder par le propriétaire**, sur sa machine, dans le dictionnaire PDF public livré
+avec les données : la définition de `zrici` et de ses voisines (avant ou après abattement
+pour un micro-entrepreneur, et si les pertes y sont négatives), et la présence d'une
+variable du régime fiscal ou de la NAF. Chacune lève une hypothèse ci-dessus.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC ; `incomes.py`, `calibrate.py` et le
+garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.

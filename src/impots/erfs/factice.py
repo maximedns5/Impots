@@ -133,7 +133,7 @@ TAUX_PRELEVEMENTS = 0.17
 #: Les ménages de bord, toujours présents, en tête de la table ménages, dans cet ordre.
 CAS_DE_BORD = (
     "seul", "couple_sans_enfant", "monoparental", "autre", "independant", "capital",
-    "aspa", "asf",
+    "aspa", "asf", "deficitaire", "pluriactif",
 )
 
 
@@ -263,6 +263,12 @@ def _cas(nom):
         return 1, [p(79, 2, 1, 2, 3, zrsti=6_500)]
     if nom == "asf":
         return 2, [p(33, 2, 1, 2, 1, zsali=14_000), p(7, 1, 3, 2, 3), p(4, 2, 3, 2, 3)]
+    if nom == "deficitaire":
+        # Un commerçant en perte, sa conjointe salariée : une perte se déclare négative.
+        return 3, [p(51, 1, 1, 1, 1, zrici=-4_000), p(49, 2, 2, 1, 1, zsali=26_000)]
+    if nom == "pluriactif":
+        # Un salarié qui déclare aussi un BNC et un petit bénéfice agricole.
+        return 1, [p(36, 2, 1, 2, 1, zsali=20_000, zrnci=6_000, zragi=1_500)]
     raise KeyError(nom)
 
 
