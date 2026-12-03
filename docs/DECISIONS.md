@@ -45383,3 +45383,85 @@ dictionnaire n'y entre que par une ligne de plus, avec sa raison (« noms, types
 libellés, aucune valeur »), que le coordinateur n'écrit pas seul : le garde-fou est un
 rail de la convention, pas une commodité. Le garde-fou n'est pas modifié ici. Aucun
 nombre ne change.
+
+## D-731 — La population factice du but 31, générée par du code, sur un schéma provisoire
+
+**La décision.** Le deuxième pas de l'ordre de D-760 est fait avant le premier : le
+dictionnaire des variables n'est pas encore dans le dépôt (`scripts/schema_erfs.py` attend
+une passe du propriétaire), et la factice s'écrit sans lui, sur un schéma déclaré qui se
+branchera dessus à son arrivée. `src/impots/erfs/factice.py` génère, d'une graine fixe
+(2022), deux tables au schéma des tables FPR, `fpr_menage_2022` et `fpr_indiv_2022`, en
+mémoire (polars) ou en livraison complète dans un répertoire temporaire. Rien n'est
+commité d'autre que le code : D-760 la plaçait dans `tests/fixtures`, mais le garde-fou
+refuse tout fichier au nom ERFS qui n'est pas une source Python, et c'est bien ainsi. Le
+garde-fou n'est pas modifié ; il passe sur l'arbre.
+
+**Rien ne vient de l'ERFS.** Aucune donnée de la livraison n'est dans le conteneur. Les
+lois sont simples : types de ménage en parts rondes, âges uniformes par rôle, statut
+d'activité par tirage selon l'âge, revenus log-normaux à médianes rondes (24 000 € de
+salaire, 18 000 € de retraite, 9 000 € de chômage), indépendants, foncier et capital par
+tirages rares. Les prestations sont des forfaits ronds sous des règles simples (l'ASF au
+ménage monoparental sans pension alimentaire, l'Aspa jusqu'à 12 000 € de retraites pour une
+personne de référence de 65 ans ou plus), et le revenu disponible vaut les revenus moins
+17 %, plus les prestations. **Tous ces nombres sont arbitraires**, aucun n'est calé sur un
+agrégat ERFS, et aucun ne doit l'être : une factice qui imiterait la vraie table cesserait
+d'être factice. Ce n'est pas le droit, et aucun chiffrage ne s'en tire.
+
+**Le schéma, dans une seule structure** (`SCHEMA`) : table, nom, type Stata, sens, loi de
+génération, et une certitude sur le nom. 19 variables au ménage, 18 à l'individu, celles
+dont le constructeur a besoin : identifiants (`ident`, `noi`, `noindiv`), poids, âge,
+sexe, lien à la personne de référence, couple, statut d'activité, type de ménage, neuf
+catégories de revenus individuels et leurs sommes au ménage, six prestations, le revenu
+disponible. **Chacune est « provisoire, nom à confirmer par le dictionnaire ».** Trois
+degrés : « attesté » pour `wprm` et `wpri`, seuls noms que le dépôt connaissait ;
+« usuel » pour les noms publics habituels de l'ERFS (`zsali`, `zchoi`, `zrsti`, `zalri`,
+`zragi`, `zrici`, `zrnci`, `zfoni` et leurs sommes en `…m`, `noi`, `lprm`, `acteu`,
+`sexe`), dont l'existence au millésime 2022 reste à voir ; « neutre » pour les autres
+(`ident`, `age`, `couple`, `typmen`, `rcapi`, les prestations, `revdisp`), choisis ici.
+Les codes de nomenclature sont ceux de la factice, à confirmer comme les noms.
+
+**La casse n'est pas connue, et la factice la piège exprès.** Les noms du schéma sont en
+minuscules, comme Stata les écrit. Le CSV de la factice les écrit en majuscules, sauf les
+poids : une casse arbitraire et déclarée (`casse_factice`), pour que le piège de D-135
+existe dans les tests. Le constructeur lira ses colonnes par `colonne()`, qui retrouve un
+nom à la casse près et lève s'il manque ou s'il hésite, jamais par un `==` littéral.
+
+**La livraison factice sur disque** : les deux CSV (`;`, latin-1) dans `<racine>/csv/Csv`,
+les deux `.dta` au format 111 réduits à l'en-tête (types, formats, libellés, et le nombre
+d'observations du CSV) deux crans au-dessus, là où les scripts du propriétaire les
+cherchent. Avec `IMPOTS_ERFS_DIR` pointé dessus, elle passe par `config.erfs_dir()`, par
+`schema.dictionary()` et par `scripts/schema_erfs.py`.
+
+**`verify_erfs.py` fige la vraie livraison, et ne se contourne pas.** Ses sections 1 et 2
+tiennent les tailles en octets, 43 684 ménages, 91 921 individus, 87 et 467 colonnes, et
+les comptes publiés à 2 % près (D-135). La factice ne les imite pas : ces six lignes
+sortent en échec, et le script rend 1. Le test l'attend tel quel, et tient le reste : les
+six contrôles des sections 3 et 4 (accord du CSV et de l'en-tête Stata, piège de casse)
+passent. Le script n'est pas modifié.
+
+**Les cas de bord, en tête de la table, écrits à la main** : une personne seule, un couple
+sans enfant, une famille monoparentale, un ménage « autre » (trois adultes non en couple),
+un ménage d'indépendants (BIC et BNC), un ménage à revenus du capital et fonciers, une
+allocataire de l'Aspa, une famille allocataire de l'ASF. Le but 30 sert ces deux-là trois
+fois trop (D-714, D-719) ; le constructeur doit les voir passer.
+
+**Les tests** (`tests/test_erfs_factice.py`, 17 légers, 8 secondes à quatre processus) :
+chaque individu dans un ménage existant, une personne de référence par ménage, des poids
+positifs, `wpri` égal au `wprm` de son ménage, les sommes ménage égales aux sommes des
+individus pour les neuf catégories, le revenu disponible fidèle à sa règle, les mineurs
+sans revenu, les couples marqués des deux côtés, les cas de bord, même graine mêmes
+tables, la taille paramétrable (300 ménages par défaut) ; et le chemin de bout en bout
+ci-dessus. `ruff` et le garde-fou au vert.
+
+**Comment le dictionnaire viendra confirmer.** Quand le propriétaire aura déposé
+`docs/erfs/dictionnaire_fpr_2022.json` (D-760), `confronter()` le lit et liste les
+écarts, variable par variable : `absent` (le nom n'est pas dans la table), `type` (nombre
+contre texte), `casse` (le nom CSV à lire, qui n'est pas une faute). Un schéma confirmé
+ne laisse que des écarts de casse ; `noms_csv()` en tire la casse vraie, que la livraison
+factice reprend. Chaque `absent` se corrige dans `SCHEMA` par le nom du dictionnaire,
+dans le commit qui l'apporte, et la certitude passe à « attesté ». La confrontation
+elle-même est testée ici sur des dictionnaires fabriqués.
+
+**Ce qui ne change pas.** Aucun nombre du modèle, aucun rapport, aucun garde-fou ;
+`calibrate.py` n'est pas touché. Aucun chiffrage n'est comparé à un juge : pas de
+préenregistrement.
