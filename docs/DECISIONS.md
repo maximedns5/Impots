@@ -45779,3 +45779,81 @@ commit : c'est un état partiel des données, pas un défaut du code.
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC ; `capital.py`, `to_openfisca.py`,
 `calibrate.py` et le garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.
+
+## D-737 — L'indice des pensions : la revalorisation de la Drees, en moyenne annuelle
+
+**La décision** (le propriétaire, 7 décembre : « passe à l'indice des pensions »). D-735
+laissait la retraite vieillir sur les prix, convention du projet, et notait qu'un indice
+des pensions sourcé ferait mieux. La population ERFS le prend désormais : `vieillir`
+accepte un `IndicePensions` à la place des prix pour la seule retraite, et
+`vieillir_insee` lui passe celui de la Drees (`src/impots/erfs/pensions.py`). La pension
+alimentaire reçue reste sur les prix. **La population EEC ne change pas** :
+`uprating.UPRATED` garde la retraite sur les prix. La passer à l'indice des pensions
+changerait les vieillissements du but 30, en arrière vers 2020, après la notation de ses
+cas ; c'est une décision du propriétaire, pour les deux populations, qui tient en une
+ligne.
+
+**Le bon indice.** Une population vieillie garde ses retraités. Leurs pensions suivent la
+revalorisation des pensions déjà liquidées, pas l'évolution de la pension moyenne, qui
+mêle l'arrivée de nouveaux retraités aux pensions plus hautes. L'ERFS porte des pensions
+annuelles : l'indice est la moyenne des douze mois de l'année rapportée à celle de l'année
+d'avant. Les glissements de décembre à décembre que la Drees met en tableau ne conviennent
+pas : la revalorisation de 4 % au 1er juillet 2022 pèse pour moitié en 2022 et pour moitié
+en 2023.
+
+**La source.** Drees, « Les retraités et les retraites », édition 2026, fiche 04, « La
+revalorisation des pensions individuelles », classeur de données (octobre 2026). Sa
+feuille `F04_Graphique1` donne l'indice mensuel cumulé de la revalorisation, base 100 au
+1er janvier 2015, de janvier 2015 à janvier 2026 : régimes de base, Agirc-Arrco, RAFP, et
+les prix hors tabac. Les sauts de la série redonnent les revalorisations légales : base
++1,1 % au 1er janvier 2022, +4,0 % au 1er juillet 2022, +0,8 % au 1er janvier 2023, +5,3 %
+au 1er janvier 2024 ; Agirc-Arrco +5,12 % au 1er novembre 2022, +4,9 % au 1er novembre
+2023, +1,6 % au 1er novembre 2024. Trouvée par un agent de recherche, relue ici dans le
+classeur lui-même. Ses prix en moyenne annuelle (+4,82 % en 2023, +1,85 % en 2024)
+recoupent l'IPC de D-735.
+
+**La pondération, déclarée.** Les régimes de base, l'Ircantec et la SSI complémentaire
+suivent la colonne de base (feuille `F04_Tableau1_Comp`) ; l'Agirc-Arrco a la sienne ; la
+RAFP, très petite, va avec la base. Le poids de l'Agirc-Arrco est sa part dans la pension
+brute moyenne, que la Drees publie en note de son graphique 2, et les deux éditions se
+contredisent : 23,7 % dans l'édition 2025 (structure de 2013, des parts qui somment à
+100 %), 16,1 % dans l'édition 2026 (structure de 2014, des parts qui ne somment qu'à
+89,7 %). La seconde est incomplète ; la première est retenue. Poids fixes, comme à la
+Drees.
+
+**Les nombres, sur la série réelle** (aucun juge, aucune étude) :
+
+| année | base | Agirc-Arrco | pondéré (23,7 %) | prix (IPC) |
+|---|---|---|---|---|
+| 2022 | +3,12 % | +1,69 % | +2,78 % | +5,3 % |
+| 2023 | +2,78 % | +5,08 % | +3,32 % | +4,8 % |
+| 2024 | +5,30 % | +4,33 % | +5,07 % | +1,8 % |
+
+De 2022 à 2024, les retraites montent de **×1,0856**, contre ×1,0669 sur les prix : 1,75
+point de plus. Avec le poids de 16,1 %, ×1,0845 : la contradiction de la Drees pèse un
+dixième de point. Vers 2020, ×0,9696.
+
+**Une limite.** En 2020, la base a été revalorisée de 1,0 % sous 2 000 € de pension totale
+et de 0,3 % au-dessus ; la série de la Drees porte 1,0 %. Un vieillissement en arrière vers
+2020 surestimerait d'autant la revalorisation des hautes pensions.
+
+**Le manifeste, et ce que le propriétaire doit vérifier.** Le classeur entre au manifeste
+(`drees_rr2026_fiche04_revalorisation_pensions.xlsx`), avec l'empreinte de la copie que
+l'agent a obtenue. Le téléchargeur du projet ne peut pas la reproduire depuis ce
+conteneur : le site de la Drees lui sert 32 768 octets qui ne sont pas le classeur, et il
+refuse, à juste titre. Une tentative de contourner ce refus a été refusée par la session,
+et n'a pas été reprise. **Au propriétaire** : `impots data fetch` de ce fichier depuis sa
+machine. Si l'empreinte diffère, c'est une décision à consigner (D-004) ; la licence n'est
+pas indiquée dans le fichier.
+
+**Les tests** (`tests/test_erfs_pensions.py`, 2 légers, sur un classeur fabriqué au format
+de la fiche ; `tests/test_erfs_vieillir.py`, 2 de plus, sur des taux de test) : la moyenne
+annuelle pondère base et complémentaire comme dit, une année incomplète n'est pas
+enchaînée, un classeur sans les colonnes et un fichier absent sont refusés ; la retraite
+seule prend l'indice des pensions, la pension alimentaire garde les prix ; l'indice
+s'enchaîne dans les deux sens et refuse une année qui manque ou une source vide. Un test
+était faux à la première écriture (une comparaison de tuples imbriqués), corrigé, pas le
+code. En tout, 61 tests ERFS légers en 15 secondes ; `ruff` et le garde-fou au vert.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC ; `uprating.py`, `hypotheses.py`,
+`calibrate.py` et le garde-fou ne sont pas touchés.

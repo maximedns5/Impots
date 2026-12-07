@@ -2922,6 +2922,15 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, « Allocataires du minimum vieillesse » (page https://www.insee.fr/fr/statistiques/2407793), séries 2005 à 2024 par âge, sexe et situation (isolés, en couple). Champ : France. Source : Drees, enquête sur les allocations du minimum vieillesse au 31 décembre. Fin 2020 : 634,8 milliers d'allocataires (ASV ou Aspa), dont 479,2 isolés et 155,5 en couple. Contrôle hors juge de J5, but 30 (D-720).",
       "quarantined": false
+    },
+    "drees_rr2026_fiche04_revalorisation_pensions.xlsx": {
+      "url": "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-10/RR2026%20-%20Fiche%2004%20-%20La%20revalorisation%20des%20pensions%20individuelles.xlsx",
+      "sha256": "510bfb55363fcf4b96289568c9a2a9fa788e1131a7520c4948876b22205fa085",
+      "bytes": 53766,
+      "downloaded": "2026-12-07",
+      "licence": "Drees ; licence non indiquée dans le fichier",
+      "description": "Drees, « Les retraités et les retraites », édition 2026, fiche 04, « La revalorisation des pensions individuelles », données (classeur publié en octobre 2026). Feuille F04_Graphique1 : indice mensuel cumulé de la revalorisation, base 100 au 1er janvier 2015, de 2015-01 à 2026-01, colonnes Agirc-Arrco, prix hors tabac, RAFP, régimes de base. Note de F04_Graphique2 : part de l'Agirc-Arrco dans la pension brute moyenne de 2014, 16,1 %. Lu par `erfs.pensions` (D-737).",
+      "quarantined": false
     }
   }
 }

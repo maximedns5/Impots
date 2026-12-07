@@ -138,11 +138,13 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating,
 
 
 def vieillir_insee(population: PopulationErfs, annee: int = 2024) -> PopulationErfs:
-    """Le vieillissement aux indices constatés de l'Insee, lus dans les sources manifestées."""
+    """Le vieillissement aux indices constatés, lus dans les sources manifestées : ceux de
+    l'Insee pour les salaires et les prix, celui de la Drees pour les retraites (D-737)."""
+    from impots.erfs.pensions import indice_drees
     from impots.hypotheses import vieillissement_menages
 
     depart = population.stats.get("annee_des_montants", ANNEE_REVENUS)
     uprating, _ = vieillissement_menages("insee_constate", depart, annee)
     if uprating is None:
         return population
-    return vieillir(population, annee, uprating)
+    return vieillir(population, annee, uprating, indice_drees())
