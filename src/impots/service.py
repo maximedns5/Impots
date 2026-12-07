@@ -1000,7 +1000,7 @@ def price_households(request: PopulationSimulateRequest, *, uprating: Any,
     from impots.population import menages as menages_module
 
     facteurs = (menages_module.facteurs_de(uprating, request.year) if aged
-                else {"wage": 1.0, "price": 1.0})
+                else {"wage": 1.0, "price": 1.0, "pension": 1.0})
     result, agg = run_population(
         request, frame, **({"capital_index": index} if imputed.capital else {}), **conso,
         **({"menages_facteurs": facteurs} if imputed.menages else {}))

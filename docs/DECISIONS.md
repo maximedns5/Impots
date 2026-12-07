@@ -45857,3 +45857,77 @@ code. En tout, 61 tests ERFS légers en 15 secondes ; `ruff` et le garde-fou au 
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC ; `uprating.py`, `hypotheses.py`,
 `calibrate.py` et le garde-fou ne sont pas touchés.
+
+## D-738 — La population EEC passe à l'indice des pensions, comme l'ERFS
+
+**La décision** (le propriétaire, 7 décembre : « passe la population EEC à l'indice des
+pensions »). D-737 avait laissé la population EEC sur les prix et en avait fait une
+décision du propriétaire. Elle est prise : la retraite des deux populations vieillit sur la
+revalorisation des pensions déjà liquidées de la Drees, en moyenne annuelle, telle que
+D-737 l'a lue, pondérée de même (base 76,3 %, Agirc-Arrco 23,7 %).
+
+**Une seule mécanique pour les deux.** `uprating` gagne un troisième indice, `pension`,
+et `UPRATED` y met `pension_annuelle`. `Uprating.pension_by_year` porte ses taux année par
+année, enchaînés dans les deux sens comme les deux autres, et `caveat` les dit. Le lecteur
+de la série passe dans `hypotheses` (`revalorisation_pensions`), à côté des indices de
+l'Insee, et `insee_constate` le lit : le jeu constaté donne désormais les pensions, et
+`vieillissement_menages` refuse une année qui leur manque. Côté ERFS, `IndicePensions`
+et `erfs/pensions.py` de D-737 disparaissent : `vieillir` lit les trois indices
+d'`uprating`.
+
+**Un jeu sans taux de pensions les laisse sur les prix.** C'est la règle légale de
+revalorisation des pensions de base (CSS art. L. 161-25), et le contrat de tout jeu qui ne
+les donne pas : les hypothèses du PLF 2027, les taux qu'un utilisateur déclare à l'API.
+**Pour eux, aucun nombre ne bouge.** Seul le jeu constaté change.
+
+**Les facteurs de l'imputation des ménages.** L'imputation des données de ménages ramène
+le cadre à 2024 colonne par colonne, indice par indice : elle reçoit désormais le facteur
+des pensions, et refuse des facteurs qui ne le portent pas, plutôt que de ramener la
+retraite sur les prix en silence. Le service, l'API, la commande des chiffrages et deux
+scripts de buts passés (`mesure_melenchon_b27.py`, `exos_decomposition_b28.py`, des
+facteurs à 1) le passent ; à 1, rien ne change pour eux. Deux assertions de test qui
+comparaient le dictionnaire des facteurs (`test_pfu.py`, `test_imputations.py`) portent la
+clé de plus : le contrat a changé, pas le nombre.
+
+**Ce qui change, mesuré** sur le jeu constaté, la population EEC de 2024 ramenée ou portée
+vers l'année dite (essai, IPC lu dans la copie au brouillon de D-735, rien d'enregistré) :
+
+| vers | retraites sur les prix | sur les pensions | écart |
+|---|---|---|---|
+| 2020 | ×0,8761 | ×0,8931 | +1,94 % |
+| 2021 | ×0,8901 | ×0,8962 | +0,68 % |
+| 2022 | ×0,9373 | ×0,9212 | −1,73 % |
+| 2023 | ×0,9823 | ×0,9518 | −3,11 % |
+| 2025 | ×1,0090 | ×1,0199 | +1,08 % |
+
+Les prix ont couru devant les pensions en 2022 et 2023, puis derrière en 2024. Ramenées
+à 2020, les retraites sont plus hautes de 1,94 % qu'avant. L'Aspa est différentielle : elle
+complète les ressources jusqu'à son plafond. Plus de retraite en 2020, c'est moins d'Aspa
+servie, et J5 (D-719, D-720) en dépend. **Rien n'est relancé ici.** Les cas notés du but 30
+et ses juges gardent leurs résultats, chacun à son commit. Les rechiffrer sur ce
+vieillissement serait un nouveau calcul comparé à un juge : il se préenregistre avant de
+tourner, avec son pronostic, dans une D-entrée poussée.
+
+**Ce qui coûte.** `insee_constate` lit désormais le classeur de la Drees. Il manque à un
+checkout neuf, et le site de la Drees le refuse au téléchargeur depuis ce conteneur
+(D-737) : sans lui, le jeu constaté lève, comme il lève déjà sans l'IPC (D-735). Chez le
+propriétaire, le fichier se télécharge une fois, et son empreinte se vérifie contre le
+manifeste.
+
+**Les tests.** Quatre de plus dans `test_vieillissement.py` : un jeu constaté qui donne
+les pensions les ramène sur elles, et le cadre aussi, le loyer restant sur les prix ; un
+jeu sans pensions les laisse sur les prix, en constant comme par année ; des pensions par
+année sur des salaires constants, et une année qui manque, sont refusées. Le lecteur a ses
+deux tests dans `test_revalorisation_pensions.py`, repris de D-737. Celui de l'ERFS vérifie
+la retraite sur l'indice des pensions et l'avertissement qui les nomme. Le premier de ces
+tests échoue sur le code d'avant, où la retraite suivait les prix.
+
+Sur les fichiers touchés, 24 échecs dans `test_vieillissement.py`, `test_uprating.py`,
+`test_menages.py`, `test_pfu.py` et `test_imputations.py`, et 13 dans les tests de l'API,
+sont **les mêmes avant et après** ce changement, comparés nom par nom sur l'arbre sans
+lui : ils attendent des données absentes de ce conteneur (le classeur de DGFiP n° 41, une
+population construite, l'IPC). Les 60 tests ERFS et du lecteur passent ; `ruff` et le
+garde-fou au vert.
+
+**Ce qui ne change pas.** Le salaire, le chômage, le revenu des indépendants et le loyer ;
+les jeux de prévision ; `calibrate.py` et le garde-fou.

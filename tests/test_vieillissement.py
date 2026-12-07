@@ -465,3 +465,58 @@ def test_constated_firms_go_back_on_the_accounts(monkeypatch) -> None:
     factor, record = hyp.vieillissement_entreprises(
         "t", 2023, 2022, gdp_of=lambda years: {2022: 90.0, 2023: 100.0})
     assert factor == pytest.approx(0.9) and record["vers"] == 2022
+
+
+# ----------------------------------------------------------------------------------------
+# But 31 : les retraites sur la revalorisation des pensions (D-738).
+
+
+def _avec_pensions() -> hyp.Hypotheses:
+    return hyp.Hypotheses(texte="t", salaires={2023: 0.05, 2024: 0.02},
+                          prix={2023: 0.048, 2024: 0.018}, pib_valeur={}, source="t",
+                          constate=True, pensions={2023: 0.0332, 2024: 0.0507})
+
+
+def test_the_pensions_follow_their_own_index_when_the_set_gives_it(monkeypatch) -> None:
+    """Les retraites, ramenées de 2024 à 2022 sur un jeu constaté qui donne les pensions,
+    sont divisées par leur revalorisation, et non par les prix. Échoue sur le code d'avant,
+    où la retraite suivait les prix."""
+    monkeypatch.setitem(hyp.JEUX, "t", _avec_pensions)
+    uprating, record = hyp.vieillissement_menages("t", 2024, 2022)
+    assert record["facteur_pensions"] == pytest.approx(1 / (1.0332 * 1.0507))
+    assert record["facteur_prix"] == pytest.approx(1 / (1.048 * 1.018))
+    frame = pl.DataFrame({c: [100.0] for c in up.UPRATED})
+    aged = up.uprate(frame, 2022, uprating)
+    assert aged["pension_annuelle"][0] == pytest.approx(100 / (1.0332 * 1.0507))
+    assert aged["loyer_mensuel"][0] == pytest.approx(100 / (1.048 * 1.018))
+
+
+def test_a_set_without_pension_rates_keeps_them_on_prices(monkeypatch) -> None:
+    """Un jeu qui ne donne pas les pensions (une prévision, des taux déclarés) les laisse
+    sur les prix, la règle légale : rien ne bouge pour lui."""
+    monkeypatch.setitem(hyp.JEUX, "t", _constate)
+    _, record = hyp.vieillissement_menages("t", 2024, 2022)
+    assert record["facteur_pensions"] == record["facteur_prix"] and record["pensions"] == {}
+    constant = up.Uprating(wage=0.03, price=0.02, source="test", base_year=2024)
+    assert constant.factor("pension", 2026) == constant.factor("price", 2026)
+
+
+def test_pension_rates_are_refused_where_they_cannot_chain() -> None:
+    with pytest.raises(up.UpratingError, match="pensions"):
+        up.Uprating(wage=0.03, price=0.02, source="t", base_year=2024,
+                    pension_by_year=((2025, 0.02),))
+    partiel = up.Uprating.par_annee({2025: 0.02, 2026: 0.02}, {2025: 0.01, 2026: 0.01},
+                                    "t", 2024, {2025: 0.02})
+    with pytest.raises(up.UpratingError, match="pension"):
+        partiel.factor("pension", 2026)
+
+
+def test_a_constated_set_missing_a_pension_year_is_refused(monkeypatch) -> None:
+    def trou() -> hyp.Hypotheses:
+        return hyp.Hypotheses(texte="t", salaires={2023: 0.05, 2024: 0.02},
+                              prix={2023: 0.048, 2024: 0.018}, pib_valeur={}, source="t",
+                              constate=True, pensions={2024: 0.0507})
+
+    monkeypatch.setitem(hyp.JEUX, "t", trou)
+    with pytest.raises(hyp.HypothesesError, match="2023"):
+        hyp.vieillissement_menages("t", 2024, 2022)

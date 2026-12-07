@@ -1277,7 +1277,8 @@ def cmd_chiffrage_register(args: argparse.Namespace) -> int:
         # by the same factors (but 21, étape 4): only from a 2024 vintage.
         if vieillissement["de"] == menages.YEAR:
             menages_facteurs = {"wage": vieillissement["facteur_salaires"],
-                                "price": vieillissement["facteur_prix"]}
+                                "price": vieillissement["facteur_prix"],
+                                "pension": vieillissement["facteur_pensions"]}
     # The imputed capital ages with the frame, on its wage index, as in the service's aged
     # view (D-249, D-388).
     capital_index = (vieillissement["facteur_salaires"] if vieillissement is not None
@@ -1991,7 +1992,7 @@ def _menages_facteurs(year: int, view: str, uprating: object) -> dict[str, float
     from impots.population import menages
 
     if view == "figee":
-        return {"wage": 1.0, "price": 1.0}
+        return {"wage": 1.0, "price": 1.0, "pension": 1.0}
     return menages.facteurs_de(uprating, year)
 
 

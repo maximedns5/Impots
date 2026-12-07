@@ -21,7 +21,8 @@ from __future__ import annotations
 
 import html
 import re
-from dataclasses import dataclass
+from collections import defaultdict
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -52,6 +53,14 @@ _YEARS = (2025, 2026, 2027, 2028, 2029, 2030)
 INSEE_IPC = RAW / "insee_bdm_001768695_ipc_hors_tabac_annuel.xml"
 INSEE_D11 = RAW / "insee_cn2025_t6205_salaires_bruts_branches.xlsx"
 INSEE_EMPLOI = RAW / "insee_cn2025_t6210_emploi_salarie_branches.xlsx"
+#: La revalorisation des pensions déjà liquidées (D-737, D-738) : Drees, « Les retraités et
+#: les retraites » 2026, fiche 04, indice mensuel cumulé par famille de régimes.
+DREES_PENSIONS = RAW / "drees_rr2026_fiche04_revalorisation_pensions.xlsx"
+#: La part de l'Agirc-Arrco dans la pension brute moyenne : Drees, édition 2025, fiche 04,
+#: note du graphique 2 (structure de 2013, des parts qui somment à 100 %). L'édition 2026
+#: écrit 16,1 % pour 2014, dans des parts qui ne somment qu'à 89,7 % ; l'écart pèse un
+#: dixième de point de 2022 à 2024 (D-737).
+POIDS_AGIRC_ARRCO = 0.237
 
 
 class HypothesesError(RuntimeError):
@@ -70,6 +79,9 @@ class Hypotheses:
     constate: bool = False
     """Des indices constatés, et non une prévision : eux seuls ramènent une population en
     arrière (D-359). Un jeu de prévisions ne recule jamais."""
+    pensions: dict[int, float] = field(default_factory=dict)
+    """La revalorisation des pensions déjà liquidées, par année (D-738). Vide, les pensions
+    suivent les prix, la règle légale (`uprating.Uprating.pension_by_year`)."""
 
 
 def _text(path: Path) -> str:
@@ -151,10 +163,60 @@ def _ipc(path: Path) -> dict[int, float]:
     return {int(y): float(v) / 100.0 for y, v in pairs}
 
 
+def revalorisation_pensions(path: Path = DREES_PENSIONS,
+                            poids_agirc_arrco: float = POIDS_AGIRC_ARRCO) -> dict[int, float]:
+    """La revalorisation des pensions déjà liquidées, en moyenne annuelle (D-737, D-738).
+
+    La série mensuelle de l'indice cumulé (feuille `F04_Graphique1`) : la moyenne des douze
+    mois d'une année sur celle de l'année d'avant, pour les régimes de base et pour
+    l'Agirc-Arrco, pondérés par la part de l'Agirc-Arrco dans la pension. Une pension
+    annuelle est un montant versé sur l'année : la revalorisation de juillet 2022 compte
+    pour moitié en 2022, pour moitié en 2023, ce qu'un glissement de décembre à décembre
+    ne dit pas. Les régimes de base, l'Ircantec et la SSI complémentaire suivent la colonne
+    de base (`F04_Tableau1_Comp`) ; la RAFP, très petite, y est rangée. Seules les années
+    complètes sont rendues. En 2020, la base a été revalorisée de 1,0 % sous 2 000 € de
+    pension et de 0,3 % au-dessus ; la série porte 1,0 %."""
+    import openpyxl
+
+    if not path.exists():
+        raise HypothesesError(f"{path.name} absent : `impots data fetch {path.name}` le "
+                              "télécharge (manifeste)")
+    if not 0 <= poids_agirc_arrco <= 1:
+        raise HypothesesError(f"poids de l'Agirc-Arrco {poids_agirc_arrco}")
+    classeur = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    if "F04_Graphique1" not in classeur.sheetnames:
+        raise HypothesesError(f"{path.name} : pas de feuille F04_Graphique1")
+    lignes = list(classeur["F04_Graphique1"].iter_rows(values_only=True))
+    colonnes = ("Date", "Agirc-Arrco", "Régimes de base")
+    entete = next((r for r in lignes if r and "Date" in r), None)
+    if entete is None or not all(c in entete for c in colonnes):
+        raise HypothesesError(f"{path.name} : colonnes {list(colonnes)} introuvables")
+    i_date, i_aa, i_base = (entete.index(c) for c in colonnes)
+    base: dict[int, list[float]] = defaultdict(list)
+    agirc_arrco: dict[int, list[float]] = defaultdict(list)
+    for r in lignes:
+        date = r[i_date] if len(r) > i_date else None
+        if hasattr(date, "year"):
+            base[date.year].append(float(r[i_base]))
+            agirc_arrco[date.year].append(float(r[i_aa]))
+    completes = {y for y in base if len(base[y]) == 12 and len(agirc_arrco[y]) == 12}
+    taux = {}
+    for annee in sorted(completes):
+        if annee - 1 in completes:
+            b = sum(base[annee]) / sum(base[annee - 1]) - 1.0
+            a = sum(agirc_arrco[annee]) / sum(agirc_arrco[annee - 1]) - 1.0
+            taux[annee] = (1 - poids_agirc_arrco) * b + poids_agirc_arrco * a
+    if not taux:
+        raise HypothesesError(f"{path.name} : aucune année complète à enchaîner")
+    return taux
+
+
 def insee_constate(ipc: Path = INSEE_IPC, d11: Path = INSEE_D11,
-                   emploi: Path = INSEE_EMPLOI) -> Hypotheses:
+                   emploi: Path = INSEE_EMPLOI, pensions: Path = DREES_PENSIONS
+                   ) -> Hypotheses:
     """Les indices constatés de l'Insee (D-362) : le salaire par tête est D11 sur
     l'emploi salarié, son taux le rapport de deux années ; les prix, l'IPC hors tabac.
+    Les pensions, la revalorisation de la Drees (D-738).
     Le PIB en valeur n'y est pas : les entreprises reculent sur les comptes eux-mêmes."""
     masse, tetes = _ligne_totale(d11), _ligne_totale(emploi)
     smpt = {y: masse[y] / tetes[y] for y in masse if tetes.get(y)}
@@ -163,8 +225,11 @@ def insee_constate(ipc: Path = INSEE_IPC, d11: Path = INSEE_D11,
         texte="insee_constate", salaires=salaires, prix=_ipc(ipc), pib_valeur={},
         source=("Insee, constaté : salaires par tête, D11 sur l'emploi intérieur salarié "
                 "(comptes nationaux base 2020, tableaux 6.205 et 6.210) ; prix, IPC hors "
-                "tabac, ensemble des ménages, France (BDM 001768695)"),
-        constate=True)
+                "tabac, ensemble des ménages, France (BDM 001768695) ; pensions, Drees, "
+                "revalorisation des pensions liquidées en moyenne annuelle, base et "
+                "Agirc-Arrco pondérés à 76,3 et 23,7 % (Les retraités et les retraites "
+                "2026, fiche 04)"),
+        constate=True, pensions=revalorisation_pensions(pensions))
 
 
 #: Les jeux d'hypothèses qu'une commande peut nommer.
@@ -191,18 +256,23 @@ def vieillissement_menages(nom: str, base: int, annee: int) -> tuple[object | No
     # (`Uprating.factor`, D-359); forward, those after the base.
     years = (list(range(annee + 1, base + 1)) if annee < base
              else list(range(base + 1, annee + 1)))
-    missing = [y for y in years if y not in h.salaires or y not in h.prix]
+    missing = [y for y in years if y not in h.salaires or y not in h.prix
+               or (h.pensions and y not in h.pensions)]
     if missing:
         raise HypothesesError(f"hypothèses « {nom} » : pas de taux pour {missing}")
     salaires = {y: h.salaires[y] for y in years}
     prix = {y: h.prix[y] for y in years}
-    uprating = (up.Uprating.par_annee(salaires, prix, h.source, base) if years else None)
+    pensions = {y: h.pensions[y] for y in years} if h.pensions else {}
+    uprating = (up.Uprating.par_annee(salaires, prix, h.source, base, pensions)
+                if years else None)
     record = {
         "jeu": nom, "source": h.source, "de": base, "vers": annee,
         "salaires": {str(y): r for y, r in salaires.items()},
         "prix": {str(y): r for y, r in prix.items()},
         "facteur_salaires": uprating.factor("wage", annee) if uprating else 1.0,
         "facteur_prix": uprating.factor("price", annee) if uprating else 1.0,
+        "pensions": {str(y): r for y, r in pensions.items()},
+        "facteur_pensions": uprating.factor("pension", annee) if uprating else 1.0,
         "colonnes": dict(up.UPRATED),
     }
     return uprating, record

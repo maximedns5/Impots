@@ -331,7 +331,8 @@ def population_simulate(request: PopulationSimulateRequest) -> PopulationRespons
     imputed = service.imputations_of(request)
     result, agg = service.run_population(
         request, frame, **({"capital_index": 1.0} if imputed.capital else {}),
-        **({"menages_facteurs": {"wage": 1.0, "price": 1.0}} if imputed.menages else {}))
+        **({"menages_facteurs": {"wage": 1.0, "price": 1.0,
+                                                  "pension": 1.0}} if imputed.menages else {}))
     summary = service.baseline_summary()
     behavioural = (
         service.behavioural(request, frame, agg, result)

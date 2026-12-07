@@ -217,7 +217,8 @@ def test_the_population_route_prices_the_vintage_s_capital_and_households(monkey
         year=2026, reform=ReformSpec(pfu_supprime=True, pensions_alimentaires_exonerees=True))
     with pytest.raises(RuntimeError, match="arrêt"):
         main.population_simulate.__wrapped__(request)
-    assert seen == {"capital_index": 1.0, "menages_facteurs": {"wage": 1.0, "price": 1.0}}
+    assert seen == {"capital_index": 1.0,
+                    "menages_facteurs": {"wage": 1.0, "price": 1.0, "pension": 1.0}}
 
 
 def test_the_marginal_rates_read_a_smic_reform_without_its_salary_knobs() -> None:

@@ -115,7 +115,8 @@ def preparer(population: str, k: float, menages: bool, sample: int | None
         frame = subsample(frame, sample)
     frame = frame.sort("person_id")
     if menages:
-        frame, _ = menages_module.impute(frame, ANNEE, facteurs={"wage": 1.0, "price": 1.0})
+        frame, _ = menages_module.impute(frame, ANNEE, facteurs={"wage": 1.0, "price": 1.0,
+                                                                       "pension": 1.0})
     return frame
 
 

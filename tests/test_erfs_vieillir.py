@@ -8,12 +8,7 @@ import pytest
 
 from impots import uprating as up
 from impots.erfs import construire, factice
-from impots.erfs.vieillir import (
-    AUTRES_MONTANTS,
-    IndicePensions,
-    VieillissementRefuse,
-    vieillir,
-)
+from impots.erfs.vieillir import AUTRES_MONTANTS, VieillissementRefuse, vieillir
 
 #: Des taux de test, pas des indices : 5 % puis 2 % sur les salaires, 4 % puis 1 % sur les
 #: prix. Les vrais viennent de `hypotheses` (D-362).
@@ -69,12 +64,14 @@ def test_une_colonne_monetaire_absente_sans_raison_refusee(pop):
 
 
 
-#: Des taux de test, pas la revalorisation constatée.
-PENSIONS = IndicePensions(((2023, 0.03), (2024, 0.05)), "taux de test")
+
+#: Les mêmes taux de test, avec des pensions revalorisées de 3 % puis 5 % (D-738).
+AVEC_PENSIONS = up.Uprating.par_annee({2023: 0.05, 2024: 0.02}, {2023: 0.04, 2024: 0.01},
+                                      "taux de test", 2022, {2023: 0.03, 2024: 0.05})
 
 
-def test_l_indice_des_pensions_remplace_les_prix_pour_la_seule_retraite(pop):
-    v = vieillir(pop, 2024, INDICES, PENSIONS)
+def test_la_retraite_suit_l_indice_des_pensions_quand_le_jeu_le_donne(pop):
+    v = vieillir(pop, 2024, AVEC_PENSIONS)
     avant, apres = pop.personnes, v.personnes
     assert apres["pension_annuelle"].to_numpy() == pytest.approx(
         avant["pension_annuelle"].to_numpy() * 1.03 * 1.05)
@@ -83,14 +80,4 @@ def test_l_indice_des_pensions_remplace_les_prix_pour_la_seule_retraite(pop):
     s = v.stats["vieillissement"]
     assert s["colonnes"]["pension_annuelle"] == "pension"
     assert s["facteur_pensions"] == pytest.approx(1.03 * 1.05)
-    assert "indice des pensions" in s["avertissement"]
-
-
-def test_l_indice_des_pensions_s_enchaine_et_refuse_ce_qui_manque():
-    assert PENSIONS.facteur(2022, 2024) == pytest.approx(1.0815)
-    assert PENSIONS.facteur(2024, 2022) == pytest.approx(1 / 1.0815)
-    assert PENSIONS.facteur(2023, 2023) == 1.0
-    with pytest.raises(VieillissementRefuse, match="2025"):
-        PENSIONS.facteur(2022, 2025)
-    with pytest.raises(VieillissementRefuse, match="source"):
-        IndicePensions(((2023, 0.03),), " ")
+    assert "pensions 3,0\u202f% en 2023" in s["avertissement"]

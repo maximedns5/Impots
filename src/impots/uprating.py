@@ -53,7 +53,9 @@ from typing import Any
 #: invents an impoverishment.
 UPRATED = {
     "salaire_brut_annuel": "wage",
-    "pension_annuelle": "price",
+    # The pensions on their own index, the revaluation of pensions already paid (D-738) ;
+    # on prices for a set that does not give it, the legal rule (CSS art. L. 161-25).
+    "pension_annuelle": "pension",
     "chomage_annuel": "wage",
     "loyer_mensuel": "price",
     # The self-employed's income, by the wage per head: the Insee's mean non-salarié
@@ -71,6 +73,10 @@ NOT_UPRATED: dict[str, str] = {
     # D-499, engine correction 27).
     "part_salaire_hors_assiette_cotisations": "une part du salaire brut, pas un montant",
 }
+
+
+#: The indices a column can be aged on.
+KINDS = ("wage", "price", "pension")
 
 
 class UpratingError(RuntimeError):
@@ -94,10 +100,14 @@ class Uprating:
     """Année par année, quand le texte noté donne ses taux ainsi (D-317) : `factor` les
     enchaîne et refuse une année qui manque. Vides, les taux constants valent."""
     price_by_year: tuple[tuple[int, float], ...] = ()
+    pension_by_year: tuple[tuple[int, float], ...] = ()
+    """La revalorisation des pensions déjà liquidées, année par année (D-738). Vide, les
+    pensions suivent les prix : c'est la règle de revalorisation des pensions de base (CSS
+    art. L. 161-25), et le contrat de tout jeu qui ne donne pas leurs taux."""
 
     @classmethod
     def par_annee(cls, wage: dict[int, float], price: dict[int, float], source: str,
-                  base_year: int) -> Uprating:
+                  base_year: int, pension: dict[int, float] | None = None) -> Uprating:
         """Des indices année par année. `wage` et `price` gardent leur moyenne
         géométrique, pour qui lit un taux annuel ; `factor` lit les années."""
         def mean(rates: dict[int, float]) -> float:
@@ -110,7 +120,8 @@ class Uprating:
             raise UpratingError("des indices par année sans année : rien à enchaîner")
         return cls(wage=mean(wage), price=mean(price), source=source, base_year=base_year,
                    wage_by_year=tuple(sorted(wage.items())),
-                   price_by_year=tuple(sorted(price.items())))
+                   price_by_year=tuple(sorted(price.items())),
+                   pension_by_year=tuple(sorted((pension or {}).items())))
 
     def __post_init__(self) -> None:
         if not self.source.strip():
@@ -124,9 +135,14 @@ class Uprating:
             raise UpratingError(
                 "des salaires par année et des prix constants, ou l'inverse : les deux "
                 "indices se donnent de la même façon")
+        if self.pension_by_year and not self.wage_by_year:
+            raise UpratingError(
+                "des pensions par année et des salaires et des prix constants : les "
+                "indices se donnent de la même façon")
         rates = [("wage", self.wage), ("price", self.price),
                  *((f"wage {y}", r) for y, r in self.wage_by_year),
-                 *((f"price {y}", r) for y, r in self.price_by_year)]
+                 *((f"price {y}", r) for y, r in self.price_by_year),
+                 *((f"pension {y}", r) for y, r in self.pension_by_year)]
         for name, rate in rates:
             if not -0.5 < rate < 0.5:
                 raise UpratingError(
@@ -135,9 +151,12 @@ class Uprating:
 
     def factor(self, kind: str, year: int) -> float:
         """Cumulative uprating from `base_year` to `year`, on the named index."""
-        if kind not in ("wage", "price"):
+        if kind not in KINDS:
             raise UpratingError(f"indice inconnu : {kind}")
-        by_year = dict(self.wage_by_year if kind == "wage" else self.price_by_year)
+        if kind == "pension" and not self.pension_by_year:
+            return self.factor("price", year)
+        by_year = dict({"wage": self.wage_by_year, "price": self.price_by_year,
+                        "pension": self.pension_by_year}[kind])
         if year < self.base_year:
             # Backwards only on observed indices, year by year (D-359): the rate of year
             # y is the growth from y − 1 to y, so going back from the base to `year`
@@ -180,6 +199,8 @@ class Uprating:
             years = "".join(f"_{y}w{w:+.6f}" for y, w in self.wage_by_year)
             years += "".join(f"_{y}p{p:+.6f}" for y, p in self.price_by_year)
             key += years
+        if self.pension_by_year:
+            key += "".join(f"_{y}r{r:+.6f}" for y, r in self.pension_by_year)
         return key
 
 
@@ -215,6 +236,10 @@ def caveat(year: int, uprating: Uprating) -> str:
         wages, prices = dict(uprating.wage_by_year), dict(uprating.price_by_year)
         rates = (f"salaires {', '.join(f'{pct_fr(wages[y], 1)} en {y}' for y in years)}, "
                  f"prix {', '.join(f'{pct_fr(prices[y], 1)} en {y}' for y in years)}")
+        if uprating.pension_by_year:
+            pensions = dict(uprating.pension_by_year)
+            rates += (", pensions "
+                      f"{', '.join(f'{pct_fr(pensions[y], 1)} en {y}' for y in years)}")
     else:
         rates = (f"salaires {pct_fr(uprating.wage, 1)} par an, prix "
                  f"{pct_fr(uprating.price, 1)} par an")

@@ -105,7 +105,7 @@ def passe(nom: str, noms: list[str], palier: str, imputations: str,
     if im.capital:
         kw["capital_index"] = 1.0  # la vue figée (service.price_households)
     if im.menages:
-        kw["menages_facteurs"] = {"wage": 1.0, "price": 1.0}
+        kw["menages_facteurs"] = {"wage": 1.0, "price": 1.0, "pension": 1.0}
     frame = (pl.read_parquet(population) if population else service.population_frame())
     t0 = time.perf_counter()
     if palier == "rapide":

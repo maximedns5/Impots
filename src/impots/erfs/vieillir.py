@@ -3,11 +3,12 @@
 L'ERFS 2022 porte les revenus de 2022 ; le moteur chiffre la loi de 2024. Ce module fait
 passer les montants d'une année à l'autre **par la mécanique du projet**, rien de neuf :
 `uprating.UPRATED` dit quelle colonne vieillit sur quel indice (les salaires, le chômage et
-le revenu des indépendants sur le salaire moyen par tête, les retraites et les loyers sur
-les prix), `uprating.Uprating` enchaîne les taux année par année, et
-`hypotheses.vieillissement_menages("insee_constate", 2022, 2024)` les lit dans les sources
-manifestées de l'Insee (D-362) : le salaire par tête, D11 sur l'emploi salarié des comptes
-nationaux ; les prix, l'IPC hors tabac.
+le revenu des indépendants sur le salaire moyen par tête, les retraites sur la
+revalorisation des pensions, les loyers sur les prix), `uprating.Uprating` enchaîne les
+taux année par année, et `hypotheses.vieillissement_menages("insee_constate", 2022, 2024)`
+les lit dans les sources manifestées (D-362, D-738) : le salaire par tête, D11 sur l'emploi
+salarié des comptes nationaux ; les prix, l'IPC hors tabac ; les pensions, la
+revalorisation des pensions liquidées de la Drees, en moyenne annuelle.
 
 L'ORDRE : ON VIEILLIT LES BRUTS. Le déclaré de 2022 est d'abord inversé au barème de 2022
 (D-733), puis le brut est vieilli. L'inverse, vieillir le déclaré puis l'inverser au barème
@@ -34,7 +35,7 @@ sera là, sans toucher à ce module.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
 import polars as pl
 
@@ -59,44 +60,9 @@ class VieillissementRefuse(RuntimeError):
     """Le vieillissement demandé déformerait la population sans le dire."""
 
 
-@dataclass(frozen=True)
-class IndicePensions:
-    """La revalorisation des pensions déjà liquidées, en moyenne annuelle, année par année
-    (D-737) : le taux de l'année y est l'évolution du montant versé de y − 1 à y. Comme
-    `uprating.Uprating`, il est déclaré avec sa source, jamais prévu, et refuse une année
-    qui manque, dans un sens comme dans l'autre."""
-
-    taux: tuple[tuple[int, float], ...]
-    source: str
-
-    def __post_init__(self) -> None:
-        if not self.source.strip():
-            raise VieillissementRefuse("un indice des pensions sans source")
-        for annee, taux in self.taux:
-            if not -0.2 < taux < 0.2:
-                raise VieillissementRefuse(
-                    f"pensions {annee} : {taux} n'est pas un taux annuel")
-
-    def facteur(self, de: int, vers: int) -> float:
-        par_annee = dict(self.taux)
-        annees = range(min(de, vers) + 1, max(de, vers) + 1)
-        manquent = [y for y in annees if y not in par_annee]
-        if manquent:
-            raise VieillissementRefuse(
-                f"l'indice des pensions n'a pas de taux pour {manquent}, et l'outil n'en "
-                f"invente pas")
-        facteur = 1.0
-        for y in annees:
-            facteur *= 1.0 + par_annee[y]
-        return facteur if vers >= de else 1.0 / facteur
-
-
-def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating,
-             pensions: IndicePensions | None = None) -> PopulationErfs:
-    """La population ERFS aux montants de `annee`, sur les indices déclarés de `uprating`.
-
-    `pensions`, s'il est donné, remplace les prix pour la retraite (`pension_annuelle`)
-    seule : la pension alimentaire reçue reste sur son indice (D-737)."""
+def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating
+             ) -> PopulationErfs:
+    """La population ERFS aux montants de `annee`, sur les indices déclarés de `uprating`."""
     depart = population.stats.get("annee_des_montants", ANNEE_REVENUS)
     if uprating.base_year != depart:
         raise VieillissementRefuse(
@@ -108,16 +74,12 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating,
     if inexpliquees:
         raise VieillissementRefuse(
             f"colonnes monétaires absentes et non inscrites à brancher : {inexpliquees}")
-    facteurs = {kind: uprating.factor(kind, annee) for kind in ("wage", "price")}
-    if pensions is not None:
-        facteurs["pension"] = pensions.facteur(depart, annee)
+    facteurs = {kind: uprating.factor(kind, annee) for kind in up.KINDS}
     manquants = [c for c in AUTRES_MONTANTS if c not in personnes.columns]
     if manquants:
         raise VieillissementRefuse(f"montants du cadre ERFS absents : {manquants}")
     vieillies = {c: k for c, k in up.UPRATED.items() if c in personnes.columns}
     vieillies |= AUTRES_MONTANTS
-    if pensions is not None:
-        vieillies["pension_annuelle"] = "pension"
     personnes = personnes.with_columns(
         (pl.col(c) * facteurs[k]).alias(c) for c, k in vieillies.items())
     stats = dict(population.stats)
@@ -125,26 +87,22 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating,
     stats["vieillissement"] = {
         "de": depart, "vers": annee, "source": uprating.source,
         "facteur_salaires": facteurs["wage"], "facteur_prix": facteurs["price"],
-        "facteur_pensions": facteurs.get("pension"),
-        "source_pensions": pensions.source if pensions is not None else None,
+        "facteur_pensions": facteurs["pension"],
         "colonnes": vieillies,
         "a_brancher_non_vieillies": absentes,
         "restent_de": {"*_declare": depart, "menages": depart},
-        "avertissement": up.caveat(annee, uprating) + (
-            f" Les retraites suivent l'indice des pensions ({pensions.source}), "
-            f"×{facteurs['pension']:.4f}, et non les prix." if pensions is not None else ""),
+        "avertissement": up.caveat(annee, uprating),
     }
     return replace(population, personnes=personnes, stats=stats)
 
 
 def vieillir_insee(population: PopulationErfs, annee: int = 2024) -> PopulationErfs:
     """Le vieillissement aux indices constatés, lus dans les sources manifestées : ceux de
-    l'Insee pour les salaires et les prix, celui de la Drees pour les retraites (D-737)."""
-    from impots.erfs.pensions import indice_drees
+    l'Insee pour les salaires et les prix, celui de la Drees pour les retraites (D-738)."""
     from impots.hypotheses import vieillissement_menages
 
     depart = population.stats.get("annee_des_montants", ANNEE_REVENUS)
     uprating, _ = vieillissement_menages("insee_constate", depart, annee)
     if uprating is None:
         return population
-    return vieillir(population, annee, uprating, indice_drees())
+    return vieillir(population, annee, uprating)

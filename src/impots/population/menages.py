@@ -234,7 +234,8 @@ class Composante:
 class Stats:
     composantes: tuple[Composante, ...] = field(default_factory=tuple)
     """En euros de 2024 : les totaux calés sont ceux des sources."""
-    facteurs: dict[str, float] = field(default_factory=lambda: {"wage": 1.0, "price": 1.0})
+    facteurs: dict[str, float] = field(
+        default_factory=lambda: {"wage": 1.0, "price": 1.0, "pension": 1.0})
     """Ce qui a vieilli les montants imputés vers l'année de la passe (`INDICES`)."""
 
     def par_nom(self) -> dict[str, Composante]:
@@ -575,14 +576,17 @@ def _etudiants(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator
 
 
 def facteurs_de(uprating, year: int) -> dict[str, float]:
-    """Les facteurs, salaires et prix, qui ont vieilli une population de `uprating` vers
-    `year` : ce que `impute` divise et multiplie. Les deux valent 1 sans vieillissement."""
+    """Les facteurs, salaires, prix et pensions (D-738), qui ont vieilli une population de
+    `uprating` vers `year` : ce que `impute` divise et multiplie. Ils valent 1 sans
+    vieillissement."""
+    from impots.uprating import KINDS
+
     if uprating is None:
-        return {"wage": 1.0, "price": 1.0}
+        return dict.fromkeys(KINDS, 1.0)
     if uprating.base_year != YEAR:
         raise MenagesError(f"population vieillie depuis {uprating.base_year} : les sources "
                            f"des données de ménages décrivent {YEAR}")
-    return {kind: uprating.factor(kind, year) for kind in ("wage", "price")}
+    return {kind: uprating.factor(kind, year) for kind in KINDS}
 
 
 def impute(frame: pl.DataFrame, year: int = YEAR, *, seed: int = SEED,
@@ -601,15 +605,19 @@ def impute(frame: pl.DataFrame, year: int = YEAR, *, seed: int = SEED,
                 f"données de ménages imputées pour {year} sans les facteurs qui ont vieilli "
                 f"la population : les sources décrivent {YEAR}, et l'imputation se fait sur "
                 f"la population ramenée à {YEAR}, ce que seuls ces facteurs permettent")
-        facteurs = {"wage": 1.0, "price": 1.0}
-    facteurs = {kind: float(facteurs[kind]) for kind in ("wage", "price")}
+        facteurs = {"wage": 1.0, "price": 1.0, "pension": 1.0}
+    manquent = [k for k in ("wage", "price", "pension") if k not in facteurs]
+    if manquent:
+        raise MenagesError(f"facteurs de vieillissement sans {manquent} : la population "
+                           f"ramenée à {YEAR} le serait de travers (D-738)")
+    facteurs = {kind: float(facteurs[kind]) for kind in ("wage", "price", "pension")}
     if not all(f > 0 for f in facteurs.values()):
         raise MenagesError(f"facteurs de vieillissement {facteurs} : strictement positifs")
     from impots.uprating import UPRATED
 
     frame = frame.sort("person_id")
     vieillie = frame
-    if facteurs != {"wage": 1.0, "price": 1.0}:
+    if facteurs != {"wage": 1.0, "price": 1.0, "pension": 1.0}:
         frame = frame.with_columns([(pl.col(c) / facteurs[kind]).alias(c)
                                     for c, kind in UPRATED.items() if c in frame.columns])
     rng = np.random.default_rng(seed)

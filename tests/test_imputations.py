@@ -223,9 +223,11 @@ def test_the_annual_path_imputes_the_scenario_s_capital_in_both_passes(monkeypat
     assert seen[-1]["impute_capital"] is True and seen[-1]["capital_index"] == 1.06
 
 
-@pytest.mark.parametrize("view, expected", [("figee", {"wage": 1.0, "price": 1.0}),
+@pytest.mark.parametrize("view, expected", [("figee", {"wage": 1.0, "price": 1.0,
+                                                       "pension": 1.0}),
                                             ("vieillie", {"wage": 1.03 ** 2,
-                                                          "price": 1.02 ** 2})])
+                                                          "price": 1.02 ** 2,
+                                                          "pension": 1.02 ** 2})])
 def test_the_annual_path_imputes_the_households_data_with_its_frame(monkeypatch, view,
                                                                      expected) -> None:
     """Le chemin annuel impute les données de ménages qu'une mesure du but 21 demande (les
