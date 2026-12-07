@@ -44443,3 +44443,60 @@ l'est désormais, par le but 28 ; D-695 reste libre.
 page est celle de ses rapports » ; `site verifier`, « le site est celui des études » ;
 `ruff` sur `src`, `tests` et `scripts`, propre ; `test_etude` et `test_dependances`, 117
 verts. Aucun nombre ne change. La PR #134 visait `claude/but28` ; elle vise main.
+
+## D-761 — La BDM refait l'en-tête SDMX à chaque requête : l'empreinte devient normalisée
+
+**Le défaut** (D-735). `impots data fetch insee_bdm_001768695_ipc_hors_tabac_annuel.xml`
+échouait toujours : la taille du manifeste, 3 736 octets, et une autre empreinte. Un
+checkout neuf ne pouvait donc pas obtenir l'IPC des indices constatés (D-362), ni vieillir
+une population (D-359, D-735).
+
+**Le diagnostic, avant tout correctif.** Les huit sources `insee_bdm_*` du manifeste ont
+été téléchargées deux fois chacune le 7 décembre, hors `data/raw`. Les huit ont le défaut :
+seize sha256 bruts, aucun égal au manifeste, toujours à la bonne taille. La comparaison
+octet à octet de deux téléchargements trouve deux champs de l'en-tête SDMX, et rien
+d'autre :
+
+| champ | ce qu'il porte |
+|---|---|
+| `<message:ID>FLUX_…</message:ID>` | l'instant de la requête en ms, 13 chiffres |
+| `<message:Prepared>…</message:Prepared>` | le même instant, à la seconde, heure de Paris |
+
+**La preuve que la copie du propriétaire n'a pas d'autres valeurs**, pour l'IPC. Puisque
+l'identifiant est un instant, l'en-tête du 9 novembre se retrouve par recherche : on a
+essayé chaque milliseconde de la journée sur le téléchargement du 7 décembre. L'instant
+1794241822753, préparé à 17:30:22, redonne **exactement** le sha256 brut du manifeste
+(`028a7434…`). La copie du propriétaire est donc le document d'aujourd'hui à l'en-tête
+près ; ses valeurs sont celles lues dans D-735 (2022 : 5,3 ; 2023 : 4,8 ; 2024 : 1,8).
+
+**La règle.** `sdmx-header-v1`, dans `src/impots/donnees.py`, sœur de `pdf-stamp-v1`
+(D-159) et du même contrat : nommée, versionnée, déclarée par entrée, chaque gabarit de
+la longueur de ce qu'il remplace. Elle remet à zéro les 13 chiffres de l'instant, en
+gardant le nom du flux, et la date de préparation. Les observations ne sont jamais
+touchées : période, valeur, statut, qualité. Une valeur révisée change l'empreinte et
+reste un refus, et une décision à consigner (D-004).
+
+**Les huit entrées** portent `normalization: sdmx-header-v1` et `normalized_sha256`. Le
+`sha256` brut reste inscrit : c'est la provenance de la copie du propriétaire. Pour
+chacune, les deux téléchargements donnent la même empreinte normalisée, ce qui montre que
+la règle est complète.
+
+**Ce qui n'est pas prouvé, et le choix du propriétaire.** Pour les sept autres sources, la
+recherche de l'en-tête n'est pas faisable ici (jusqu'à 3,7 Mo par essai). Leur empreinte
+normalisée est prise sur le téléchargement du 7 décembre. Si l'Insee a révisé une valeur
+depuis le 14 ou le 15 novembre, un checkout neuf l'accepte. Le propriétaire a choisi de
+les inscrire tout de suite. Le contrôle reste possible chez lui : `impots data check`
+juge désormais ses copies sur l'empreinte normalisée, et une copie qui ne passe pas est
+une série révisée, à consigner.
+
+**Vérifié.** Dans ce checkout, où `data/raw` ne contenait que le manifeste, `impots data
+fetch` télécharge les huit fichiers, « sha256 vérifié après normalisation » ; `_ipc` en
+lit 0,053, 0,048 et 0,018 pour 2022, 2023 et 2024. Trois tests légers dans
+`tests/test_donnees.py` : un en-tête neuf passe, et `check` accepte ce que `fetch` a
+écrit ; une valeur changée à taille égale (4.8 → 4.9) est refusée sur l'empreinte ; la
+règle ne touche que l'instant et la date de préparation. Ils échouent sur le code
+d'avant, qui ne connaissait pas la règle. `test_donnees` et `test_provenance` : 50 verts.
+
+**Ce qui ne change pas.** Aucun nombre : les octets lus sont ceux du propriétaire.
+`calibrate.py` et `scripts/check_no_data_committed.py` ne sont pas touchés. Les 301
+autres sources gardent leur régime.
