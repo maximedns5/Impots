@@ -34,7 +34,7 @@ sera là, sans toucher à ce module.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import polars as pl
 
@@ -59,9 +59,44 @@ class VieillissementRefuse(RuntimeError):
     """Le vieillissement demandé déformerait la population sans le dire."""
 
 
-def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating
-             ) -> PopulationErfs:
-    """La population ERFS aux montants de `annee`, sur les indices déclarés de `uprating`."""
+@dataclass(frozen=True)
+class IndicePensions:
+    """La revalorisation des pensions déjà liquidées, en moyenne annuelle, année par année
+    (D-737) : le taux de l'année y est l'évolution du montant versé de y − 1 à y. Comme
+    `uprating.Uprating`, il est déclaré avec sa source, jamais prévu, et refuse une année
+    qui manque, dans un sens comme dans l'autre."""
+
+    taux: tuple[tuple[int, float], ...]
+    source: str
+
+    def __post_init__(self) -> None:
+        if not self.source.strip():
+            raise VieillissementRefuse("un indice des pensions sans source")
+        for annee, taux in self.taux:
+            if not -0.2 < taux < 0.2:
+                raise VieillissementRefuse(
+                    f"pensions {annee} : {taux} n'est pas un taux annuel")
+
+    def facteur(self, de: int, vers: int) -> float:
+        par_annee = dict(self.taux)
+        annees = range(min(de, vers) + 1, max(de, vers) + 1)
+        manquent = [y for y in annees if y not in par_annee]
+        if manquent:
+            raise VieillissementRefuse(
+                f"l'indice des pensions n'a pas de taux pour {manquent}, et l'outil n'en "
+                f"invente pas")
+        facteur = 1.0
+        for y in annees:
+            facteur *= 1.0 + par_annee[y]
+        return facteur if vers >= de else 1.0 / facteur
+
+
+def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating,
+             pensions: IndicePensions | None = None) -> PopulationErfs:
+    """La population ERFS aux montants de `annee`, sur les indices déclarés de `uprating`.
+
+    `pensions`, s'il est donné, remplace les prix pour la retraite (`pension_annuelle`)
+    seule : la pension alimentaire reçue reste sur son indice (D-737)."""
     depart = population.stats.get("annee_des_montants", ANNEE_REVENUS)
     if uprating.base_year != depart:
         raise VieillissementRefuse(
@@ -74,11 +109,15 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating
         raise VieillissementRefuse(
             f"colonnes monétaires absentes et non inscrites à brancher : {inexpliquees}")
     facteurs = {kind: uprating.factor(kind, annee) for kind in ("wage", "price")}
+    if pensions is not None:
+        facteurs["pension"] = pensions.facteur(depart, annee)
     manquants = [c for c in AUTRES_MONTANTS if c not in personnes.columns]
     if manquants:
         raise VieillissementRefuse(f"montants du cadre ERFS absents : {manquants}")
     vieillies = {c: k for c, k in up.UPRATED.items() if c in personnes.columns}
     vieillies |= AUTRES_MONTANTS
+    if pensions is not None:
+        vieillies["pension_annuelle"] = "pension"
     personnes = personnes.with_columns(
         (pl.col(c) * facteurs[k]).alias(c) for c, k in vieillies.items())
     stats = dict(population.stats)
@@ -86,10 +125,14 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating
     stats["vieillissement"] = {
         "de": depart, "vers": annee, "source": uprating.source,
         "facteur_salaires": facteurs["wage"], "facteur_prix": facteurs["price"],
+        "facteur_pensions": facteurs.get("pension"),
+        "source_pensions": pensions.source if pensions is not None else None,
         "colonnes": vieillies,
         "a_brancher_non_vieillies": absentes,
         "restent_de": {"*_declare": depart, "menages": depart},
-        "avertissement": up.caveat(annee, uprating),
+        "avertissement": up.caveat(annee, uprating) + (
+            f" Les retraites suivent l'indice des pensions ({pensions.source}), "
+            f"×{facteurs['pension']:.4f}, et non les prix." if pensions is not None else ""),
     }
     return replace(population, personnes=personnes, stats=stats)
 

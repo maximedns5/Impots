@@ -8,7 +8,12 @@ import pytest
 
 from impots import uprating as up
 from impots.erfs import construire, factice
-from impots.erfs.vieillir import AUTRES_MONTANTS, VieillissementRefuse, vieillir
+from impots.erfs.vieillir import (
+    AUTRES_MONTANTS,
+    IndicePensions,
+    VieillissementRefuse,
+    vieillir,
+)
 
 #: Des taux de test, pas des indices : 5 % puis 2 % sur les salaires, 4 % puis 1 % sur les
 #: prix. Les vrais viennent de `hypotheses` (D-362).
@@ -62,3 +67,30 @@ def test_une_colonne_monetaire_absente_sans_raison_refusee(pop):
     with pytest.raises(VieillissementRefuse, match="foncier_4ba_annuel"):
         vieillir(sans, 2024, INDICES)
 
+
+
+#: Des taux de test, pas la revalorisation constatée.
+PENSIONS = IndicePensions(((2023, 0.03), (2024, 0.05)), "taux de test")
+
+
+def test_l_indice_des_pensions_remplace_les_prix_pour_la_seule_retraite(pop):
+    v = vieillir(pop, 2024, INDICES, PENSIONS)
+    avant, apres = pop.personnes, v.personnes
+    assert apres["pension_annuelle"].to_numpy() == pytest.approx(
+        avant["pension_annuelle"].to_numpy() * 1.03 * 1.05)
+    assert apres["pension_alimentaire_percue_annuel"].to_numpy() == pytest.approx(
+        avant["pension_alimentaire_percue_annuel"].to_numpy() * 1.04 * 1.01)
+    s = v.stats["vieillissement"]
+    assert s["colonnes"]["pension_annuelle"] == "pension"
+    assert s["facteur_pensions"] == pytest.approx(1.03 * 1.05)
+    assert "indice des pensions" in s["avertissement"]
+
+
+def test_l_indice_des_pensions_s_enchaine_et_refuse_ce_qui_manque():
+    assert PENSIONS.facteur(2022, 2024) == pytest.approx(1.0815)
+    assert PENSIONS.facteur(2024, 2022) == pytest.approx(1 / 1.0815)
+    assert PENSIONS.facteur(2023, 2023) == 1.0
+    with pytest.raises(VieillissementRefuse, match="2025"):
+        PENSIONS.facteur(2022, 2025)
+    with pytest.raises(VieillissementRefuse, match="source"):
+        IndicePensions(((2023, 0.03),), " ")
