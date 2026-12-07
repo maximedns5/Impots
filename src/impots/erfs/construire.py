@@ -301,6 +301,7 @@ def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
         "adultes_hors_unite_principale": int(gens["is_extra"].sum()),
         "conjoints_sans_marque_couple": int(
             gens.filter(pl.col("is_conjoint") & (pl.col("couple") != 1)).height),
+        "annee_des_montants": ANNEE_REVENUS,
         "montants_vides": vides,
         "bruts": stats_bruts,
         "independants": stats_independants,

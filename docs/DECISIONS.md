@@ -45653,3 +45653,64 @@ variable du régime fiscal ou de la NAF. Chacune lève une hypothèse ci-dessus.
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC ; `incomes.py`, `calibrate.py` et le
 garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.
+
+## D-735 — Le vieillissement de 2022 à 2024 : les bruts, aux indices constatés de l'Insee
+
+**La décision** (le propriétaire, 7 décembre : « passe au vieillissement de 2022 à
+2024 »). L'ERFS 2022 porte les revenus de 2022 ; le moteur chiffre la loi de 2024.
+`src/impots/erfs/vieillir.py` fait passer les montants de l'une à l'autre avec la
+mécanique du projet, sans rien de neuf : `uprating.UPRATED` dit quelle colonne vieillit
+sur quel indice, `uprating.Uprating` enchaîne les taux année par année, et
+`hypotheses.vieillissement_menages("insee_constate", 2022, 2024)` les lit dans les sources
+manifestées de l'Insee (D-362).
+
+**L'ordre, tranché ici : on vieillit les bruts.** Le déclaré de 2022 est inversé au barème
+de 2022 (D-733), puis le brut est vieilli. Le salaire moyen par tête de l'Insee est D11
+sur l'emploi salarié, et D11 compte des salaires bruts : l'indice est mesuré sur le brut.
+Vieillir le déclaré puis l'inverser au barème de 2024 appliquerait au net imposable un
+indice du brut, et y mêlerait la variation des cotisations entre les deux années. C'est
+aussi la convention de la population EEC.
+
+**Ce qui vieillit.** Sur le salaire par tête : le salaire brut, le chômage et le revenu des
+indépendants. Sur les prix : la retraite, et le loyer quand il sera branché. **Ce qui ne
+bouge pas**, comme dans `uprating` : les lignes, la structure, les âges, les poids. C'est
+la France de 2022 avec l'argent de 2024, et la phrase d'`uprating.caveat` voyage avec le
+cadre. Restent aussi en 2022 les colonnes `*_declare`, ce que l'ERFS observe, et les
+prestations observées des ménages, des comparateurs qui se lisent dans leur année.
+
+**Une colonne absente n'est pas sautée en silence.** `uprating.uprate` refuse un cadre
+auquel il manque une colonne monétaire. Il en manque une au cadre ERFS, le loyer. Elle est
+admise parce que le registre la dit à brancher, et elle est nommée dans les statistiques
+du vieillissement. Toute autre absence lève, comme des indices dont l'année de base n'est
+pas celle des montants.
+
+**Les indices, lus pour un essai sur la factice** (rien n'est publié, aucun juge) : salaire
+par tête +4,66 % en 2023 et +2,64 % en 2024, soit ×1,0742 ; prix hors tabac +4,8 % puis
++1,8 %, soit ×1,0669. Les deux tableaux des comptes nationaux ont été téléchargés ici et
+sont conformes au manifeste.
+
+**L'IPC, lui, ne l'est plus, et le téléchargeur a raison de refuser.** La série BDM
+001768695 est servie avec un en-tête SDMX dont l'identifiant de message change à chaque
+requête : deux téléchargements successifs ont deux empreintes, toutes deux différentes de
+celle du manifeste, à taille égale. Les valeurs lues dans une copie au brouillon, hors
+`data/raw`, sont celles ci-dessus. Le manifeste n'est pas modifié ici. Le fichier du
+9 novembre reste valable chez le propriétaire ; un checkout neuf ne peut pas le reproduire.
+C'est un défaut du téléchargement, à traiter à part.
+
+**Les tests** (`tests/test_erfs_vieillir.py`, 3 légers, sur des taux de test et non sur les
+indices) : chaque colonne vieillit sur son indice, le reste du cadre et les ménages sont
+identiques, les statistiques nomment le loyer et portent l'avertissement ; des indices
+d'une autre année de base sont refusés, et un second vieillissement depuis 2022 aussi ;
+une colonne monétaire absente sans raison est refusée. Ils échouent sur le code d'avant,
+qui n'avait pas le module. Avec les autres tests ERFS et ceux d'`uprating`, 54 passent
+en 17 secondes. Trois de `test_uprating.py` sont sautés, comme avant ce commit : ils
+attendent une population construite.
+
+**Ce qui reste ouvert.** La retraite vieillit sur les prix, convention du projet. Les
+pensions de base ont été revalorisées de 4 % au 1er juillet 2022, de 0,8 % au 1er janvier
+2023 et de 5,3 % au 1er janvier 2024 : un indice des pensions servies, sourcé, ferait
+mieux que l'IPC, comme le but le prévoyait (« salaires par tête, pensions, prix »). Il
+changerait aussi la population EEC ; c'est une décision à prendre pour les deux.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC ; `uprating.py`, `hypotheses.py`,
+`calibrate.py`, le manifeste et le garde-fou ne sont pas touchés.
