@@ -45714,3 +45714,68 @@ changerait aussi la population EEC ; c'est une décision à prendre pour les deu
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC ; `uprating.py`, `hypotheses.py`,
 `calibrate.py`, le manifeste et le garde-fou ne sont pas touchés.
+
+## D-736 — Le capital, le foncier et les pensions reçues de l'ERFS, câblés vers le moteur
+
+**La décision** (le propriétaire, 7 décembre : « passe au capital et au foncier »). La
+population EEC n'a aucun revenu du capital observé : `population.capital` l'impute par
+foyer en dépensant le tableau 2 de DGFiP n° 41 (D-248), et le foncier n'y est pas.
+L'ERFS les observe, déclarés, sur les mêmes personnes. `src/impots/erfs/capital_foncier.py`
+les met sous la forme que le moteur lit déjà, sans rien imputer. C'est la colonne A4 de la
+validation E2 (D-136) qui s'ouvre.
+
+**Ce qui est câblé.**
+
+* **Le capital**, en trois cases de la 2042 : 2DC (dividendes), 2TR (placements à revenu
+  fixe), 2TS (autres revenus distribués). Une colonne par case et par personne, puis des
+  assiettes par foyer (`bases_foyers`) au format des `capital_bases` de
+  `to_openfisca.build_simulation` (D-248), qui les écrit sur toute l'histoire.
+* **Le foncier**, en case 4BA (revenus fonciers nets), par le même chemin.
+* **La pension alimentaire reçue**, dans la colonne `menages.PENSION_PERCUE`, que
+  `to_openfisca._set_menages_inputs` écrit déjà sur `pensions_alimentaires_percues`. Elle
+  n'était pas demandée, et elle compte pour le but : l'ASF se règle sur la pension que
+  le parent isolé reçoit, et c'est l'une des deux prestations que le modèle sert trois
+  fois trop (D-714). Son effet sur l'ASF se mesurera à la passe, pas ici.
+
+**Les hypothèses**, chacune à trancher par le dictionnaire ou la documentation FPR :
+
+* **La répartition du capital entre les cases** suit les parts nationales de l'année des
+  revenus, lues par `capital.composition(year=2022)` dans les déclarations nationales de
+  la DGFiP (manifestées, téléchargées ici et conformes), ramenées aux trois cases de
+  revenus de capitaux mobiliers : 86,49 % en 2DC, 11,06 % en 2TR, 2,44 % en 2TS. La
+  plus-value (3VG) n'est pas un revenu de capitaux mobiliers : elle reste vide tant
+  qu'aucune variable de plus-values n'est confirmée. Chaque personne a la composition
+  nationale, l'artefact 2 de D-248 ; il ne touche que ce qui distingue les cases,
+  l'abattement de 40 % des dividendes au barème.
+* **Le foncier déclaré est un revenu net.** Si l'ERFS donnait les recettes brutes du
+  micro-foncier, il faudrait la case 4BE et son abattement de 30 %.
+* **Une perte est nulle**, comme pour les indépendants (D-734). Les déficits fonciers
+  (4BB, 4BC) et de capitaux ne sont pas câblés ; ils restent dans le déclaré, comptés.
+* **Les assiettes sont celles du foyer** de chaque personne, sommées.
+
+**Le vieillissement** (D-735) les prend : le capital sur le salaire par tête, comme
+l'assiette imputée de la population EEC (`capital_index`, D-249) ; le foncier sur les
+prix, comme le loyer ; la pension reçue sur l'indice que lui donne `menages.INDICES`, les
+prix. Une de ces colonnes absente fait refuser le vieillissement.
+
+**Ce que la passe devra faire.** Passer `bases_foyers(...)` en `capital_bases` à
+`build_simulation`, et ne pas lancer l'imputation du capital du runner
+(`impute_capital`) : elle ajouterait l'assiette de DGFiP n° 41 à l'assiette observée.
+
+**Les tests** (`tests/test_erfs_capital_foncier.py`, 4 légers, sur des parts de test et non
+sur celles de la DGFiP) : masses conservées et réparties, assiettes alignées sur les
+foyers ; perte nulle et comptée ; composition fausse refusée ; et le chemin jusqu'à la
+loi. Le cas de bord « capital », passé par `_set_niche_inputs` comme dans
+`build_simulation`, doit 2 048 € de PFU au barème de 2022 (12,8 % de 16 000 €), et son
+foncier fait 9 000 € de revenu catégoriel foncier. Ce test était faux à la première
+écriture, sur le signe du PFU, et a été corrigé, pas le code. Les constructions des
+autres tests ERFS reçoivent la même composition de test, pour ne pas lire la DGFiP dans
+la CI. En tout, 57 tests ERFS légers en 18 secondes ; `ruff` et le garde-fou au vert.
+
+**Deux échecs à côté, qui ne viennent pas d'ici.** Avec les déclarations nationales
+désormais présentes dans ce conteneur, deux tests de `test_capital.py` ne sont plus sautés
+et échouent faute du classeur de DGFiP n° 41. Ils échouent de même sur l'arbre sans ce
+commit : c'est un état partiel des données, pas un défaut du code.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC ; `capital.py`, `to_openfisca.py`,
+`calibrate.py` et le garde-fou ne sont pas touchés. Aucun chiffrage n'est comparé à un juge.

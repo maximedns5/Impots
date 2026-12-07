@@ -39,7 +39,20 @@ from dataclasses import replace
 import polars as pl
 
 from impots import uprating as up
+from impots.erfs.capital_foncier import CAPITAL, FONCIER
 from impots.erfs.construire import ANNEE_REVENUS, PopulationErfs, a_brancher
+from impots.population.menages import INDICES as INDICES_MENAGES
+from impots.population.menages import PENSION_PERCUE
+
+#: Les montants du cadre ERFS hors du contrat d'`uprating`, et leur indice (D-736) : le
+#: capital sur le salaire par tête, comme l'assiette imputée de la population EEC
+#: (`capital_index`, D-249) ; le foncier sur les prix, comme le loyer ; la pension
+#: alimentaire reçue sur l'indice que lui donne `menages.INDICES`.
+AUTRES_MONTANTS: dict[str, str] = {
+    **dict.fromkeys(CAPITAL, "wage"),
+    **dict.fromkeys(FONCIER, "price"),
+    PENSION_PERCUE: INDICES_MENAGES[PENSION_PERCUE],
+}
 
 
 class VieillissementRefuse(RuntimeError):
@@ -61,7 +74,11 @@ def vieillir(population: PopulationErfs, annee: int, uprating: up.Uprating
         raise VieillissementRefuse(
             f"colonnes monétaires absentes et non inscrites à brancher : {inexpliquees}")
     facteurs = {kind: uprating.factor(kind, annee) for kind in ("wage", "price")}
+    manquants = [c for c in AUTRES_MONTANTS if c not in personnes.columns]
+    if manquants:
+        raise VieillissementRefuse(f"montants du cadre ERFS absents : {manquants}")
     vieillies = {c: k for c, k in up.UPRATED.items() if c in personnes.columns}
+    vieillies |= AUTRES_MONTANTS
     personnes = personnes.with_columns(
         (pl.col(c) * facteurs[k]).alias(c) for c, k in vieillies.items())
     stats = dict(population.stats)

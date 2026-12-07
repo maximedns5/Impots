@@ -41,7 +41,9 @@ def pop(tmp_path_factory):
     from impots.erfs import construire, factice
 
     f = factice.generer()
-    return f, construire.construire(factice.ecrire_livraison(tmp_path_factory.mktemp("l"), f))
+    return f, construire.construire(
+        factice.ecrire_livraison(tmp_path_factory.mktemp("l"), f),
+        composition={"f2dc": 0.6, "f2tr": 0.3, "f2ts": 0.1})
 
 
 def test_les_cas_de_bord_de_la_factice(pop):

@@ -8,7 +8,7 @@ import pytest
 
 from impots import uprating as up
 from impots.erfs import construire, factice
-from impots.erfs.vieillir import VieillissementRefuse, vieillir
+from impots.erfs.vieillir import AUTRES_MONTANTS, VieillissementRefuse, vieillir
 
 #: Des taux de test, pas des indices : 5 % puis 2 % sur les salaires, 4 % puis 1 % sur les
 #: prix. Les vrais viennent de `hypotheses` (D-362).
@@ -19,7 +19,8 @@ INDICES = up.Uprating.par_annee({2023: 0.05, 2024: 0.02}, {2023: 0.04, 2024: 0.0
 @pytest.fixture(scope="module")
 def pop(tmp_path_factory):
     f = factice.generer()
-    return construire.construire(factice.ecrire_livraison(tmp_path_factory.mktemp("l"), f))
+    return construire.construire(factice.ecrire_livraison(tmp_path_factory.mktemp("l"), f),
+                                 composition={"f2dc": 0.6, "f2tr": 0.3, "f2ts": 0.1})
 
 
 def test_les_montants_vieillissent_sur_leur_indice_et_rien_d_autre(pop):
@@ -31,7 +32,11 @@ def test_les_montants_vieillissent_sur_leur_indice_et_rien_d_autre(pop):
                              ("pension_annuelle", prix)):
         assert apres[colonne].to_numpy() == pytest.approx(
             avant[colonne].to_numpy() * facteur), colonne
-    figees = [c for c in avant.columns if c not in up.UPRATED]
+    for colonne in ("capital_2dc_annuel", "foncier_4ba_annuel", "pension_alimentaire_percue_annuel"):
+        facteur = salaires if colonne.startswith("capital") else prix
+        assert apres[colonne].to_numpy() == pytest.approx(
+            avant[colonne].to_numpy() * facteur), colonne
+    figees = [c for c in avant.columns if c not in up.UPRATED and c not in AUTRES_MONTANTS]
     assert apres.select(figees).equals(avant.select(figees))   # déclaré, poids, âges
     assert v.menages.equals(pop.menages)
     s = v.stats["vieillissement"]
@@ -52,5 +57,8 @@ def test_des_indices_d_une_autre_annee_de_base_refuses(pop):
 def test_une_colonne_monetaire_absente_sans_raison_refusee(pop):
     sans = replace(pop, personnes=pop.personnes.drop("pension_annuelle"))
     with pytest.raises(VieillissementRefuse, match="pension_annuelle"):
+        vieillir(sans, 2024, INDICES)
+    sans = replace(pop, personnes=pop.personnes.drop("foncier_4ba_annuel"))
+    with pytest.raises(VieillissementRefuse, match="foncier_4ba_annuel"):
         vieillir(sans, 2024, INDICES)
 

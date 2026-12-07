@@ -53,6 +53,7 @@ import polars as pl
 
 from impots.erfs import factice
 from impots.erfs.brut import attacher_bruts
+from impots.erfs.capital_foncier import attacher_capital_foncier, composition_rcm
 from impots.erfs.config import TABLES, erfs_dir
 from impots.erfs.independants import attacher_independants
 from impots.erfs.schema import csv_names
@@ -236,7 +237,8 @@ def _controler(menages: pl.DataFrame, individus: pl.DataFrame) -> None:
 # ---------------------------------------------------------------------------- la structure
 
 
-def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
+def construire(csv_dir: Path | None = None, system=None,
+               composition: dict[str, float] | None = None) -> PopulationErfs:
     """Les personnes au contrat de `build.SCHEMA`, moins les colonnes à brancher.
 
     `system` est le système openfisca de l'inversion des bruts ; à défaut, `baseline()`.
@@ -284,6 +286,9 @@ def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
     personnes, stats_bruts = attacher_bruts(personnes, ANNEE_REVENUS, CATEGORIE_SALARIE,
                                             system)
     personnes, stats_independants = attacher_independants(personnes)
+    if composition is None:
+        composition = composition_rcm(ANNEE_REVENUS)
+    personnes, stats_capital = attacher_capital_foncier(personnes, composition)
 
     comparateurs = [nom for nom, _ in factice.PRESTATIONS] + ["revdisp"]
     observes = menages.select(
@@ -305,6 +310,7 @@ def construire(csv_dir: Path | None = None, system=None) -> PopulationErfs:
         "montants_vides": vides,
         "bruts": stats_bruts,
         "independants": stats_independants,
+        "capital_foncier": stats_capital,
         "a_brancher": a_brancher(),
     }
     return PopulationErfs(personnes, observes, stats)

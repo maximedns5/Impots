@@ -15,6 +15,9 @@ from impots.erfs.construire import (
 )
 from impots.population.build import SCHEMA
 
+#: Des parts de test du capital entre les cases, pas celles de la DGFiP (D-736).
+COMPOSITION = {"f2dc": 0.6, "f2tr": 0.3, "f2ts": 0.1}
+
 
 @pytest.fixture(scope="module")
 def f():
@@ -28,7 +31,7 @@ def csv_dir(tmp_path_factory, f):
 
 @pytest.fixture(scope="module")
 def pop(csv_dir):
-    return construire.construire(csv_dir)
+    return construire.construire(csv_dir, composition=COMPOSITION)
 
 
 def test_le_registre_couvre_exactement_le_contrat():
@@ -104,7 +107,8 @@ def test_les_cas_de_bord_se_structurent(pop, f):
 def test_la_casse_du_csv_ne_change_rien(tmp_path, f, pop):
     noms = {t: {v.nom: v.nom.capitalize() for v in factice.variables(t)}
             for t in (factice.MENAGE, factice.INDIV)}
-    autre = construire.construire(factice.ecrire_livraison(tmp_path, f, noms))
+    autre = construire.construire(factice.ecrire_livraison(tmp_path, f, noms),
+                                   composition=COMPOSITION)
     assert autre.personnes.equals(pop.personnes) and autre.menages.equals(pop.menages)
 
 
