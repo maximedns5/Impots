@@ -1765,7 +1765,9 @@
       "licence": "Insee — Licence Ouverte / Etalab",
       "description": "Insee, BDM 001768695 : « Indice des prix à la consommation - Base 2015 - Variations annuelles - Ensemble des ménages - France - Ensemble hors tabac - Séries arrêtées ». Variations annuelles constatées, 2020 à 2025 (+0,2 ; +1,6 ; +5,3 ; +4,8 ; +1,8 ; +0,9 %). Les prix des indices constatés du but 18 (D-362), l'indice légal des pensions.",
       "quarantined": false,
-      "provenance": "API SDMX de la BDM. NON reproductible à l'octet : l'en-tête de la réponse porte un identifiant et une date de préparation qui changent à chaque requête ; les observations, elles, sont celles d'une série arrêtée. Un nouveau téléchargement aura un autre sha256, et `impots data fetch` le refusera, à dessein : le fichier se compare alors observation par observation."
+      "provenance": "API SDMX de la BDM. NON reproductible à l'octet : l'en-tête de la réponse porte un identifiant et une date de préparation qui changent à chaque requête ; les observations, elles, sont celles d'une série arrêtée. Un nouveau téléchargement aura un autre sha256, et `impots data fetch` le refusera, à dessein : le fichier se compare alors observation par observation.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "904b2c71cd00a6bf1f9de53116f336abb88dbf8387106dfddaa1314f54ef71df"
     },
     "insee_cn2025_t6205_salaires_bruts_branches.xlsx": {
       "url": "https://www.insee.fr/fr/statistiques/fichier/8988821/T_6205_fr.xlsx",
@@ -2090,7 +2092,9 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "INSEE, Banque de données macroéconomiques, flux CREATIONS-ENTREPRISES-METHODE-2022, nombre mensuel brut de créations d'entreprises, France, 2009-01→2025-12 (SDMX) : ensemble (010755537), micro-entrepreneurs (010755410), entrepreneurs individuels hors micro (011811817), entreprises classiques (011811818). L'année est la somme des douze mois bruts. But 23, lot 5, D-410.",
       "quarantined": false,
-      "provenance": "API SDMX de la BDM, requête par idbank bornée en dates. La BDM republie chaque mois les séries (révisions des derniers mois) : la somme de contrôle est celle du 14 novembre 2026."
+      "provenance": "API SDMX de la BDM, requête par idbank bornée en dates. La BDM republie chaque mois les séries (révisions des derniers mois) : la somme de contrôle est celle du 14 novembre 2026.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "38b23c22f2f9c5b53162c136666b951b3ea9e78fb00989dfd5ebf763198679db"
     },
     "insee_bdm_defaillances_entreprises_2009_2025.xml": {
       "url": "https://www.bdm.insee.fr/series/sdmx/data/SERIES_BDM/001656093+001656094+001656095+001656096+001656097+001656098+001656099+001656100+001656101+001656102+001656103+001656104?startPeriod=2009-12&endPeriod=2025-12",
@@ -2100,7 +2104,9 @@
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "INSEE, Banque de données macroéconomiques, flux DEFAILLANCES-ENTREPRISES (source Banque de France, fichier FIBEN), nombre de défaillances d'entreprises par date de jugement, cumul brut glissant sur 12 mois, France, 2009-12→2025-12 (SDMX) : tous secteurs (001656101) et les onze secteurs. L'année est la valeur de décembre. But 23, lot 5, D-410.",
       "quarantined": false,
-      "provenance": "API SDMX de la BDM, requête par idbank bornée en dates ; la somme de contrôle est celle du 14 novembre 2026."
+      "provenance": "API SDMX de la BDM, requête par idbank bornée en dates ; la somme de contrôle est celle du 14 novembre 2026.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "f7918d6b1f63c0e6b966f26b874b223fcb26aeb40d88b76ab564f594aa81ad94"
     },
     "eurostat_une_rt_a_fr_2009_2025.json": {
       "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?format=JSON&geo=FR&age=Y15-74&unit=PC_ACT&unit=THS_PER&sex=T&sex=M&sex=F&sinceTimePeriod=2009&untilTimePeriod=2025",
@@ -2204,7 +2210,9 @@
       "downloaded": "2026-11-14",
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, BDM, flux CREATIONS-ENTREPRISES (séries arrêtées, ancienne méthode) : créations trimestrielles brutes hors micro-entrepreneurs et ensemble, par région et secteur, 2000-T1→2021-T4 ; le placebo des créations (D-425).",
-      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026."
+      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "41e2cfb60315ad71eda25d6bde8c25bb2462e136a36535b34555e22eda636861"
     },
     "insee_bdm_creations_region_secteur_m2022_2012_2025.xml": {
       "url": "https://www.bdm.insee.fr/series/sdmx/data/CREATIONS-ENTREPRISES-METHODE-2022/T..TYPE-ENT_PM+TYPE-ENT_TOTAL+TYPE-ENT_HAE......BRUT.?startPeriod=2000-Q1&endPeriod=2025-Q4",
@@ -2214,7 +2222,9 @@
       "downloaded": "2026-11-14",
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, BDM, flux CREATIONS-ENTREPRISES-METHODE-2022 : créations trimestrielles brutes d'entreprises (sociétés, hors micro-entrepreneurs, ensemble), par région et secteur (A10, A21), 2012-T1→2025-T4 ; le panneau des créations (D-425).",
-      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026. Les observations de 2023 portent OBS_STATUS=\"U\", que la réponse ne documente pas ; 2023 est l'année du guichet unique de l'INPI."
+      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026. Les observations de 2023 portent OBS_STATUS=\"U\", que la réponse ne documente pas ; 2023 est l'année du guichet unique de l'INPI.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "0ceed4bc85faf793606a5e4c54b1242264b0aa91f1a59bb877b3e616ed5ff2f0"
     },
     "insee_bdm_defaillances_region_secteur_1990_2025.xml": {
       "url": "https://www.bdm.insee.fr/series/sdmx/data/DEFAILLANCES-ENTREPRISES/T..NOMBRE_DEFAILLANCES.....BRUT.?startPeriod=1990-Q1&endPeriod=2025-Q4",
@@ -2224,7 +2234,9 @@
       "downloaded": "2026-11-14",
       "licence": "Licence Ouverte / Etalab 2.0",
       "description": "Insee, BDM (source Banque de France), flux DEFAILLANCES-ENTREPRISES : défaillances trimestrielles brutes par date de jugement, par région et secteur, et par département (ensemble), 1990-T1→2025-T4 ; le panneau des défaillances (D-425).",
-      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026."
+      "provenance": "API SDMX de la BDM, requête par clé bornée en dates. La BDM republie les séries (révisions des derniers trimestres) : la somme de contrôle est celle du 14 novembre 2026.",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "e3f8778fb5eab4c3f641aec79e0c6b8b1d9f8662c5161af187daac234785aafe"
     },
     "bce_exr_hci_fr_h03_nrd0_2009_2025.csv": {
       "url": "https://data-api.ecb.europa.eu/service/data/EXR/A.H03.FRF.NRD0.A?format=csvdata&startPeriod=2009&endPeriod=2025",
@@ -2251,7 +2263,9 @@
       "bytes": 19804,
       "downloaded": "2026-11-15",
       "licence": "Licence ouverte Etalab",
-      "description": "Insee, BDM 010002078 : cours du pétrole brut Brent (Londres), prix au comptant en euros par baril, mensuel, 2009-01→2025-12 ; le prix du baril des prix d'importation de Mésange (D-432)."
+      "description": "Insee, BDM 010002078 : cours du pétrole brut Brent (Londres), prix au comptant en euros par baril, mensuel, 2009-01→2025-12 ; le prix du baril des prix d'importation de Mésange (D-432).",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "3b9ef04cb1dd4ee7b22b8629fe36e47af4a120e99c06c3c4042f7f547d128ef8"
     },
     "insee_bdm_taux_chomage_localise_1990_2025.xml": {
       "url": "https://www.bdm.insee.fr/series/sdmx/data/TAUX-CHOMAGE/T.TAUX_CHOMAGE_LOCALISE....?startPeriod=1990-Q1&endPeriod=2025-Q4",
@@ -2260,7 +2274,9 @@
       "bytes": 1447642,
       "downloaded": "2026-11-15",
       "licence": "Licence Ouverte / Etalab 2.0",
-      "description": "Insee, BDM, flux TAUX-CHOMAGE : taux de chômage localisés trimestriels (CVS), par département, région et France métropolitaine, 1990-T1→2025-T4 ; la courbe des salaires (D-434)."
+      "description": "Insee, BDM, flux TAUX-CHOMAGE : taux de chômage localisés trimestriels (CVS), par département, région et France métropolitaine, 1990-T1→2025-T4 ; la courbe des salaires (D-434).",
+      "normalization": "sdmx-header-v1",
+      "normalized_sha256": "e9d5bb8c94e688e6c21fa321afcb41771040106942c4211ec5abd806c5394138"
     },
     "insee_cn2025_t6201_6203_va_branches.xlsx": {
       "url": "https://www.insee.fr/fr/statistiques/fichier/8988821/T_6201_6203_fr.xlsx",

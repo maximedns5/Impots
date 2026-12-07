@@ -317,13 +317,32 @@ _PDF_STAMP_V1: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
      b"/ID [<" + b"0" * 32 + b"> <" + b"0" * 32 + b">]"),
 )
 
+#: Règle de normalisation « sdmx-header-v1 » (D-761).
+#:
+#: La BDM de l'Insee sert ses séries SDMX avec un en-tête de message refait à chaque
+#: requête : `<message:ID>` finit par l'instant de la requête en millisecondes (13
+#: chiffres) et `<message:Prepared>` le porte à la seconde, en heure de Paris. Deux
+#: téléchargements successifs des huit sources `insee_bdm_*` ont donné deux sha256 à
+#: taille égale ; la comparaison octet à octet trouve ces DEUX champs, et rien d'autre.
+#:
+#: Le préfixe de l'identifiant (le flux : `SERIES_BDM`, `TAUX-CHOMAGE`…) est GARDÉ, seul
+#: l'instant est neutralisé. Les observations — période, valeur, statut, qualité — ne sont
+#: jamais touchées : une valeur révisée change l'empreinte et reste un refus (D-004).
+_SDMX_HEADER_V1: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
+    (re.compile(rb"(<message:ID>[A-Za-z0-9_\-]*_)\d{13}(</message:ID>)"),
+     rb"\g<1>" + b"0" * 13 + rb"\g<2>"),
+    (re.compile(rb"<message:Prepared>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}</message:Prepared>"),
+     b"<message:Prepared>0000-00-00T00:00:00</message:Prepared>"),
+)
+
 NORMALISATIONS: dict[str, tuple[tuple[re.Pattern[bytes], bytes], ...]] = {
     "pdf-stamp-v1": _PDF_STAMP_V1,
+    "sdmx-header-v1": _SDMX_HEADER_V1,
 }
 
 
 def normaliser(donnees: bytes, regle: str) -> bytes:
-    """Neutralise les champs d'horodatage d'un PDF ré-estampillé, et RIEN d'autre.
+    """Neutralise les champs d'horodatage d'un fichier ré-estampillé, et RIEN d'autre.
 
     La règle est nommée et versionnée : changer ce qui est neutralisé change le nom, donc
     se voit dans le manifeste et dans un diff. Une règle inconnue est refusée plutôt

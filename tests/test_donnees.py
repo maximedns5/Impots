@@ -582,6 +582,82 @@ def test_the_normalization_preserves_length_and_only_touches_the_five_fields() -
     assert apres.count(b"contenu de page") == avant.count(b"contenu de page")
 
 
+# --------------------------------------------------------------------------- #
+# la normalisation « sdmx-header-v1 » (D-761)
+# --------------------------------------------------------------------------- #
+def _sdmx(instant: str = "1794241822753", prepare: str = "2026-11-09T17:30:22",
+          valeur_2023: str = "4.8") -> bytes:
+    """Une série BDM comme la sert l'Insee : l'en-tête refait à chaque requête, puis les
+    observations. Les valeurs sont celles de l'IPC hors tabac (BDM 001768695)."""
+    return (
+        b"<?xml version='1.0' encoding='UTF-8'?><message:StructureSpecificData>"
+        b"<message:Header><message:ID>SERIES_BDM_" + instant.encode()
+        + b"</message:ID><message:Test>false</message:Test><message:Prepared>"
+        + prepare.encode() + b"</message:Prepared></message:Header><message:DataSet>"
+        b'<Series IDBANK="001768695">'
+        b'<Obs TIME_PERIOD="2024" OBS_VALUE="1.8" OBS_STATUS="A" OBS_QUAL="DEF"/>'
+        b'<Obs TIME_PERIOD="2023" OBS_VALUE="' + valeur_2023.encode()
+        + b'" OBS_STATUS="A" OBS_QUAL="DEF"/>'
+        b'<Obs TIME_PERIOD="2022" OBS_VALUE="5.3" OBS_STATUS="A" OBS_QUAL="DEF"/>'
+        b"</Series></message:DataSet></message:StructureSpecificData>")
+
+
+@pytest.fixture
+def depot_bdm(tmp_path, monkeypatch):
+    """Un dépôt dont l'unique entrée est une série BDM normalisée, jugée sur la copie
+    du 9 novembre."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    monkeypatch.setattr(donnees, "RAW", raw)
+    copie = _sdmx()
+    entree = ManifestEntry(
+        filename="ipc.xml", url="https://bdm.insee.invalid/series/sdmx/data/SERIES_BDM/1",
+        sha256=hashlib.sha256(copie).hexdigest(), bytes=len(copie),
+        downloaded="2026-11-09", licence="Licence Ouverte", description="IPC hors tabac",
+        normalization="sdmx-header-v1",
+        normalized_sha256=hashlib.sha256(
+            donnees.normaliser(copie, "sdmx-header-v1")).hexdigest())
+    monkeypatch.setattr("impots.population.ingest.load_manifest",
+                        lambda: {"ipc.xml": entree})
+    return raw
+
+
+def test_a_bdm_series_with_a_new_header_is_accepted(depot_bdm) -> None:
+    """LE cas de la règle : un autre identifiant de message, une autre date de
+    préparation, les mêmes observations. Avant D-761, refusé sur le sha256 brut."""
+    servi = _sdmx(instant="1796652578659", prepare="2026-12-07T15:09:38")
+    assert hashlib.sha256(servi).hexdigest() != donnees._entree("ipc.xml").sha256
+    resultat = donnees.telecharger("ipc.xml", ouvrir=_servir(servi))
+    assert resultat.etat == "téléchargé", resultat.detail
+    assert "sdmx-header-v1" in resultat.detail
+    assert donnees._conforme(depot_bdm / "ipc.xml", donnees._entree("ipc.xml"))
+
+
+def test_a_bdm_series_with_a_changed_value_is_refused(depot_bdm) -> None:
+    """Une valeur révisée, à taille égale (4.8 → 4.9), et un en-tête neuf : refusé sur
+    l'empreinte, pas sur la taille. Une série changée est une décision (D-004)."""
+    servi = _sdmx(instant="1796652578659", prepare="2026-12-07T15:09:38",
+                  valeur_2023="4.9")
+    assert len(servi) == len(_sdmx()), "le test doit isoler l'empreinte, pas la taille"
+    resultat = donnees.telecharger("ipc.xml", ouvrir=_servir(servi))
+    assert resultat.etat == "échec"
+    assert "ne correspond PAS au manifeste" in resultat.detail
+    assert not (depot_bdm / "ipc.xml").exists()
+    assert not list(depot_bdm.glob("*.part"))
+
+
+def test_the_sdmx_rule_touches_only_the_instant_and_keeps_the_flow_name() -> None:
+    """Seuls les 13 chiffres de l'instant et la date de préparation changent ; le nom du
+    flux et toutes les observations restent."""
+    avant = _sdmx(instant="1796652578659", prepare="2026-12-07T15:09:38")
+    apres = donnees.normaliser(avant, "sdmx-header-v1")
+    assert len(apres) == len(avant)
+    assert b"<message:ID>SERIES_BDM_0000000000000</message:ID>" in apres
+    assert b"<message:Prepared>0000-00-00T00:00:00</message:Prepared>" in apres
+    debut = avant.index(b"</message:Header>")
+    assert apres[debut:] == avant[debut:]
+
+
 # Les dépendances déclarées ont déménagé dans `impots.dependances`, avec leurs tests
 # dans `tests/test_dependances.py` (D-165) : la même logique vivait ici ET dans
 # `scripts/ci_local.py`, et deux copies d'un contrat dérivent (D-151).
