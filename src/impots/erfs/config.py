@@ -61,8 +61,11 @@ def _from_local_config() -> str | None:
     return None
 
 
-def erfs_dir() -> Path:
-    """The directory holding the two FPR tables. Raises if not configured or not there."""
+def erfs_dir(requises: tuple[str, ...] = TABLES) -> Path:
+    """The directory holding the FPR tables. Raises if not configured or not there.
+
+    `requises` : the tables that must be present, both by default. Only the dictionary
+    script narrows it, on an explicit `--partiel`, for a delivery missing a table (D-761)."""
     raw = os.environ.get(ENV_VAR) or _from_local_config()
     if not raw:
         raise ErfsNotConfigured(
@@ -74,7 +77,10 @@ def erfs_dir() -> Path:
     if not path.is_dir():
         raise ErfsNotConfigured(
             f"{ENV_VAR} pointe sur « {path} », qui n'est pas un répertoire.")
-    missing = [name for name in TABLES if not (path / name).exists()]
+    unknown = [name for name in requises if name not in TABLES]
+    if unknown or not requises:
+        raise ErfsNotConfigured(f"tables demandées {list(requises)} : connues {TABLES}")
+    missing = [name for name in requises if not (path / name).exists()]
     if missing:
         raise ErfsNotConfigured(
             f"{path} ne porte pas {missing}. La vérification a lieu ICI, à la résolution, "

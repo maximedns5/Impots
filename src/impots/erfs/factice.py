@@ -413,17 +413,27 @@ def confronter(dictionnaire: Path | dict) -> list[dict[str, str]]:
 
     Un écart par ligne : `absent` (le nom n'est pas dans la table, à la casse près),
     `type` (nombre contre texte ; la largeur d'un nombre ne compte pas), `casse` (le CSV
-    écrit le nom autrement que le schéma : ce n'est pas une faute, c'est le nom à lire).
+    écrit le nom autrement que le schéma : ce n'est pas une faute, c'est le nom à lire),
+    `non_confirme` (la table manque à la livraison : un dictionnaire partiel, D-761).
     Une liste vide veut dire que tous les noms provisoires sont confirmés.
+
+    Lit aussi le fichier de `scripts/liste_variables_erfs.py`, tiré de la documentation :
+    une variable sans type n'a pas d'écart de type, une variable sans nom CSV n'a pas
+    d'écart de casse (la documentation ne dit pas la casse du CSV).
     """
     if not isinstance(dictionnaire, dict):
         dictionnaire = json.loads(Path(dictionnaire).read_text(encoding="utf-8"))
     tables = {t["table"]: {v["stata"].lower(): v for v in t["variables"]}
               for t in dictionnaire["tables"]}
+    absentes = set(dictionnaire.get("tables_absentes", []))
     ecarts = []
     for v in SCHEMA:
         stem = _TABLE[v.table].removesuffix(".csv")
         connues = tables.get(stem)
+        if connues is None and stem in absentes:
+            ecarts.append({"table": stem, "nom": v.nom, "ecart": "non_confirme",
+                           "detail": "table absente de la livraison"})
+            continue
         if connues is None:
             ecarts.append({"table": stem, "nom": v.nom, "ecart": "absent",
                            "detail": "table absente du dictionnaire"})
@@ -433,10 +443,10 @@ def confronter(dictionnaire: Path | dict) -> list[dict[str, str]]:
             ecarts.append({"table": stem, "nom": v.nom, "ecart": "absent",
                            "detail": f"{v.sens} ({v.certitude})"})
             continue
-        if _famille(vraie["type"]) != _famille(v.type):
+        if vraie.get("type") and _famille(vraie["type"]) != _famille(v.type):
             ecarts.append({"table": stem, "nom": v.nom, "ecart": "type",
                            "detail": f"{vraie['type']} au dictionnaire, {v.type} ici"})
-        if vraie["csv"] != v.nom:
+        if vraie.get("csv") and vraie["csv"] != v.nom:
             ecarts.append({"table": stem, "nom": v.nom, "ecart": "casse",
                            "detail": f"le CSV écrit « {vraie['csv']} »"})
     return ecarts
@@ -449,7 +459,9 @@ def noms_csv(dictionnaire: Path | dict) -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     par_stem = {f.removesuffix(".csv"): table for table, f in _TABLE.items()}
     for t in dictionnaire["tables"]:
-        table = par_stem[t["table"]]
-        connus = {v["stata"].lower(): v["csv"] for v in t["variables"]}
+        table = par_stem.get(t["table"])
+        if table is None:
+            continue
+        connus = {v["stata"].lower(): v["csv"] for v in t["variables"] if v.get("csv")}
         out[table] = {v.nom: connus[v.nom] for v in variables(table) if v.nom in connus}
     return out

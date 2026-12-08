@@ -46069,3 +46069,62 @@ Chaque refus a son pendant qui passe. Avec ceux de `disclosure.py`, 14 tests en
 
 **Ce qui ne change pas.** `disclosure.py`, le garde-fou des données et `calibrate.py` ne
 sont pas touchés. Aucun nombre ne change, rien n'est publié.
+
+## D-761 — La table des individus manque ; un dictionnaire partiel, et la liste publique
+
+**Le constat** (le propriétaire, 8 décembre, sur sa machine). `scripts/schema_erfs.py`
+refuse : `fpr_indiv_2022.csv` n'est pas dans le répertoire des CSV. La liste complète des
+fichiers de la livraison le confirme, en noms et en tailles seulement, sans rien lire des
+données : **la table des individus a disparu des quatre formats**, CSV, Stata, SAS et SPSS.
+Aucun fichier « fpr_indiv » ne reste sur le compte. La table des ménages est intacte :
+10 974 882 octets pour le CSV et 30 156 170 pour le `.dta`, les tailles de D-135. La
+documentation est entière. Les dossiers CSV, SAS et SPSS ont été recréés le 25 novembre.
+Le dossier de tête est toujours en `drwx------` (D-140). La cause n'est pas connue ici :
+une copie qui aurait écarté les plus gros fichiers donnerait ce tableau, mais rien ne le
+prouve. **Au propriétaire** : retélécharger la livraison depuis son espace ADISP, sous la
+convention n° 38715, puis `verify_erfs.py`, qui compare tailles et empreintes à D-135.
+Si la suppression était volontaire, elle se consigne. Sans cette table, rien du but 31 ne
+tourne chez lui.
+
+**En attendant, deux outils, à lancer chez lui** (le propriétaire, 8 décembre :
+« commence ») :
+
+* **Un dictionnaire partiel.** `schema_erfs.py --partiel` écrit les tables présentes, et
+  nomme les absentes dans le fichier (`tables_absentes`) au lieu de refuser. Sans
+  l'option, rien ne change : il refuse une livraison incomplète.
+  `config.erfs_dir()` prend la liste des tables requises, les deux par défaut ; seul ce
+  chemin la restreint. `factice.confronter` rend `non_confirme` pour une variable d'une
+  table absente, et non `absent` : elle n'est pas fausse, elle n'est pas vérifiée.
+* **La liste publique des variables.** La livraison porte `Liste_Variables_FPR_2022.xls`
+  (25 926 octets, celui de D-135). C'est de la métadonnée de l'Insee : les noms et les
+  libellés des deux tables, aucune valeur. `scripts/liste_variables_erfs.py`
+  (`erfs/liste_variables.py`) en tire un fichier au format du dictionnaire, sans nom CSV
+  ni type. La liste ne dit ni la casse du CSV ni le type, et `confronter` ne cherche
+  d'écart de casse ou de type que là où ils sont dits. Le script affiche les noms
+  provisoires de la factice que la liste ne connaît pas. Le `.xls` demande xlrd, qui n'est
+  pas une dépendance du projet ; un export du classeur en `.xlsx` ou en `.csv` se lit
+  sans lui.
+
+**La mise en page du classeur n'est pas connue d'ici.** La lecture cherche dans chaque
+feuille une ligne d'en-tête qui nomme la variable et son libellé, et la table dans une
+colonne ou dans le nom de la feuille. Elle compte ce qu'elle n'a pas su classer, et garde
+les lignes brutes dans le fichier, pour corriger la lecture sur le vrai classeur. Les deux
+fichiers se relisent, puis se commitent sous `docs/erfs/` une fois inscrits par le
+propriétaire dans `ERFS_NAME_ALLOWED`, comme D-760 le prévoyait pour le dictionnaire.
+
+**Les tests** (`tests/test_erfs_dictionnaire_partiel.py`, 5 légers) :
+- une livraison factice privée de sa table des individus, comme celle du propriétaire,
+  ne donne rien sans `--partiel`, et la table des ménages avec, l'absente nommée ;
+- la confrontation rend la casse pour les ménages et `non_confirme` pour les individus ;
+- la liste se lit avec une colonne de table, et avec une feuille par table et une feuille
+  sans en-tête ;
+- la confrontation à la liste ne cherche ni casse ni type ;
+- le script lit un export CSV.
+
+En tout, 73 tests ERFS légers en 14 secondes ; `ruff` et le garde-fou au vert.
+
+**Le numéro.** D-755 à D-759 sont à la diffusion ; ceci relève de la jonction (D-760 et la
+suite, D-730).
+
+**Ce qui ne change pas.** Le garde-fou n'est pas ouvert, aucun nombre ne bouge, aucune
+donnée n'a transité : seuls des noms de fichiers, leurs tailles et leurs dates.
