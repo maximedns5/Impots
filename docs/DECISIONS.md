@@ -45931,3 +45931,71 @@ garde-fou au vert.
 
 **Ce qui ne change pas.** Le salaire, le chômage, le revenu des indépendants et le loyer ;
 les jeux de prévision ; `calibrate.py` et le garde-fou.
+
+## D-739 — Le rechiffrage de J5 sur l'indice des pensions, préenregistré avant la passe
+
+**La décision** (le propriétaire, 8 décembre : « préenregistre le rechiffrage de J5 »).
+D-738 fait vieillir la retraite de la population EEC sur la revalorisation des pensions
+de la Drees, et non plus sur les prix. J5, la revalorisation exceptionnelle de l'Aspa de
+2020, a été noté « manque » sur l'ancien vieillissement (D-719) : G1 à 10,8 € contre 5 €
+au juge. L'Aspa est différentielle, la retraite en est la première ressource : le
+changement la touche directement. Ce rechiffrage est fixé ici, commité et poussé avant
+toute passe.
+
+**Ce que c'est : une révision, pas un nouveau juge.** La figure 7 de *France, portrait
+social* 2022 est ouverte depuis D-719 : 20 € en D1 et D2, 0 ensuite, 5 € pour l'ensemble.
+Le juge n'est plus aveugle. Comme pour les montants déjà connus du but 18 (D-359), le
+résultat se note **à part**. Le verdict noté de J5 reste celui de D-719, et le compte des
+juges par décile du but 30 (deux tiennent, deux manquent) ne bouge pas, quel que soit le
+résultat. Le rapport de D-719 n'est pas réécrit.
+
+**Ce qui ne change pas**, à la lettre de D-709, D-710 et D-718 : le script
+(`scripts/juges_deciles_b30.py j5`), la loi de 2020 contre la même loi au coefficient de
+l'art. L. 161-25 (`ASPA_2020`, 1,010), le témoin, 20 000 ménages, la population ramenée
+à 2021 pour le noté et à 2020 pour l'alternative, rapportée et non notée, le champ, les
+quatre grandeurs, leurs tolérances, le verdict codé. **La seule différence** est le
+vieillissement de la retraite. Ramenée de 2024 à 2021, elle prend ×0,8962 au lieu de
+×0,8901, soit +0,68 %. Ramenée à 2020, ×0,8931 au lieu de ×0,8761, soit +1,94 %. Les
+salaires, les prix et tout le reste sont inchangés.
+
+**Le seul changement d'outil** : `juges_deciles_b30.py rapport` prend `--rapport`, la
+destination des rapports, pour que la révision s'écrive à côté de ceux de D-719 sans les
+réécrire. Les passes et le verdict ne changent pas.
+
+**Le pronostic.** D-719 donne une sensibilité : de la population ramenée à 2021 à celle
+ramenée à 2020, la retraite baisse de 1,6 %, et G1 monte de 10,84 à 11,40 € (+5,2 %), les
+ménages servis de 1,72 à 1,79 M. Ce passage bouge aussi les salaires et les prix ; la
+retraite est la ressource qui décide de l'Aspa, d'où une élasticité de G1 à la retraite
+lue autour de −3. Appliquée aux écarts ci-dessus :
+
+| grandeur | D-719 | pronostic, noté (2021) | pronostic, alternative (2020) |
+|---|---|---|---|
+| G1, ensemble | 10,84 € | 10,3 à 10,8 €, vers 10,6 | 10,4 à 11,1 €, vers 10,7 |
+| ménages servis | 1,72 M | 1 à 3 % de moins | 4 à 8 % de moins |
+| G2, déciles dans | 8 sur 10 | 8 sur 10 | rapporté |
+| G3, part de D1–D3 | 85 % | 85 %, à 2 points près | rapportée |
+| G4 | D1 | D1 | D1 |
+| verdict | manque | **manque** | non noté |
+
+Pour que G1 tienne, il faudrait 10 € au plus (5 € de juge, 5 € de plancher), soit une
+baisse de 7,7 % pour une retraite plus haute de 0,68 % : une élasticité de −11, que rien
+dans D-719 n'annonce. **Le pronostic est que J5 manque encore, de presque autant** :
+l'écart de J5 est dans le nombre de ménages servis (× 2,8 au moins, D-720), que le
+vieillissement des pensions ne touche qu'à la marge. Ce rechiffrage mesure cette marge ;
+il ne corrige pas l'écart.
+
+**L'ordre.**
+
+1. Ce commit poussé.
+2. Les passes, sur la machine du propriétaire ou une session qui a les données, sur ce
+   commit ou un descendant qui ne touche ni `src` ni `scripts`. Elles demandent la
+   population de 2024, l'IPC manifesté du 9 novembre (D-735) et le classeur de la Drees,
+   empreinte vérifiée contre le manifeste (D-737). Les commandes :
+   `juges_deciles_b30.py j5 --sortie <passes>`, puis la même avec `--alternative`, puis
+   `rapport --sortie <passes> --rapport reports/verification/juges_deciles_b30_d739`.
+3. Les rapports commités et poussés, le vieillissement inscrit dans chacun.
+4. Le résultat dans une nouvelle D-entrée, D-746. D-745 reste réservée au
+   préenregistrement de la mesure sur l'ERFS (D-760).
+
+**Rien ne change après ce commit** : ni tolérance, ni champ, ni pronostic. Un écart à ce
+protocole se dit dans l'entrée du résultat, et la passe se refait.

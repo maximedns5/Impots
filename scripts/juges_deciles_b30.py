@@ -525,9 +525,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--menages", type=int, default=MENAGES,
                    help="un essai seulement ; D-709 fixe 20 000")
     p.add_argument("--sortie", type=Path, default=None)
+    p.add_argument("--rapport", type=Path, default=None,
+                   help="où écrire les rapports ; une révision ne réécrit pas les rapports "
+                        "notés (D-739)")
     a = p.parse_args(argv)
     if a.commande == "rapport":
-        rapport(a.sortie)
+        rapport(a.sortie, dest=a.rapport or RAPPORT)
     else:
         passe(a.commande, a.alternative, a.menages, a.sortie)
 
