@@ -1611,98 +1611,67 @@ download list.
 
 ## What the next session does if nobody says otherwise
 
-**The goal decides** (`docs/BUT.md`, D-286, revised in D-296). Goal 8, household coverage,
-is closed without being complete (D-314); goal 9, the prime d'activité's gap (item 0 below),
-is done (D-315, D-316); goal 10, cases priced on the population of their year, is done
-(D-317, D-318); goal 11, the presidential programmes, is done (D-319 to D-322). No goal 12 is written: the next one is the owner's choice. Any new case
-whose year is not its population's now needs an indices set (`--vieillir`); the PLF 2028's
-set, `plf2028`, is to be read from its own text when it is tabled. The
-list below predates the goal: take from it only what that aim needs. Publishing the site
-(D-304) is the owner's decision, two settings away: Pages on « GitHub Actions »,
-`SITE_PUBLIE=oui`.
+**The goal decides** (`docs/BUT.md`, D-286, revised in D-296). The goal open is **goal
+31**, « the households' population on the ERFS 2022 » (D-730, D-760), on
+`claude/but31-factice` (from `claude/but31`, from `claude/but30`, PR #135 not merged). Its
+order (D-760): the dictionary, the synthetic population, the builder and its tests, the
+measure's preregistration (D-745), then the passes on the owner's machine. The decision
+numbers are reserved by D-730: D-731 to D-739 the builder (all used), D-740 to D-744 the
+calibration, D-745 to D-754 the measure (D-745 for its preregistration, D-746 for the J5
+rerun's result), D-755 to D-759 disclosure, D-760 on the junction.
 
-0. **The prime d'activité's +67 %** (D-300), explained (D-316): a third the year (unaged
-   incomes), two thirds the population against the CNAF. What is left: take-up, once the
-   DREES's ER n° 1379 is reachable, would split the population's two thirds; the lone-parent
-   majoration (2.5 % of the engine's recipients against 4.7 %) and the RSA cumul (2.0 %
-   against 9.0 %) are gaps of the population or its wiring, to find; the engine's
-   activity-income elasticity (−2.23) is weaker than the CNAF's (−2.4), unexplained.
-   On a full year (D-303) the gap is +28 % in the aged view and +52 % frozen, against the
-   fiche's 2028 figure at the case's rate; their ratio is D-316's year term. And the
-   housing volet barely erodes in the aged view (−4 % to 2035, against −39 % for the
-   prime): why is not measured.
+**The rules that bind every step of this goal.** No ERFS byte, and no output derived from
+its rows, in a container or in git (D-134, D-140): a session writes code and tests on the
+synthetic population (`erfs/factice.py`), the owner runs the passes. `calibrate.py` is open
+for this goal only, each margin naming its source in a preregistration. A computation
+compared to a judge is preregistered and pushed before it runs. No `make full` without the
+owner.
 
-1. **The PLF 2027 is graded** (D-204), the sign guard is in (D-206), art. 3's direction
-   is explained (D-207), its candidate causes measured (D-209), the pension target
-   decomposed (D-210) and the population recalibrated on the retirement boxes (D-211).
-   The full pass is done: the owner's `make full` on `7cce463` covers D-210 and D-211
-   (D-231). What it leaves: the reports regenerated on the owner's machine, the first
-   since the pension target moved; the report's direction line, which counts signs; and
-   art. 2's outside grade.
-2. **Phase 9, M5** (`docs/PHASE9_SPEC.md` §6): the new channels one by one. Labour
-   supply is done (D-220, C7, CSG on earnings only) and company creations opened as an
-   illustrative index (D-221, C8, IS normal rate only); investment stays closed for the
-   IS (D-221). R&D opened as an illustrative index (D-222, C9, CIR rates only), and the
-   CIR is priced on the créance flow with its banner. Dividends (§6.5) stay closed. Every
-   §6 channel has its verdict. M6 is under way: §7's indices (D-223), the explorer at a
-   fixed θ (§8, D-224), §9.1's coherence and §9.2's preregistered containment (D-227),
-   §9.4's worked example (D-228) and the guard sweep (D-229) are in, and M6's gate is
-   met: the owner's `make full` on `7cce463` is green, and **Phase 9 is closed**
-   (D-231). Left for C9: the take-up margin, new entrants, the carried-forward stock,
-   and the CNEPI's 2021 evaluation (IPP report n° 33), not manifested. M1 to M4 are done (D-215 to D-219); M4 left
-   the transfers and the IS closed. The two
-   choices M3 left to the owner are made (D-230): both persistence scenarios side by
-   side when none is named, and the `multiplier_by_instrument` row reopened, its bound
-   kept as the project's choice. `impots predictif` carries behaviour and the loop (D-236). A full ten-year
-   run is about an hour on the owner's machine, and takes `--theta`. Still open from M0: the HCFP note (its host
-   refuses this container), and the AFT outstanding, which www.aft.gouv.fr
-   refuses here too (403): the `marche` rate scenario needs it.
-3. **Phase 10** (`docs/PHASE10_SPEC.md`): M1 to M4 are done (D-234 to D-238); its gate is
-   the owner's `make full`. The ceiling is reclassed and replayed (D-239), and the 2026
-   curve has its knobs (D-240), and the study is replayed with it (D-241, D-242): no
-   cut of the curve lowers the debt, and what a targeted cut would give back is
-   missing, said so. Left: a balance row for the targeted variant, or the jobs'
-   receipts in the chain; C1 now reads four EMTR samples (D-284), and the committed
-   reports C1 prices are replayed on it (D-285, D-287); the study on the annual path, its frozen view and
-   D-236's annual CSG path are priced again on D-276's fix (D-275 to D-281); the frozen view and the indices at θ = 0 and θ = 1, the aged view being
-   read off the box's corners (D-274).
-4. **Phase 11** (`docs/PHASE11_SPEC.md`, D-243): firms, startups and capital in the
-   chain, on published ranges, international where France has none. M0 first: manifest
-   and re-read Gechert and Heimberger (2022), the OECD's Hanappi, Millot and Turban
-   (2023), Da Rin, Di Giacomo and Sembenelli (2011), the EC's DP 098 (2019), Trésor-Éco
-   n° 97, the Bozio and Wasmer report (2024) and the IPP's PFU evaluation; fix each θ
-   mapping before any pass. M0 is done (D-245): the IS's growth ramp and firm entry
-   fixed, the IS loop and the investment index closed with their reasons, the
-   self-financing of targeted cuts left to the owner. M1 is done (D-244): a firm reform
-   in `/predictif/simulate` and the explorer. M2 is done (D-246): the IS's GDP effect as
-   an index outside the debt path, the computed cross-check that refuses the elasticity
-   loop, the aged firm view and the annual path by layer. M3 is done (D-247) and opens
-   nothing: national entry is refused, the OECD's method missing France's composite EMTR
-   for want of the tangible subgroups' allowances, and investment stays closed on
-   reference values the paper does not print; C8 remains the entry index. The capital
-   income is imputed (D-248). M4 is done (D-249): the PFU knob, read back, and the
-   dividends' response C10 in the receipts; the wage shift it leaves out is the next
-   number that could turn a PFU cut's answer. M5 is done (D-263, reconciled in D-270):
-   C11, the self-financing of a targeted contribution cut, from C2's reading at θ = 0, its
-   jobs valued at what a SMIC job brings the public finances (D-256), to the Trésor-Éco's
-   60 % at θ = 1, the owner's choice on R5. M6 is done (D-250, D-251): the study on the
-   wider menu. No IS cut lowers the debt; a PFU cut
-   does under « tenu » at θ = ½, by a few hundredths of a point, on a sign the wage shift
-   could turn. Its gate is the owner's `make full`. The wage shift is in C10 (D-252), and
-   the PFU replayed with it turns that sign (D-253): no cut on the menu lowers the debt at
-   θ = ½. The curve replayed with its self-financing does not lower it either: C11
-   brings back 38 % of a `t_delta` cut at θ = ½ (D-264, D-265) and 33 % of a floor cut
-   (D-266, D-267), 60 % at most. The CVAE is priced on the annual path with a knob for its
-   whole schedule, and the carry refuses it (D-254). The page's predictive panel does not
-   send a firm reform yet. Then Phase 12, the past, and
-   Phase 13, the online product.
-5. **Otherwise, nothing new.** M2 is frozen, and the reviewer's verdicts on Phase 8
-   and on the ERFS E2 table are pending. Maintenance per `docs/CHARTER.md`: pin
-   bumps, vintage refreshes on the nine-source calendar, full passes, and each
-   January a row in `engine.corrections.PENSION_INVALIDITE_MINIMUM` (D-190).
+**What a session can do alone, in a container, in this order.**
 
-`docs/OPUS_HANDOFF_DATA_CHAIN.md` is a completed brief, kept for its record: its
-mission closed with D-159 and D-160.
+1. **Disclosure, volet 4** (D-755 to D-759). The list of every output that can leave the
+   owner's machine (reports, twin cells, site pages, API answers), and a check that each
+   goes through `erfs/disclosure.py` before the first publication, proven on the synthetic
+   population. Nothing in it waits for the dictionary.
+2. **The measure's preregistration, D-745**, written before any ERFS pass: what is
+   measured and against what, with the tolerances already written (D-371's grid, the
+   acceptance case `ir_bareme_indexation_lfi2024`, goal 30's scored cases and its law of
+   error, the decile judges J4 and J5 first, the E2 axes, A2 and A3 to pass), the EEC and
+   ERFS scores side by side, and the forecast. It may be pushed before the builder is
+   complete; the passes wait for it.
+3. **The run path for the ERFS frame**: hand `capital_foncier.bases_foyers` to
+   `build_simulation` as `capital_bases`, refuse `impute_capital` beside it (D-736), and
+   make the measure's scripts take the ERFS frame. It is testable on the synthetic
+   population only once `verifier_pret()` passes, so the code can wait for the dictionary;
+   its design does not.
+4. **The calibration's reading, volet 2** (D-740 to D-744): which of D-371's margins the
+   ERFS observes (wage bill, pensions, part of the benefits) and moves to validation,
+   which remain and on what source. A document and a preregistration first, code after.
+5. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),
+   like D-681's BDM files. A check on the observations rather than the bytes, decided and
+   recorded (a task is proposed).
+
+**What waits on the owner, and unblocks the most.**
+
+* `scripts/schema_erfs.py` run and the dictionary filed under
+  `docs/erfs/dictionnaire_fpr_2022.json`, with its line in `ERFS_NAME_ALLOWED` (D-760).
+  Then `factice.confronter()` lists the gaps, each provisional name is fixed in `SCHEMA`,
+  and the 15 columns left to wire (housing, region, employment, the self-employed's sector)
+  get their variables (D-732 to D-734).
+* The public FPR dictionary PDF, read on his machine: self-employed, property and capital
+  amounts before or after the flat allowance; a tax regime, the NAF, capital gains (D-734,
+  D-736).
+* The Drees workbook fetched and its fingerprint checked (D-737): `insee_constate` needs
+  it since D-738.
+* The J5 rerun's passes (D-739), the result in D-746.
+* Whether to open the goal's PR when volet 1 is wired, or to keep the branch.
+
+**Publishing the site** stays the owner's decision, two settings away (D-304): Pages on
+« GitHub Actions », `SITE_PUBLIE=oui`. Any case whose year is not its population's needs an
+indices set (`--vieillir`). The list that stood here until 2026-12-08 dated from goal 10
+(the prime d'activité's gap, the PLF 2027, phases 9 to 11); every item is in its D-entries,
+and the list itself in git at `455f708`. `docs/OPUS_HANDOFF_DATA_CHAIN.md` is a completed
+brief, kept for its record: its mission closed with D-159 and D-160.
 
 ## Standing, unchanged
 
