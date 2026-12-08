@@ -4,7 +4,7 @@
 À lancer sur la machine qui détient la livraison, sur le classeur public qu'elle porte :
 
     PYTHONPATH=src .venv/bin/python scripts/liste_variables_erfs.py \\
-        <livraison>/lil-1696.csv/Doc/Liste_Variables_FPR_2022.xls \\
+        <le Liste_Variables_FPR_2022.xls du dossier Doc de la livraison> \\
         docs/erfs/liste_variables_fpr_2022.json
 
 Le `.xls` demande xlrd (`.venv/bin/pip install xlrd`) ; un export du classeur en `.xlsx`

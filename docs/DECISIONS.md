@@ -46128,3 +46128,13 @@ suite, D-730).
 
 **Ce qui ne change pas.** Le garde-fou n'est pas ouvert, aucun nombre ne bouge, aucune
 donnée n'a transité : seuls des noms de fichiers, leurs tailles et leurs dates.
+
+**Un incident à ce commit, dit tel quel.** Le premier commit de cette entrée (70a9187) a
+été poussé avec une faute que le garde-fou avait refusée : la docstring de
+`scripts/liste_variables_erfs.py` donnait en exemple un chemin de la livraison, que la
+règle E0 interdit dans le code (D-134). Ce n'est qu'un exemple, sans aucune donnée, mais
+la règle ne distingue pas, et elle a raison. La commande enchaînait le garde-fou, le commit
+et la poussée sans s'arrêter sur le refus. Le commit suivant retire l'exemple ; l'arbre
+repasse le garde-fou. L'historique n'est pas réécrit : le commit fautif reste sur la
+branche, visible, et il ne porte que ce chemin d'exemple. Depuis, le commit n'a lieu que
+si le garde-fou rend 0.
