@@ -45999,3 +45999,73 @@ il ne corrige pas l'écart.
 
 **Rien ne change après ce commit** : ni tolérance, ni champ, ni pronostic. Un écart à ce
 protocole se dit dans l'entrée du résultat, et la passe se refait.
+
+## D-755 — La diffusion de l'ERFS : trois rails, et un contrôle sur la liste des sorties
+
+**La décision** (le propriétaire, 8 décembre : « passe à la diffusion »). Le volet 4 du
+but 31 veut que chaque sortie qui quitte la machine du propriétaire passe par
+`disclosure.py`, et qu'un contrôle le prouve sur la liste des sorties avant la première
+publication. La convention n° 38715 n'impose qu'une obligation de résultat (D-140), et
+tant que le propriétaire n'a pas décidé ce qu'on publie, rien de public ne dérive de
+l'ERFS (D-760). `src/impots/erfs/diffusion.py` fait de cette posture une mécanique.
+
+**Le constat qui fonde le rail 1.** Tous les canaux qui publient lisent leur population à
+un chemin fixe du dépôt, `data/processed/population_<millésime>.parquet` : l'API
+(`service.population_frame`), les agrégats du site (`site_population.agregats`), les
+cellules du jumeau (`scripts/jumeau_cellules.py`), les cas types, les rapports de
+vérification, les chiffrages et les études en ligne de commande, dont le millésime est un
+identifiant et jamais un chemin (D-173).
+
+**Rail 1 : la population ERFS ne vit jamais dans le dépôt.** `ecrire_population` refuse
+tout répertoire du dépôt, et inscrit la provenance dans les métadonnées du parquet. Aucun
+canal qui publie ne peut donc lire l'ERFS par mégarde. Un fichier ERFS copié dans le dépôt
+quand même est trouvé par sa provenance.
+
+**Rail 2 : une seule porte pour un agrégat.** `liberer` vérifie le tableau entier contre le
+plancher de `disclosure.check`, en effectifs non pondérés. Il refuse une sortie absente de
+la liste. **Il refuse tout tant que le propriétaire n'a pas inscrit de décision de
+publication** dans `DECISIONS_DE_PUBLICATION`, vide aujourd'hui : D-760 devient du code.
+Ce qui passe sort tamponné : provenance, convention, plancher, case la plus fine, décision,
+sortie, citation, et une empreinte du contenu. `ecrire_libere` n'écrit que ce qui porte
+un tampon valide.
+
+**Rail 3 : le contrôle de la liste.** `controler` vérifie que chaque canal de `SORTIES`
+lit sa population dans le dépôt. Il vérifie qu'aucun parquet du dépôt ne porte la
+provenance ERFS. Il vérifie que tout fichier texte du dépôt marqué ERFS porte un tampon
+valide : la décision toujours inscrite, chaque case au-dessus du plancher, l'empreinte
+recalculée (un nombre retouché après le tampon est trouvé). Il rend la liste des fautes.
+`scripts/controle_diffusion_erfs.py` le lance. **Sur le dépôt tel qu'il est : sept
+sorties, aucune faute, en huit secondes.**
+
+**Ce que les rails ne font pas, dit d'avance.** Ils ne voient pas un nombre recopié à la
+main hors du mécanisme, ni une sortie qui ne serait sur aucune liste. La règle reste que
+tout ce qui dérive de l'ERFS passe par `liberer`, et une sortie neuve s'inscrit dans
+`SORTIES` avant de servir. Le contrôle ne prouve que ce qu'il connaît. Les rapports du
+volet 3, encore à écrire, devront sortir par cette porte.
+
+**La citation et le signalement sont des projets.** La citation (`CITATION`) nomme les
+producteurs de l'ERFS et l'ADISP ; le signalement (`signalement`) s'adresse à l'ADISP, au
+Comité du secret statistique et à la DGFiP, comme le but le demande. Il dit la
+publication, les sorties et le plancher, et que le tableau entier est retiré si une case
+est sous le plancher. Leur forme exacte se confronte à la convention et à la fiche de la
+livraison, que seul le propriétaire détient. Ils le disent dans leur texte.
+
+**Le plancher reste un argument, sans défaut** (D-140) : 50 est suggéré, et le choix
+revient au propriétaire avec sa décision de publication.
+
+**Les tests** (`tests/test_erfs_diffusion.py`, 8 légers) :
+- sans décision, rien ne sort ;
+- une case fine refuse le tableau entier, et une sortie inconnue est refusée ;
+- un tableau libéré s'écrit et passe le contrôle ;
+- le contrôle trouve un tampon altéré, un tampon absent, une copie marquée dans un
+  document, une décision retirée ;
+- la population ne s'écrit pas dans le dépôt, et une copie posée quand même est trouvée ;
+- une sortie qui lit hors du dépôt est une faute ;
+- le dépôt réel passe ;
+- le signalement nomme ses destinataires.
+
+Chaque refus a son pendant qui passe. Avec ceux de `disclosure.py`, 14 tests en
+13 secondes ; `ruff` et le garde-fou au vert.
+
+**Ce qui ne change pas.** `disclosure.py`, le garde-fou des données et `calibrate.py` ne
+sont pas touchés. Aucun nombre ne change, rien n'est publié.
