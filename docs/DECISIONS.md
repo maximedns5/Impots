@@ -46138,3 +46138,157 @@ et la poussée sans s'arrêter sur le refus. Le commit suivant retire l'exemple 
 repasse le garde-fou. L'historique n'est pas réécrit : le commit fautif reste sur la
 branche, visible, et il ne porte que ce chemin d'exemple. Depuis, le commit n'a lieu que
 si le garde-fou rend 0.
+
+## D-745 — La mesure de la population ERFS, préenregistrée avant tout calcul sur l'ERFS
+
+**La décision** (le propriétaire, 10 décembre : « passe au préenregistrement D-745 »). Le
+volet 3 du but 31 (`erfs-juges`) : la population ERFS est mesurée contre tout ce que le
+projet sait déjà noter, avec les tolérances déjà écrites, et la note de l'EEC est mise à
+côté, cas par cas, avec ses intervalles de confiance. Ce qui suit est fixé avant tout
+calcul sur l'ERFS. Aucun n'a eu lieu : la livraison du propriétaire a perdu sa table des
+individus (D-761), et le constructeur a quinze colonnes à brancher (D-732).
+**Aucune tolérance n'est modifiée après ce commit, et les cas manqués restent notés.**
+
+### Ce que la mesure est, et ce qu'elle n'est pas
+
+**Une comparaison de deux populations sur des juges déjà ouverts**, et non une note à
+l'aveugle. Les montants publiés des cas, des lignes et des juges par décile sont connus
+depuis leur notation sur l'EEC. Ce qui est mesuré est l'écart de chaque population au même
+juge, par le même code, au même commit. La loi d'erreur du but 30 (D-708) n'est pas
+réécrite par cette mesure ; elle se lit avec, à part.
+
+**Les deux populations, au même commit.** L'EEC est celle de `data/processed`, telle que
+les études la voient, vieillie ou ramenée par `insee_constate`, retraites sur l'indice des
+pensions (D-738). L'ERFS est celle du constructeur (`erfs/construire.py`), entière
+(43 684 ménages, aucun sous-échantillon), avec ses poids `wprm` et `wpri` tels que l'Insee
+les livre, **sans calage par le projet**. Les poids de l'ERFS sont déjà calés par l'Insee
+sur ses propres marges ; un calage du volet 2 (D-740 à D-744) donnerait une seconde mesure,
+préenregistrée à part. Elle est construite sur 2022 (D-733 à D-736), portée en 2023 et
+2024 et ramenée en 2021 par `insee_constate` (D-735, D-738). Elle reste en 2022 pour les
+mesures de 2022.
+
+**Les imputations.** Ce que l'ERFS observe n'est pas tiré : le capital (aucune
+`impute_capital` à côté de ses assiettes, D-736) et la pension alimentaire reçue. Les
+autres imputations qu'un cas demande sur l'EEC le sont de même sur l'ERFS. Chaque passe
+nomme les siennes.
+
+**Les champs.** L'ERFS est métropolitaine : sur un total national (lignes, cas), elle
+manque l'outre-mer, et l'écart le porte sans correction. Sur les axes E2, les deux
+populations sont restreintes à la France métropolitaine.
+
+### Les cinq mesures, dans cet ordre
+
+**1. Le cas d'acceptation, d'abord** (`tests/chiffrages/ir_bareme_indexation_lfi2024.yaml`,
+`docs/PHASE1C_ERFS.md`, § 6) : l'indexation de 4,8 % du barème, revenus de 2023, publiée
+à 6,1 Md€. Sa bande est unilatérale, de 35 % sous le publié : de 3,97 à 6,1 Md€. Les
+deux populations en 2023. Son résultat entre dans sa propre D-entrée (**D-747**) avant
+qu'aucune autre mesure ne tourne, comme le plan le demande.
+
+**2. La grille de D-371** (`docs/verification/lignes.json`, ses tolérances, ses années
+2022, 2023 et 2024), telle que D-687 l'a passée : 100 lignes de validation. **Les 90 lignes
+des ménages sont notées.** Les 10 lignes de la couche entreprises (IS, contribution
+sociale sur l'IS, C3S, CVAE) ne dépendent pas de la population des ménages : elles sont
+rapportées comme témoin, identiques sur les deux, et non comptées. Les lignes refusées,
+remplacées, de contexte et la ligne de calibration restent ce qu'elles sont.
+
+**3. Les cas notés du but 30** : les 11 cas de ménages de la loi d'erreur (D-708), chacun
+à sa tolérance, sur sa base. Ce sont, pour l'IR, `plf2021_art_2`, `plf2024_art_2`,
+`plf2025_art_2_budget2025`, `plf2027_art_2_base2027`, `plf2027_art_2_ij_ald`,
+`plf2027_art_2_ij_atmp` et `plf2027_art_3`. Pour les prestations, `plf2027_art_74_apl` et
+`plf2027_art_74_ppa`. Pour les cotisations, `plf2027_art_2_csg_ij` et `plfss2025_art_6`.
+Les 5 cas des entreprises sont le témoin, non comptés. Les cas en attente d'annexe ou de
+passe restent en attente.
+
+**4. Les juges par décile** (D-709, D-710, D-718), J4 et J5 d'abord, puis J1 et J3 ; J2
+s'il est prêt. Mêmes grandeurs G1 à G4, mêmes tolérances, même champ, même verdict codé.
+Mêmes années : J3 et J4 sur 2022, ce qui fait de l'ERFS la population de leur année sans
+aucun vieillissement ; J1 et J5 sur 2021, et l'alternative 2020 de J5 rapportée.
+
+**5. Les axes E2** (D-136 à D-138), le modèle sur chaque population contre l'ERFS
+observée, à la loi de 2022 et sans vieillissement. Mêmes axes et tolérances : A1, les
+parts du revenu par décile, ±10 % de D2 à D9 ; A2, la composition par quartile de niveau
+de vie, ±15 % par case ; A3, la forme des prestations par quartile, ±20 %, sur le panier
+de D-138, tel quel, son écart de périmètre compris. A4 et les queues restent sans verdict
+; A4 rend la part des ménages qui déclarent un revenu du capital. Sur l'ERFS, A2 mesure le
+rang que le modèle donne à des ménages dont la composition est observée, et A3 mesure
+l'éligibilité servie par le modèle contre les prestations observées. C'est l'axe du défaut
+de J4 et J5.
+
+### Les intervalles de confiance
+
+* **Chaque montant simulé** (ligne, cas, G1 et ses déciles) a son intervalle à 95 %, par
+  un bootstrap des ménages : 1 000 tirages avec remise, graine 31, sur les contributions
+  par ménage de la passe, sans relancer le moteur. Le même sur l'EEC, sur l'échantillon que
+  son protocole fixe.
+* **Chaque note** (lignes tenues, cas tenus, juges tenus) a son intervalle de Wilson à
+  95 %.
+* **Le tableau rendu** met, ligne par ligne et cas par cas : le publié, l'EEC et son
+  intervalle, l'ERFS et son intervalle, les deux verdicts.
+
+### Les pronostics, avant tout calcul
+
+| mesure | EEC (dernière note) | pronostic ERFS |
+|---|---|---|
+| acceptation, lfi2024 | +10 % (septembre) | **dans sa bande**, sous l'EEC (2 fois sur 3) |
+| grille, 90 lignes des ménages | 90 sur 90 (D-687) | **72 à 85 sur 90** |
+| cas du but 30, 11 des ménages | 9 sur 11 | **8 à 10 sur 11** |
+| juges par décile | 2 sur 4 | **2 sur 4** |
+| A1 | passe (D-137) | **passe**, 8 déciles sur 8 |
+| A2 | échoue, 10 cases (D-137) | **passe** |
+| A3 | échoue, 4 quartiles sur 4 (D-138) | **échoue**, 1 à 3 quartiles hors |
+
+Les raisons, une par ligne :
+
+* **Acceptation.** Le plan l'attendait : le dépassement venait d'une distribution
+  synthétique trop chargée là où le barème franchit ses tranches. Les revenus observés
+  le résorbent, et ce que le simulateur ne sait pas exprimer tire vers le bas. L'outre-mer
+  manque, aussi vers le bas.
+* **Grille.** La note baisse. Plusieurs lignes de la grille sont les grandeurs sur
+  lesquelles l'EEC a été calée, ou dont elle est voisine (salaires, retraites, chômage,
+  indépendants déclarés, recours à la prime). L'ERFS ne l'est pas sur elles. Il lui manque
+  l'outre-mer, de l'ordre de 3 % d'un total national, et le sommet sur l'IR. Les lignes à
+  tolérance de 10 % (`ir_bareme`, `foyers_imposes`) sont les plus exposées.
+* **Cas.** Les cas de l'IR restent dans leur tolérance, plus bas de 3 à 8 %. Celui de la
+  prime d'activité (+167 % sur l'EEC) se rapproche (+50 à +150 %) sans entrer : les deux
+  tiers de son écart sont de la population (D-316), un tiers de l'année. Celui des
+  allègements (+40 %, tolérance 25 %) se rapproche ; il entre une fois sur deux. Les
+  salaires des bandeaux sont observés, mais les quotités ne sont pas encore branchées.
+* **Juges.** J1 et J3 tiennent encore. **J4** : sur l'EEC, G1 à 70 € contre 20, ×3,5. Les
+  pensions alimentaires observées et les familles monoparentales à leur vrai rang font
+  baisser G1 à 25 à 45 € : il reste hors (sa borne est 26 €), et G3 se rapproche. **J5**
+  : sur l'EEC, G1 à 10,8 € contre 5, et 1,79 M de ménages servis contre 634 800
+  allocataires. Les retraites et le capital observés réduisent l'éligible : G1 descend vers
+  6 à 9 € et peut tenir. Mais la part de D1–D3 (85 % contre 100 %) reste sous sa bande de
+  90 %, et J5 manque par G3, une fois sur deux à peu près. Sur les deux, le non-recours
+  manque toujours au modèle : il sert tout l'éligible.
+* **E2.** A1 et A2 passent : la composition est observée, et le rang vient des revenus
+  observés. A3 reste l'axe difficile. Le panier de D-138 n'est pas apparié dispositif par
+  dispositif, et le modèle sert l'éligible quand l'ERFS observe le servi. Le pronostic est
+  qu'A3 se rapproche sans passer, alors que le but veut qu'A2 et A3 passent. Ce pronostic
+  est dit ici pour que le résultat ne puisse pas le déplacer.
+
+### Ce qui sort, et quand
+
+Rien de la mesure ne quitte la machine du propriétaire que par la porte de D-755
+(`diffusion.liberer`). Le plancher est fixé à **50 ménages non pondérés**, le suggéré de
+D-140. Chaque montant publié est porté par l'effectif non pondéré qui le fait : un décile
+par ses ménages, un total par les ménages qui y contribuent. Un tableau dont une case est
+sous le plancher est retiré entier. **Il faut d'abord que le propriétaire inscrive sa
+décision de publication** dans `DECISIONS_DE_PUBLICATION`. Tant qu'il ne l'a pas fait, les
+résultats restent sur sa machine, et les D-entrées des résultats disent qu'une passe a eu
+lieu sans porter de nombre dérivé de l'ERFS.
+
+### L'ordre
+
+1. Ce commit poussé.
+2. Le constructeur complet (`verifier_pret`), sur le dictionnaire et la livraison
+   complète (D-761).
+3. Le code de la mesure, écrit et testé sur la factice, commité : il prend la population
+   ERFS hors du dépôt (rail 1 de D-755), écrit ses passes hors du dépôt et ses rapports par
+   `liberer`.
+4. Sur la machine du propriétaire, au même commit, détachées, une à la fois : le cas
+   d'acceptation sur les deux populations, son résultat en D-747 ; puis la grille, les cas,
+   les juges et E2, leurs résultats en D-748. La D-746 reste au rechiffrage de J5 sur l'EEC
+   (D-739).
+5. Un écart à ce protocole se dit dans l'entrée du résultat, et la passe se refait. Une
+   tolérance, un champ, un juge ou un pronostic ne changent pas.
