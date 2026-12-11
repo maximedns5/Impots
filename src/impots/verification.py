@@ -105,6 +105,61 @@ def _population(annee: int) -> tuple[Any, dict[str, Any]]:
     return frame, record
 
 
+#: La ligne de D-531, que la passe de la grille ne porte pas : elle se lit par personne.
+MESURE_BANDEAU_TRANCHE = "bandeau famille entre 2,5 et 3,5 Smic / bandeau famille"
+
+
+def bandeau_famille_par_personne(frame: Any, annee: int, lots: int) -> Any:
+    """Le bandeau famille de l'année et la rémunération en Smic, par personne (D-531, D-750).
+
+    Pour chaque personne : `allegement_cotisation_allocations_familiales` (somme des
+    mois) et `assiette_allegement` sur `smic_proratise` (sommes des mois), les deux
+    grandeurs qu'openfisca compare à 3,5. Les ménages passent par lots (un crc32 de leur
+    identifiant), sans repondération. Un seul calcul, pour le script de D-531
+    (`scripts/ligne_bandeau_famille_tranche.py`) et pour la mesure de l'ERFS (D-745)."""
+    import gc
+    import zlib
+
+    import numpy as np
+    import polars as pl
+
+    from impots.engine.system import baseline
+    from impots.population.to_openfisca import build_simulation
+
+    frame = frame.sort("person_id")
+    lot = frame["household_id"].map_elements(
+        lambda k: zlib.crc32(str(k).encode()) % lots, return_dtype=pl.Int64)
+    systeme = baseline()
+    morceaux = []
+    for k in range(lots):
+        part = frame.filter(lot == k)
+        if part.height == 0:
+            continue
+        built = build_simulation(part, systeme, annee)
+        b = built.calculate("allegement_cotisation_allocations_familiales", add=True)
+        a = built.calculate("assiette_allegement", add=True)
+        s = built.calculate("smic_proratise", add=True)
+        tri = part.sort("person_id")
+        morceaux.append(pl.DataFrame({
+            "person_id": tri["person_id"], "household_id": tri["household_id"],
+            "weight": tri["weight"].cast(pl.Float64),
+            "bandeau": np.asarray(b, dtype=float),
+            "smic": np.where(s > 0, a / np.maximum(s, 1e-9), 0.0)}))
+        del built, part
+        gc.collect()
+    return pl.concat(morceaux)
+
+
+def part_bandeau_tranche(personnes: Any) -> float:
+    """La part du bandeau famille portée par les rémunérations de 2,5 à 3,5 Smic."""
+    import polars as pl
+
+    bw = pl.col("bandeau") * pl.col("weight")
+    haut = (pl.col("smic") > 2.5) & (pl.col("smic") <= 3.5)
+    r = personnes.select(bw.sum().alias("t"), bw.filter(haut).sum().alias("h"))
+    return float(r["h"][0]) / float(r["t"][0])
+
+
 def employeurs(t: dict[str, float]) -> dict[str, float]:
     """Les cotisations des employeurs au sens D121, et ce qui les sépare du super-brut
     moins le brut, chacun à part (but 19, étape 1) : les prélèvements que l'Insee classe

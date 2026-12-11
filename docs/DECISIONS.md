@@ -46385,3 +46385,44 @@ des données absentes du conteneur.
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC, aucune tolérance, aucun juge ;
 `calibrate.py` et le garde-fou ne sont pas touchés.
+
+## D-750 — La mesure de complément de D-531 branchée dans la mesure de D-745
+
+**La décision** (le propriétaire, 11 décembre : « branche la mesure de complément de
+D-531 »). D-749 l'avait laissée dehors : la ligne `bandeau_famille_part_2_5_3_5_smic`
+(2022) sortait « non mesurée » et ne comptait pas dans la note, alors que D-745 note les
+90 lignes des ménages. Elle est maintenant mesurée, sur les deux populations, sur le même
+cadre que les autres lignes de 2022.
+
+**Un seul calcul.** Le calcul par personne du script de D-531 passe dans `verification`
+(`bandeau_famille_par_personne`, `part_bandeau_tranche`, `MESURE_BANDEAU_TRANCHE`) : le
+bandeau de l'année et la rémunération en Smic, `assiette_allegement` sur
+`smic_proratise`, par lots tirés au crc32 du ménage, comme avant.
+`scripts/ligne_bandeau_famille_tranche.py` l'appelle et garde ses bandes et son rapport ;
+`erfs.mesure.complement` l'appelle sur le cadre de la source, quand la grille rencontre la
+ligne.
+
+**L'intervalle.** Les ménages sont tirés avec remise, comme pour les autres lignes, à la
+même graine. La part ne dépend que du nombre de tirages de chaque ménage : la somme de
+bandeau × poids de ses membres est faite une fois, puis multipliée par ce nombre. Le poids
+de l'ERFS est celui des individus (`wpri`), qui peut différer dans un ménage : la
+statistique ne prend donc aucun poids de ménage.
+
+**Ce qui ne change pas.** La tolérance (±15 %), la ligne, le pronostic de D-745 sur la
+grille (72 à 85 lignes sur 90) : il comptait déjà cette ligne. Aucun nombre du modèle EEC.
+Sur la population de 2024, 1 500 ménages, deux lots, l'ancien et le nouveau script rendent
+la même part au dernier chiffre (0,168364205…), le même total et les mêmes bandes. L'essai
+n'a pas pu porter sur 2022 : voir plus bas.
+
+**Les tests.** Le test de bout en bout sur la factice (`test_erfs_mesure.py`) demande que
+la ligne de D-531 soit mesurée, entre 0 et 1, avec son intervalle : rouge sur le code
+d'avant (la ligne « non mesurée »), vert après. Les tests de la mesure et de la
+vérification passent (13 sur 13, 85 secondes) ; `ruff` et le garde-fou au vert.
+
+**Un fichier qui a changé chez la Drees.** Le vieillissement vers 2022 lit l'indice des
+pensions de D-737 (`drees_rr2026_fiche04_revalorisation_pensions.xlsx`). Le serveur le sert
+aujourd'hui à 47 305 octets, contre 53 766 au manifeste, et le téléchargeur refuse,
+comme il le doit (D-004). Une session neuve ne peut donc plus vieillir les populations
+vers une autre année que 2024. Au propriétaire : vérifier que sa copie a l'empreinte du
+manifeste, avant la passe ; si la Drees a changé de version, c'est une D-entrée, pas une
+mise à jour silencieuse.

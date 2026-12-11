@@ -21,48 +21,30 @@ identifiant), sans repondération : la part est un rapport.
 from __future__ import annotations
 
 import argparse
-import gc
 import json
 import time
-import zlib
 from pathlib import Path
 
 import numpy as np
-import polars as pl
 
 from impots import verification
-from impots.engine.system import baseline
 from impots.population.runner import subsample
-from impots.population.to_openfisca import build_simulation
 
 BANDES = (0.0, 1.6, 2.0, 2.5, 3.0, 3.5)
 #: Le complément de la passe de la grille de l'année, que `verification.grille` lit avec
 #: elle (D-531).
 SORTIE = verification.RAPPORTS / "complement_{annee}.json"
-MESURE = "bandeau famille entre 2,5 et 3,5 Smic / bandeau famille"
+MESURE = verification.MESURE_BANDEAU_TRANCHE
 
 
 def passe(annee: int, lots: int, menages: int | None) -> dict:
     frame, record = verification._population(annee)
     if menages is not None:
         frame = subsample(frame, menages)
-    frame = frame.sort("person_id")
-    lot = frame["household_id"].map_elements(
-        lambda k: zlib.crc32(str(k).encode()) % lots, return_dtype=pl.Int64)
-    systeme = baseline()
-    bandeau, x, poids = [], [], []
-    for k in range(lots):
-        part = frame.filter(lot == k)
-        built = build_simulation(part, systeme, annee)
-        b = built.calculate("allegement_cotisation_allocations_familiales", add=True)
-        a = built.calculate("assiette_allegement", add=True)
-        s = built.calculate("smic_proratise", add=True)
-        bandeau.append(np.asarray(b, dtype=float))
-        x.append(np.where(s > 0, a / np.maximum(s, 1e-9), 0.0))
-        poids.append(part.sort("person_id")["weight"].to_numpy().astype(float))
-        del built, part
-        gc.collect()
-    b, x, w = (np.concatenate(v) for v in (bandeau, x, poids))
+    personnes = verification.bandeau_famille_par_personne(frame, annee, lots)
+    b = personnes["bandeau"].to_numpy()
+    x = personnes["smic"].to_numpy()
+    w = personnes["weight"].to_numpy()
     total = float((b * w).sum())
     out = {"annee": annee, "lots": lots, "menages": menages,
            "commit": verification._commit()[0], "vieillissement": record,
@@ -72,8 +54,7 @@ def passe(annee: int, lots: int, menages: int | None) -> dict:
         out["par_bande"][f"{lo}-{hi}"] = {
             "bandeau": float((b * w)[m].sum()),
             "beneficiaires": float(w[m & (b > 0)].sum())}
-    haut = (x > 2.5) & (x <= 3.5)
-    out["mesures"] = {MESURE: float((b * w)[haut].sum()) / total}
+    out["mesures"] = {MESURE: verification.part_bandeau_tranche(personnes)}
     return out
 
 

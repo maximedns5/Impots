@@ -117,6 +117,10 @@ def test_la_mesure_tourne_de_bout_en_bout_sur_deux_sources(constate):
         assert s["grille"]["note"]["sur"] > 0
         lignes = s["grille"]["annees"][2022]["lignes"]
         assert any(x["verdict"] == "non mesurée par la passe" for x in lignes)
+        # La ligne de D-531 est mesurée sur le même cadre, avec son intervalle (D-750).
+        (b,) = [x for x in lignes if x["id"] == "bandeau_famille_part_2_5_3_5_smic"]
+        assert "simule" in b and 0.0 <= b["simule"] <= 1.0
+        assert b["intervalle"] is not None
         assert s["cas"]["cas"]["plf2024_art_2"]["verdict"] in ("within", "outside")
         assert isinstance(s["juges"]["juges"]["j4"]["verdict"], dict)
         assert set(s["e2"]) >= {"A1", "A2", "A3", "A4"}

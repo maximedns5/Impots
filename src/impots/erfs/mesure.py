@@ -258,11 +258,14 @@ def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
                 aggregate.aggregate(hb).totals), tirages=tirages, graine=graine)
         lignes = []
         for ligne in lignes_menages(annee):
+            if ligne["modele"] == verification.MESURE_BANDEAU_TRANCHE:
+                m, bornes = complement(source, frame, annee, m, bornes, tirages=tirages,
+                                       graine=graine)
             if ligne["modele"] not in m:
                 lignes.append({"id": ligne["id"], "verdict": "non mesurée par la passe",
                                "raison": ("la passe de l'IR net sautée" if not ir_net
                                           and ligne["modele"].startswith("ir") else
-                                          "une mesure de complément (D-531), à part")})
+                                          "absente de la passe")})
                 continue
             sim = m[ligne["modele"]]
             ecart, verdict = verification.noter(ligne, sim)
@@ -275,6 +278,34 @@ def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
                                 "menages": h.height}
     out["note"] = note(tenus)
     return out
+
+
+def complement(source: Source, frame: pl.DataFrame, annee: int, m: dict[str, float],
+               bornes: dict[str, Any], *, tirages: int = TIRAGES, graine: int = GRAINE
+               ) -> tuple[dict[str, float], dict[str, Any]]:
+    """La ligne de D-531, que la passe de la grille ne porte pas, lue par personne sur le
+    même cadre (D-750), et son intervalle : les ménages sont tirés comme pour les autres
+    lignes, et la part ne dépend que du nombre de fois qu'un ménage est tiré, quel que soit
+    le poids de ses membres (l'ERFS pèse les individus, `wpri`)."""
+    from impots import verification
+
+    cle = verification.MESURE_BANDEAU_TRANCHE
+    if cle in m:
+        return m, bornes
+    personnes = verification.bandeau_famille_par_personne(frame, annee, source.lots)
+    bw = pl.col("bandeau") * pl.col("weight")
+    haut = (pl.col("smic") > 2.5) & (pl.col("smic") <= 3.5)
+    menages = (personnes.group_by("household_id", maintain_order=True)
+               .agg(bw.sum().alias("tot"), bw.filter(haut).sum().alias("haut"))
+               .with_columns(pl.lit(1.0).alias("weight")))
+
+    def part(hb: pl.DataFrame) -> float | None:
+        k = hb["weight"].to_numpy()
+        t = float((k * hb["tot"].to_numpy()).sum())
+        return float((k * hb["haut"].to_numpy()).sum()) / t if t > 0 else None
+
+    return ({**m, cle: verification.part_bandeau_tranche(personnes)},
+            {**bornes, cle: intervalle(menages, part, tirages=tirages, graine=graine)})
 
 
 # ---------------------------------------------------------------------------- 3. cas
