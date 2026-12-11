@@ -46292,3 +46292,96 @@ lieu sans porter de nombre dérivé de l'ERFS.
    (D-739).
 5. Un écart à ce protocole se dit dans l'entrée du résultat, et la passe se refait. Une
    tolérance, un champ, un juge ou un pronostic ne changent pas.
+
+## D-749 — Le code de la mesure de D-745, de bout en bout sur la factice
+
+**La décision** (le propriétaire, 11 décembre : « passe au code de la mesure sur la
+factice »). `src/impots/erfs/mesure.py` écrit ce que D-745 a préenregistré, rien d'autre,
+dans son ordre : le cas d'acceptation, les lignes des ménages de la grille de D-371, les
+11 cas de ménages du but 30, les juges par décile (J4 et J5 d'abord, l'alternative de J5
+rapportée), les axes E2. Il mesure des `Source` : l'EEC de `data/processed`, à
+l'échantillon de son protocole ; l'ERFS du constructeur, entière ; dans les tests, la
+factice. `scripts/mesure_erfs.py` est la passe du propriétaire, en deux étapes,
+`acceptation` puis `tout` (D-747 avant D-748). Aucun calcul n'a eu lieu sur l'ERFS.
+
+**Les juges, le code des juges.** Chaque mesure appelle le code qui a noté l'EEC :
+`behavioural.chiffrages` et son `passes` pour l'acceptation ; `verification.noter` pour la
+grille ; `preregistration.grade` pour les cas, à leur tolérance enregistrée ;
+`scripts/juges_deciles_b30.py` pour les juges, son champ, ses grandeurs, son verdict. Un
+cas révisé en effet budgétaire prend la conversion linéaire que le registre garde. La
+population d'un cas est portée à l'année de ses montants sur l'EEC ; au-delà de 2024,
+l'ERFS va à 2024 par les indices constatés, puis suit le jeu du cas.
+
+**E2, écrit ici**, puisque son code n'avait pas été laissé au dépôt (D-760). A1 : parts du
+revenu par décile, pondérées par personne, D2 à D9 à ±10 %. A2 : composition par quartile,
+à ±15 % par case, la composition lue sur les rôles côté modèle et sur `typmen` côté ERFS.
+A3 : le panier de D-138 par quartile, à ±20 %. A4 : la part des ménages qui déclarent un
+revenu du capital ou foncier, sans verdict. Les deux côtés en France métropolitaine, à la
+loi de 2022. Le panier observé porte les noms provisoires de la factice ; le dictionnaire
+les confirmera. D-138 donne les vrais noms de quatre prestations de l'ERFS
+(`prest_precarite_rsa`, `prest_logement`, `prest_fam_petite_enfance`, `prest_fam_autres`),
+que la factice reprendra.
+
+**Les intervalles, comme D-745 les a fixés.** `intervalle` tire les ménages avec remise,
+1 000 fois, graine 31. Chaque tirage repondère les ménages par leur nombre de tirages et
+refait la statistique sur le cadre de ménages de la passe, sans relancer le moteur. `note`
+porte l'intervalle de Wilson. Pour la grille, la passe des ménages et celle de l'IR net
+gardent chacune leur cadre. Les ménages de l'IR, repondérés à leur lot, doivent redonner
+son total, sinon la mesure lève.
+
+**Ce qu'il a fallu changer ailleurs, sans changer un nombre.**
+
+* **Le capital observé atteint le moteur.** `to_openfisca.build_simulation` lit les
+  colonnes du capital et du foncier du cadre ERFS (D-736), comme il lit déjà les données
+  de ménages, et les écrit sur toute l'histoire comme les `capital_bases`. Les deux
+  ensemble lèvent. Le runner n'impute pas le capital d'un cadre qui l'observe, et le dit
+  dans ses gardes. Le moteur rapide est fermé à ce cadre, puisque sa référence est celle
+  de l'EEC. L'imputation des données de ménages est refusée sur un cadre qui porte déjà la
+  pension alimentaire reçue, au lieu de la tirer par-dessus.
+* **`verification`** : `noter`, extraite de `grille()`, et `mesures_menages_detail`, qui
+  prend un cadre et rend les cadres de ménages. `mesures_menages` est inchangée pour la
+  grille de l'EEC. Ses 6 tests passent avant et après.
+* **`scripts/juges_deciles_b30.py`** : `passe` prend un cadre déjà à l'année, et
+  `rapport` une destination (D-739). Sans eux, rien ne change.
+* **La factice** écrit un marqueur dans sa livraison, et le constructeur le note.
+  `essai.completer_pour_essai` remplit les 15 colonnes à brancher de valeurs d'essai
+  déclarées, pour que le moteur tourne sur la factice. **Elle refuse toute population
+  sans ce marqueur** : la vraie livraison ne le porte pas, et aucune valeur d'essai n'y
+  remplace une variable non branchée.
+* Le résultat et les passes des juges s'écrivent hors du dépôt, et sont refusés dedans
+  (D-755).
+
+**Les tests** (`tests/test_erfs_mesure.py`, 7 légers) :
+- l'intervalle contient l'estimation et se reproduit, aussi sous forme de dictionnaire ;
+- la note porte son intervalle de Wilson ;
+- la complétion refuse une population qui n'est pas la factice ;
+- le résultat ne s'écrit pas dans le dépôt ;
+- le capital observé atteint le moteur sans être imputé. Le nombre tenu, sur le ménage
+  « capital » de la factice en 2022 : 2 048 € de PFU (12,8 % de 16 000 €), 4 300 € de
+  prélèvements sociaux (17,2 % de 25 000 €), 9 600 € de dividendes. L'imputation des
+  données de ménages y est refusée ;
+- les cinq mesures tournent de bout en bout sur deux factices, l'une tenant le rôle de
+  l'EEC, en 70 secondes ;
+- une acceptation seule s'arrête là.
+
+Les nombres des factices n'ont pas de sens : ils éprouvent la plomberie. Les 80 tests
+ERFS passent en 87 secondes. Sur les fichiers voisins touchés (le runner, la grille, les
+juges, le capital), 13 échecs et erreurs sont les mêmes avant et après, nom par nom :
+des données absentes du conteneur.
+
+**Ce qui manque avant la passe, dit.**
+
+1. **La passe de l'IR net de la grille** impute les niches sur les classeurs de la DGFiP,
+   absents de la CI. Les tests la sautent (`ir_net=False`), et ses lignes y sortent « non
+   mesurées » ; la passe du propriétaire la garde.
+2. **La mesure de complément de D-531** (la part du bandeau famille de 2,5 à 3,5 Smic) n'est
+   pas lancée par la mesure. Sa ligne sort « non mesurée », et elle ne compte pas dans la
+   note. À brancher avant la passe, ou à dire dans D-748.
+3. **Les tableaux publiables** (chaque montant et l'effectif non pondéré qui le porte,
+   pour `diffusion.liberer`) ne sont pas encore écrits : ils attendent la décision de
+   publication.
+4. **Le temps de la passe** n'est pas mesuré sur 43 684 ménages : 1 000 tirages par année
+   de grille, et par juge, se comptent en minutes.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC, aucune tolérance, aucun juge ;
+`calibrate.py` et le garde-fou ne sont pas touchés.

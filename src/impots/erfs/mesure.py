@@ -1,0 +1,583 @@
+"""La mesure de la population ERFS contre ce que le projet sait noter (D-745, D-749).
+
+Le code de ce que D-745 a préenregistré, et rien d'autre : les mêmes juges, les mêmes
+tolérances, les mêmes années, sur deux populations au même commit. Les deux sont des
+`Source` : la population EEC de `data/processed` (`source_eec`), la population ERFS du
+constructeur (`source_erfs`), ou, dans les tests, la population factice complétée
+(`essai.completer_pour_essai`). Le code ne sait pas laquelle il mesure : il mesure.
+
+LES CINQ MESURES, DANS L'ORDRE DE D-745.
+
+1. `acceptation` : le cas `ir_bareme_indexation_lfi2024` de la suite rétrospective, sa bande
+   unilatérale. `mesurer(..., acceptation_seule=True)` s'arrête là : son résultat entre
+   dans sa D-entrée avant toute autre mesure (D-747).
+2. `grille` : les lignes de validation de la grille de D-371 qui lisent la population des
+   ménages, sur 2022, 2023 et 2024, notées par `verification.noter`. Les lignes de la
+   couche entreprises sont le témoin, et ne sont pas mesurées ici.
+3. `cas` : les 11 cas de ménages du but 30, chiffrés sur la population de l'année de leurs
+   montants, notés par `preregistration.grade` à leur tolérance enregistrée.
+4. `juges` : les juges par décile (J4 et J5 d'abord), par `scripts/juges_deciles_b30.py`,
+   son champ, ses grandeurs et son verdict ; l'alternative de J5 rapportée.
+5. `e2` : les axes A1 à A4 de D-136, le modèle sur la source contre l'ERFS observée, à la
+   loi de 2022.
+
+LES INTERVALLES (D-745). Un bootstrap des ménages, 1 000 tirages, graine 31 : chaque tirage
+repondère les ménages par leur nombre de tirages, et refait la statistique sur le cadre de
+ménages de la passe, sans relancer le moteur (`intervalle`). Chaque note a son intervalle
+de Wilson (`loi_erreur.wilson`).
+
+CE QUI SORT. `ecrire_local` écrit le résultat HORS du dépôt, et le refuse dedans : il
+dérive de l'ERFS et reste sur la machine du propriétaire. Ce qui en est publié passe par
+`diffusion.liberer`, après sa décision de publication (D-755).
+
+UNE MESURE QUI NE PEUT PAS TOURNER EST DITE, PAS SAUTÉE. Un juge, un cas ou une ligne que le
+moteur refuse sur une source est inscrit avec la raison du refus, et ne compte ni dans le
+numérateur ni dans le dénominateur de la note : la note dit sur combien elle porte.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+ROOT = Path(__file__).resolve().parents[3]
+POPULATION_EEC = ROOT / "data" / "processed" / "population_2024.parquet"
+BASE_EEC = 2024
+JEU_CONSTATE = "insee_constate"
+
+#: D-745 : les intervalles.
+TIRAGES, GRAINE, NIVEAU = 1000, 31, 0.95
+#: D-745, la mesure 1.
+ACCEPTATION = "ir_bareme_indexation_lfi2024"
+#: D-745, la mesure 2 : les années, et le témoin des entreprises.
+ANNEES_GRILLE = (2022, 2023, 2024)
+LIGNES_ENTREPRISES = frozenset({"is", "contribution_sociale_is", "c3s", "cvae"})
+#: D-745, la mesure 3 : les 11 cas de ménages de la loi d'erreur (D-708).
+CAS_MENAGES = (
+    "plf2021_art_2", "plf2024_art_2", "plf2025_art_2_budget2025", "plf2027_art_2_base2027",
+    "plf2027_art_2_ij_ald", "plf2027_art_2_ij_atmp", "plf2027_art_3",
+    "plf2027_art_74_apl", "plf2027_art_74_ppa", "plf2027_art_2_csg_ij", "plfss2025_art_6",
+)
+#: D-745, la mesure 4 : J4 et J5 d'abord.
+JUGES = ("j4", "j5", "j1", "j3")
+#: D-745, la mesure 5 : les tolérances de D-136.
+TOLERANCE_A1, TOLERANCE_A2, TOLERANCE_A3 = 0.10, 0.15, 0.20
+ANNEE_E2 = 2022
+#: Le panier de D-138, tel quel. Côté modèle, les colonnes du cadre de ménages ; côté
+#: ERFS observée, les prestations du ménage du constructeur, noms provisoires de la factice
+#: (D-731) que le dictionnaire confirmera.
+PANIER_MODELE = ("ppa", "rsa", "aide_logement", "af")
+PANIER_OBSERVE = ("ppa", "minima_autres", "prest_log", "prest_fam", "prest_asf")
+COMPOSITIONS = ("seul", "monoparental", "couple_sans_enfant", "couple_avec_enfants", "autre")
+#: Les codes `typmen` de la factice, ceux du squelette EEC (TYPLOG5).
+TYPMEN = {1: "seul", 2: "monoparental", 3: "couple_sans_enfant", 4: "couple_avec_enfants",
+          5: "autre"}
+
+
+class MesureRefusee(RuntimeError):
+    """La mesure ne peut pas se faire comme D-745 l'a fixée."""
+
+
+# ---------------------------------------------------------------------------- les sources
+
+
+@dataclass(frozen=True)
+class Source:
+    """Une population mesurée : son cadre à une année de montants, et son protocole."""
+
+    nom: str
+    cadre: Callable[[int, str | None], tuple[pl.DataFrame, dict[str, Any]]]
+    echantillon: int | None
+    """Les ménages des cas, du cas d'acceptation et des juges ; None : la population
+    entière (l'ERFS, D-745)."""
+    lots: int
+    """Les lots de la passe de la grille (D-362)."""
+
+
+def source_eec(chemin: Path = POPULATION_EEC, echantillon: int | None = 20_000,
+               lots: int = 4) -> Source:
+    """La population EEC, telle que les études la voient, à l'échantillon de son protocole."""
+    from impots import hypotheses
+    from impots import uprating as up
+
+    def cadre(annee: int, jeu: str | None) -> tuple[pl.DataFrame, dict[str, Any]]:
+        frame = pl.read_parquet(chemin)
+        if annee == BASE_EEC:
+            return frame, {"de": BASE_EEC, "vers": annee}
+        nom = JEU_CONSTATE if annee < BASE_EEC else jeu
+        if nom is None:
+            raise MesureRefusee(f"vieillir l'EEC vers {annee} demande un jeu d'hypothèses")
+        u, record = hypotheses.vieillissement_menages(nom, BASE_EEC, annee)
+        return up.uprate(frame, annee, u), record
+
+    return Source("eec", cadre, echantillon, lots)
+
+
+def source_erfs(population: Any, lots: int = 1) -> Source:
+    """La population ERFS du constructeur, entière, vieillie depuis 2022 (D-735, D-738) ;
+    au-delà de 2024, par le jeu du cas, depuis 2024."""
+    from impots import hypotheses
+    from impots.erfs.construire import ANNEE_REVENUS, verifier_pret
+    from impots.erfs.vieillir import vieillir, vieillir_insee
+
+    verifier_pret(population)
+
+    def cadre(annee: int, jeu: str | None) -> tuple[pl.DataFrame, dict[str, Any]]:
+        if annee == ANNEE_REVENUS:
+            return population.personnes, {"de": annee, "vers": annee}
+        if annee <= BASE_EEC:
+            v = vieillir_insee(population, annee)
+            return v.personnes, v.stats["vieillissement"]
+        if jeu is None:
+            raise MesureRefusee(f"vieillir l'ERFS vers {annee} demande un jeu d'hypothèses")
+        v = vieillir_insee(population, BASE_EEC)
+        u, _ = hypotheses.vieillissement_menages(jeu, BASE_EEC, annee)
+        v = vieillir(v, annee, u)
+        return v.personnes, v.stats["vieillissement"]
+
+    return Source("erfs", cadre, None, lots)
+
+
+# ---------------------------------------------------------------------------- les intervalles
+
+
+def intervalle(households: pl.DataFrame, statistique: Callable[[pl.DataFrame], Any], *,
+               tirages: int = TIRAGES, graine: int = GRAINE, niveau: float = NIVEAU
+               ) -> Any:
+    """L'intervalle bootstrap de `statistique` : (bas, haut), ou {clé: (bas, haut)} si elle
+    rend un dictionnaire. Les ménages sont tirés avec remise ; un ménage tiré k fois pèse
+    k fois son poids."""
+    rng = np.random.default_rng(graine)
+    n = households.height
+    if n == 0:
+        raise MesureRefusee("un intervalle sur aucun ménage")
+    poids = households["weight"].to_numpy().astype(np.float64)
+    valeurs = []
+    for _ in range(tirages):
+        k = rng.multinomial(n, np.full(n, 1.0 / n))
+        valeurs.append(statistique(households.with_columns(
+            pl.Series("weight", poids * k))))
+    a, b = (1 - niveau) / 2, 1 - (1 - niveau) / 2
+
+    def borne(xs: list[float]) -> tuple[float, float] | None:
+        xs = [x for x in xs if x is not None and np.isfinite(x)]
+        return (float(np.quantile(xs, a)), float(np.quantile(xs, b))) if xs else None
+
+    if isinstance(valeurs[0], dict):
+        return {cle: borne([v.get(cle) for v in valeurs]) for cle in valeurs[0]}
+    return borne(valeurs)
+
+
+def note(verdicts: list[bool]) -> dict[str, Any]:
+    """Combien tiennent, sur combien, et l'intervalle de Wilson."""
+    from impots.loi_erreur import wilson
+
+    k, n = sum(verdicts), len(verdicts)
+    return {"tenus": k, "sur": n, "wilson": wilson(k, n) if n else None}
+
+
+def _sans_moteur_rapide() -> None:
+    from impots.engine import incremental
+
+    os.environ.pop(incremental.ENV, None)
+
+
+# ---------------------------------------------------------------------------- 1. acceptation
+
+
+def acceptation(source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE
+                ) -> dict[str, Any]:
+    """Le cas d'acceptation, sur la population de son année."""
+    from impots.api.schemas import ReformSpec
+    from impots.behavioural import chiffrages
+    from impots.population import aggregate
+    from impots.population.runner import run
+
+    _sans_moteur_rapide()
+    case = next(c for c in chiffrages.load() if c.key == ACCEPTATION)
+    frame, record = source.cadre(case.year, None)
+    h = run(frame, year=case.year, reform=ReformSpec(**case.reform), tier=case.tier,
+            sample=source.echantillon).households
+
+    def cout(hb: pl.DataFrame) -> float:
+        return float(aggregate.aggregate(hb).reform_cost)
+
+    simule = cout(h)
+    return {"cas": case.key, "annee": case.year, "publie_eur": case.published.signed,
+            "simule_eur": simule, "intervalle_eur": intervalle(
+                h, cout, tirages=tirages, graine=graine),
+            "ecart_de_taille": case.magnitude_residual(simule), "bande": case.bound,
+            "tolerance": case.tolerance, "tient": case.passes(simule),
+            "menages": h.height, "vieillissement": record}
+
+
+# ---------------------------------------------------------------------------- 2. grille
+
+
+def lignes_menages(annee: int) -> list[dict[str, Any]]:
+    from impots import verification
+
+    return [ligne for ligne in verification.lignes()
+            if ligne["annee"] == annee and ligne["id"] not in LIGNES_ENTREPRISES
+            and ligne["publie"] is not None and ligne["usage"] in ("validation",
+                                                                   "calibration")]
+
+
+def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
+           tirages: int = TIRAGES, graine: int = GRAINE, ir_net: bool = True
+           ) -> dict[str, Any]:
+    """Les lignes des ménages de la grille, par année ; la note porte sur la validation.
+
+    `ir_net` à False saute la passe de l'IR net, qui impute les niches sur les classeurs de
+    la DGFiP : seuls les tests le font, faute des classeurs dans la CI, et ses lignes sont
+    alors « non mesurées », dites. La mesure de D-745 la garde."""
+    from impots import verification
+    from impots.population import aggregate
+
+    _sans_moteur_rapide()
+    out: dict[str, Any] = {"annees": {}}
+    tenus: list[bool] = []
+    for annee in annees:
+        frame, record = source.cadre(annee, None)
+        m, _, h, h_ir = verification.mesures_menages_detail(annee, source.lots, frame=frame,
+                                                            record=record, ir_net=ir_net)
+        bornes = intervalle(h, verification.mesures_de_passe, tirages=tirages,
+                            graine=graine)
+        if h_ir is not None:
+            bornes |= intervalle(h_ir, lambda hb: verification.mesures_ir_de(
+                aggregate.aggregate(hb).totals), tirages=tirages, graine=graine)
+        lignes = []
+        for ligne in lignes_menages(annee):
+            if ligne["modele"] not in m:
+                lignes.append({"id": ligne["id"], "verdict": "non mesurée par la passe",
+                               "raison": ("la passe de l'IR net sautée" if not ir_net
+                                          and ligne["modele"].startswith("ir") else
+                                          "une mesure de complément (D-531), à part")})
+                continue
+            sim = m[ligne["modele"]]
+            ecart, verdict = verification.noter(ligne, sim)
+            lignes.append({"id": ligne["id"], "usage": ligne["usage"], "publie": ligne[
+                "publie"], "simule": sim, "intervalle": bornes.get(ligne["modele"]),
+                "ecart": ecart, "tolerance": ligne["tolerance"], "verdict": verdict})
+            if ligne["usage"] == "validation":
+                tenus.append(verdict == "dans la tolérance")
+        out["annees"][annee] = {"vieillissement": record, "lignes": lignes,
+                                "menages": h.height}
+    out["note"] = note(tenus)
+    return out
+
+
+# ---------------------------------------------------------------------------- 3. cas
+
+
+def annee_des_montants(chiffrage: Any) -> tuple[int, str | None]:
+    """L'année des montants de la population du cas sur l'EEC, et son jeu au-delà de 2024 :
+    l'ERFS est portée à la même (D-745)."""
+    v = chiffrage.vieillissement
+    if v:
+        return int(v["vers"]), v.get("jeu")
+    return int(chiffrage.population_vintage), None
+
+
+def prix_du_cas(cle: str, source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE
+                ) -> dict[str, Any]:
+    """Un cas du registre, rechiffré sur la source, noté à sa tolérance."""
+    from impots import preregistration, scenarios
+    from impots.api.schemas import ReformSpec
+    from impots.population import aggregate
+    from impots.population import imputations as imp
+    from impots.population.runner import run
+
+    _sans_moteur_rapide()
+    c = preregistration.load(cle)
+    if c.moins:
+        raise MesureRefusee(f"{cle} : un cas retranché n'est pas dans la mesure de D-745")
+    scenario = scenarios.load(c.scenario)
+    reforme = ReformSpec(**c.reform) if c.reform else scenario.reform
+    annee_pop, jeu = annee_des_montants(c)
+    frame, record = source.cadre(annee_pop, jeu)
+    imputees = imp.imputations(reforme, scenario.year, demandees=scenario.imputations,
+                               chemin=f"la mesure de « {cle} »")
+    extra: dict[str, Any] = {}
+    if imputees.capital and scenario.year != 2024 and record.get("facteur_salaires"):
+        extra["capital_index"] = record["facteur_salaires"]
+    if imputees.menages:
+        extra["menages_facteurs"] = {
+            "wage": record.get("facteur_salaires", 1.0),
+            "price": record.get("facteur_prix", 1.0),
+            "pension": record.get("facteur_pensions", 1.0)}
+    h = run(frame, year=scenario.year, reform=reforme, tier="full",
+            sample=source.echantillon, **imputees.runner(), **extra).households
+    # Un cas révisé en effet budgétaire (D-292, D-704) : sa conversion de l'année pleine,
+    # linéaire, appliquée telle quelle (le rapport que le registre garde).
+    conversion = (c.mechanical_eur / c.revision["annee_pleine_eur"]
+                  if c.revision and c.revision.get("annee_pleine_eur") else 1.0)
+
+    def mecanique(hb: pl.DataFrame) -> float:
+        return float(aggregate.aggregate(hb).reform_cost) * conversion
+
+    simule = mecanique(h)
+    g = preregistration.grade(replace(c, mechanical_eur=simule))
+    return {"cas": cle, "annee_loi": scenario.year, "annee_montants": annee_pop,
+            "simule_eur": simule, "intervalle_eur": intervalle(
+                h, mecanique, tirages=tirages, graine=graine),
+            "publie_eur": g.published_eur, "ecart": g.relative_gap,
+            "verdict": g.verdict, "imputations": list(imputees.noms()),
+            "menages": h.height, "vieillissement": record}
+
+
+def cas(source: Source, cles: tuple[str, ...] = CAS_MENAGES, **kw: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {"cas": {}}
+    tenus = []
+    for cle in cles:
+        try:
+            r = prix_du_cas(cle, source, **kw)
+        except (ValueError, RuntimeError) as refus:
+            out["cas"][cle] = {"verdict": "refusé", "raison": str(refus)}
+            continue
+        out["cas"][cle] = r
+        tenus.append(r["verdict"] == "within")
+    out["note"] = note(tenus)
+    return out
+
+
+# ---------------------------------------------------------------------------- 4. juges
+
+
+def _juges_b30() -> Any:
+    chemin = ROOT / "scripts" / "juges_deciles_b30.py"
+    spec = importlib.util.spec_from_file_location("_juges_deciles_b30_mesure", chemin)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module          # ses dataclasses lisent leur module
+    spec.loader.exec_module(module)
+    return module
+
+
+def juge(cle: str, source: Source, sortie: Path, *, alternative: bool = False,
+         tirages: int = TIRAGES, graine: int = GRAINE) -> dict[str, Any]:
+    """Un juge par décile sur la source, ses grandeurs et son verdict (D-709, D-710)."""
+    j30 = _juges_b30()
+    definition = j30.JUGES[cle]
+    annee_pop = definition.alternative if alternative else definition.population
+    frame, record = source.cadre(annee_pop, None)
+    nom = f"{source.nom}_{cle}" + ("_alternative" if alternative else "")
+    chemin = j30.passe(cle, alternative, menages=source.echantillon, sortie=sortie,
+                       frame=frame, nom=nom, vieillissement=record)
+    h = pl.read_parquet(chemin)
+    servi = j30.mesurer(h, j30.champ(h))
+    publies = json.loads(j30.PUBLIES.read_text(encoding="utf-8"))
+    lu = j30.juge_lu(publies, cle)
+    bornes = intervalle(h, lambda hb: j30.mesurer(hb, j30.champ(hb))["ensemble"],
+                        tirages=tirages, graine=graine)
+    return {"juge": cle, "annee_population": annee_pop, "alternative": alternative,
+            "servi_au_champ": servi, "intervalle_g1": bornes,
+            "verdict": ("non noté (l'alternative)" if alternative else
+                        j30.verdict(servi, lu) if lu is not None else "juge non lu"),
+            "menages": h.height, "vieillissement": record}
+
+
+def juges(source: Source, sortie: Path, cles: tuple[str, ...] = JUGES, **kw: Any
+          ) -> dict[str, Any]:
+    out: dict[str, Any] = {"juges": {}}
+    tenus = []
+    for cle in cles:
+        try:
+            r = juge(cle, source, sortie, **kw)
+        except (ValueError, RuntimeError) as refus:
+            out["juges"][cle] = {"verdict": "refusé", "raison": str(refus)}
+            continue
+        out["juges"][cle] = r
+        if isinstance(r["verdict"], dict):
+            tenus.append(bool(r["verdict"]["tient"]))
+    if "j5" in cles:
+        try:
+            out["juges"]["j5_alternative"] = juge("j5", source, sortie, alternative=True,
+                                                  **kw)
+        except (ValueError, RuntimeError) as refus:
+            out["juges"]["j5_alternative"] = {"verdict": "refusé", "raison": str(refus)}
+    out["note"] = note(tenus)
+    return out
+
+
+# ---------------------------------------------------------------------------- 5. E2
+
+
+def _quantiles_ponderes(x: np.ndarray, w: np.ndarray, qs: list[float]) -> np.ndarray:
+    ordre = np.argsort(x)
+    cum = np.cumsum(w[ordre]) / w.sum()
+    return np.array([x[ordre][np.searchsorted(cum, q)] for q in qs])
+
+
+def _classe(x: np.ndarray, w: np.ndarray, n: int) -> np.ndarray:
+    seuils = _quantiles_ponderes(x, w, [k / n for k in range(1, n)])
+    return np.searchsorted(seuils, x, side="right")
+
+
+def _composition(personnes: pl.DataFrame) -> pl.DataFrame:
+    """La composition de chaque ménage, lue sur ses rôles : celle de `TYPMEN`."""
+    r = pl.col("role_menage")
+    par = personnes.group_by("household_id").agg(
+        pl.len().alias("n"), (r == "conjoint").sum().alias("conj"),
+        (r == "enfant").sum().alias("enf"), (r == "autre").sum().alias("autres"))
+    comp = (pl.when(pl.col("n") == 1).then(pl.lit("seul"))
+            .when(pl.col("autres") > 0).then(pl.lit("autre"))
+            .when((pl.col("conj") > 0) & (pl.col("enf") > 0))
+            .then(pl.lit("couple_avec_enfants"))
+            .when(pl.col("conj") > 0).then(pl.lit("couple_sans_enfant"))
+            .when(pl.col("enf") > 0).then(pl.lit("monoparental"))
+            .otherwise(pl.lit("autre")))
+    return par.select(pl.col("household_id").cast(pl.String), comp.alias("composition"))
+
+
+def _profil(nv: np.ndarray, w_menage: np.ndarray, n_personnes: np.ndarray,
+            compo: np.ndarray, panier: np.ndarray) -> dict[str, Any]:
+    """Les grandeurs des axes : parts de revenu par décile (pondéré personne), composition
+    par quartile, part du panier par quartile."""
+    wp = w_menage * n_personnes
+    d = _classe(nv, wp, 10)
+    q = _classe(nv, wp, 4)
+    masse = nv * wp
+    a1 = [float(masse[d == k].sum() / masse.sum()) for k in range(10)]
+    a2 = {f"Q{k + 1}": {c: float(w_menage[(q == k) & (compo == c)].sum()
+                                 / w_menage[q == k].sum()) for c in COMPOSITIONS}
+          for k in range(4)}
+    m3 = panier * w_menage
+    a3 = [float(m3[q == k].sum() / m3.sum()) if m3.sum() > 0 else None for k in range(4)]
+    return {"a1": a1, "a2": a2, "a3": a3}
+
+
+def observe_erfs(population: Any) -> dict[str, Any]:
+    """Les grandeurs E2 de l'ERFS observée, à 2022 : le revenu disponible observé par unité
+    de consommation, la composition `typmen`, le panier observé."""
+    from impots.population.aggregate import consumption_units
+
+    p = population.personnes
+    par = p.group_by("household_id").agg(
+        pl.len().alias("n"), (pl.col("age") >= 14).sum().alias("a14"),
+        (pl.col("age") < 14).sum().alias("e14"))
+    m = population.menages.join(par, on="household_id", how="left", validate="1:1")
+    uc = consumption_units(m["a14"].to_numpy(), m["e14"].to_numpy())
+    compo = np.array([TYPMEN.get(int(t), "autre") for t in m["typmen"].to_list()],
+                     dtype=object)
+    capital = (p.group_by("household_id").agg(
+        ((pl.col("revenu_capitaux_declare") > 0) | (pl.col("revenu_foncier_declare") > 0))
+        .any().alias("k")).join(m.select("household_id", "weight"), on="household_id"))
+    w = m["weight"].to_numpy().astype(float)
+    return {**_profil(m["revdisp"].to_numpy() / uc, w, m["n"].to_numpy(), compo,
+                      sum(m[c].to_numpy() for c in PANIER_OBSERVE)),
+            "a4_part_menages_capital": float(
+                (capital["k"].to_numpy() * capital["weight"].to_numpy()).sum()
+                / capital["weight"].sum()),
+            "menages": m.height}
+
+
+def e2(source: Source, observe: dict[str, Any]) -> dict[str, Any]:
+    """Les axes de D-136 : le modèle sur la source, à la loi de 2022, contre l'observé."""
+    from impots.population.aggregate import consumption_units
+    from impots.population.runner import run
+
+    _sans_moteur_rapide()
+    frame, record = source.cadre(ANNEE_E2, None)
+    frame = frame.filter(pl.col("region") == "metropole")
+    h = run(frame, year=ANNEE_E2, tier="full", sample=source.echantillon).households
+    h = h.with_columns(pl.col("household_id").cast(pl.String)).join(
+        _composition(frame), on="household_id", how="left", validate="1:1")
+    uc = consumption_units(h["n_aged_14_plus"].to_numpy(), h["n_children_under_14"].to_numpy())
+    modele = _profil(h["revenu_disponible"].to_numpy() / uc,
+                     h["weight"].to_numpy().astype(float), h["n_persons"].to_numpy(),
+                     h["composition"].to_numpy(),
+                     sum(h[c].to_numpy() for c in PANIER_MODELE))
+
+    def rel(a: float | None, b: float | None) -> float | None:
+        return None if a is None or b in (None, 0) else a / b - 1.0
+
+    a1 = [{"decile": k + 1, "modele": modele["a1"][k], "observe": observe["a1"][k],
+           "ecart": rel(modele["a1"][k], observe["a1"][k])} for k in range(10)]
+    a2 = [{"quartile": qk, "composition": c, "modele": modele["a2"][qk][c],
+           "observe": observe["a2"][qk][c], "ecart": rel(modele["a2"][qk][c],
+                                                         observe["a2"][qk][c])}
+          for qk in modele["a2"] for c in COMPOSITIONS]
+    a3 = [{"quartile": f"Q{k + 1}", "modele": modele["a3"][k], "observe": observe["a3"][k],
+           "ecart": rel(modele["a3"][k], observe["a3"][k])} for k in range(4)]
+
+    def tient(e: float | None, tol: float) -> bool:
+        return e is not None and abs(e) <= tol + 1e-12
+
+    def a2_tient(x: dict[str, Any]) -> bool:
+        if x["observe"] == 0:
+            return x["modele"] == 0
+        return tient(x["ecart"], TOLERANCE_A2)
+
+    return {
+        "vieillissement": record, "menages": h.height,
+        "A1": {"deciles": a1, "tient": all(tient(x["ecart"], TOLERANCE_A1)
+                                           for x in a1[1:9]),
+               "note": "D2 à D9 ; D1 et D10 sans verdict (D-136)"},
+        "A2": {"cases": a2, "tient": all(a2_tient(x) for x in a2)},
+        "A3": {"quartiles": a3, "tient": all(tient(x["ecart"], TOLERANCE_A3) for x in a3),
+               "panier_modele": PANIER_MODELE, "panier_observe": PANIER_OBSERVE},
+        "A4": {"part_menages_capital_observee": observe["a4_part_menages_capital"],
+               "note": "sans verdict (D-136)"},
+    }
+
+
+# ---------------------------------------------------------------------------- l'ensemble
+
+
+def _commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "inconnu"
+
+
+def mesurer(sources: list[Source], observe: dict[str, Any] | None, sortie: Path, *,
+            acceptation_seule: bool = False, tirages: int = TIRAGES, graine: int = GRAINE,
+            cles_cas: tuple[str, ...] = CAS_MENAGES, cles_juges: tuple[str, ...] = JUGES,
+            annees: tuple[int, ...] = ANNEES_GRILLE, ir_net: bool = True) -> dict[str, Any]:
+    """La mesure de D-745, source par source, dans son ordre. `sortie` reçoit les passes des
+    juges, hors du dépôt."""
+    from impots.erfs.diffusion import DiffusionRefusee, _dans_le_depot
+
+    if _dans_le_depot(sortie):
+        raise DiffusionRefusee(f"{sortie} est dans le dépôt : les passes de la mesure "
+                               f"dérivent de l'ERFS et n'y vont pas (D-755)")
+    kw = {"tirages": tirages, "graine": graine}
+    resultat: dict[str, Any] = {"decision": "D-745", "commit": _commit(),
+                                "tirages": tirages, "graine": graine,
+                                "etape": "acceptation" if acceptation_seule else "tout",
+                                "ir_net": ir_net, "sources": {}}
+    for s in sources:
+        r: dict[str, Any] = {"acceptation": acceptation(s, **kw)}
+        if not acceptation_seule:
+            r["grille"] = grille(s, annees, ir_net=ir_net, **kw)
+            r["cas"] = cas(s, cles_cas, **kw)
+            r["juges"] = juges(s, sortie, cles_juges, **kw)
+            if observe is not None:
+                r["e2"] = e2(s, observe)
+        resultat["sources"][s.nom] = r
+    return resultat
+
+
+def ecrire_local(resultat: dict[str, Any], chemin: Path) -> Path:
+    """Le résultat, hors du dépôt : il dérive de l'ERFS (D-755)."""
+    from impots.erfs.diffusion import DiffusionRefusee, _dans_le_depot
+
+    if _dans_le_depot(chemin):
+        raise DiffusionRefusee(f"{chemin} est dans le dépôt : le résultat de la mesure n'en "
+                               f"sort que par `diffusion.liberer` (D-755)")
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(json.dumps(resultat, ensure_ascii=False, indent=1, default=float)
+                      + "\n", encoding="utf-8")
+    return chemin

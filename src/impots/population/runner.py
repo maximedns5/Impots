@@ -721,7 +721,21 @@ def run(
     carries the wage bills the cost needs (`SALAIRES_PAYES`).
     """
     from impots import consommation as conso_module
+    from impots.population.menages import PENSION_PERCUE
+    from impots.population.to_openfisca import colonnes_capital_observe
 
+    # A frame that carries its capital, observed (the ERFS, D-736, D-749): the reform's
+    # need for capital is met by it, and n° 41's base is not drawn beside it, which would
+    # count it twice. Said in the guards, never silent.
+    if isinstance(population, Path):
+        population = pl.read_parquet(population)
+    capital_observe = bool(set(colonnes_capital_observe()) & set(population.columns))
+    if capital_observe and impute_capital:
+        impute_capital, capital_index = False, None
+    if impute_menages and PENSION_PERCUE in population.columns:
+        raise WiringError(
+            "le cadre porte déjà la pension alimentaire reçue, observée (ERFS, D-736) : "
+            "l'imputation des données de ménages la tirerait par-dessus (D-745, D-749)")
     if conso_module.touche(reform) and not impute_consommation:
         raise WiringError(
             "la réforme règle la TVA ou une accise, que seule la consommation imputée "
@@ -787,6 +801,8 @@ def run(
         reform_frame, salary_stats = salaires_module.appliquer(frame, reform, year)
 
     guards: dict[str, Any] = {}
+    if capital_observe:
+        guards["capital"] = "observé dans le cadre, non imputé (D-749)"
     timings: dict[str, float] = {}
     if menages_stats is not None:
         timings["menages_s"] = menages_timing
@@ -795,7 +811,8 @@ def run(
     # households it can touch. Outside its field, the pass below, as it always was.
     from impots.engine import incremental
 
-    rapide = (incremental.actif() and not impute_capital and not rake_top_tail
+    rapide = (incremental.actif() and not impute_capital and not capital_observe
+              and not rake_top_tail
               and not impute_niches and not salary_reform)
     if rapide:
         return _run_rapide(frame, reform_frame, reform, conso_reform, year, tier, sample,

@@ -527,6 +527,34 @@ def _set_menages_inputs(simulation: Any, tax_benefit_system: Any, year: int,
                 simulation.set_input(case, period, values)
 
 
+def colonnes_capital_observe() -> dict[str, str]:
+    """{colonne du cadre : case de la 2042} du capital et du foncier OBSERVÉS, que seul le
+    cadre ERFS porte (`erfs.capital_foncier`, D-736)."""
+    from impots.erfs.capital_foncier import CAPITAL, FONCIER
+
+    return {**CAPITAL, **FONCIER}
+
+
+def capital_observe(frame: pl.DataFrame, foyer_ids: Any) -> dict[str, np.ndarray] | None:
+    """Les assiettes observées par foyer, dans l'ordre de `foyer_ids`, ou None pour un cadre
+    qui ne les porte pas (D-749). Écrites comme les `capital_bases`, sur toute l'histoire."""
+    colonnes = {c: case for c, case in colonnes_capital_observe().items()
+                if c in frame.columns}
+    if not colonnes:
+        return None
+    if len(colonnes) != len(colonnes_capital_observe()):
+        manque = sorted(set(colonnes_capital_observe()) - set(colonnes))
+        raise WiringError(f"capital observé incomplet, il manque {manque}")
+    par_foyer = (frame.select("foyer_id", *colonnes)
+                 .with_columns(pl.col("foyer_id").cast(pl.String))
+                 .group_by("foyer_id").agg(pl.col(c).fill_null(0.0).sum() for c in colonnes)
+                 .sort("foyer_id"))
+    if not np.array_equal(np.asarray(par_foyer["foyer_id"].to_list(), dtype=object),
+                          np.asarray(foyer_ids, dtype=object)):
+        raise WiringError("les foyers du capital observé ne s'alignent pas sur la simulation")
+    return {case: par_foyer[c].to_numpy().astype(np.float64) for c, case in colonnes.items()}
+
+
 def build_simulation(
     frame: pl.DataFrame, tax_benefit_system: Any, year: int,
     niche_bases: dict[str, Any] | None = None,
@@ -747,6 +775,13 @@ def build_simulation(
             simulation, tax_benefit_system, year, niche_bases, frame, foyer_ids)
     # The capital income on every year of the history, as the earnings are: the RFR of
     # N-2, which sets the CSG rate on a pension, holds it (D-248).
+    observes = capital_observe(frame, foyer_ids)
+    if observes:
+        if capital_bases:
+            raise WiringError(
+                "le cadre porte le capital et le foncier observés (ERFS, D-736) et une "
+                "assiette imputée : ils seraient comptés deux fois (D-749)")
+        capital_bases = observes
     if capital_bases:
         _set_niche_inputs(
             simulation, tax_benefit_system, year, capital_bases, frame, foyer_ids,

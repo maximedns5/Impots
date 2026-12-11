@@ -45,6 +45,9 @@ import polars as pl
 
 from impots.erfs.config import TABLES
 
+#: Le fichier qui marque une livraison factice, à côté des CSV (D-749).
+MARQUEUR = "FACTICE"
+
 #: La graine par défaut. Arbitraire ; même graine, mêmes tables.
 GRAINE = 2022
 
@@ -398,6 +401,10 @@ def ecrire_livraison(racine: Path, factice: Factice | None = None,
         fichier = _TABLE[table]
         _csv(csv_dir / fichier, df, noms)
         ecrire_entete_dta(stata / fichier.replace(".csv", ".dta"), vars_, df.height)
+    # Le marqueur qui dit la livraison factice : seul `essai.completer_pour_essai` le lit, et
+    # refuse toute population construite sans lui (D-749).
+    (csv_dir / MARQUEUR).write_text("population factice, aucune donnée ERFS\n",
+                                    encoding="utf-8")
     return csv_dir
 
 

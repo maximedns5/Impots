@@ -122,7 +122,8 @@ def employeurs(t: dict[str, float]) -> dict[str, float]:
     }
 
 
-def mesures_ir_net(frame: Any, annee: int, lots: int) -> dict[str, float]:
+def mesures_ir_net(frame: Any, annee: int, lots: int, garder: list | None = None
+                   ) -> dict[str, float]:
     """L'IR net d'une passe à part, niches et capital imputés (`IR_NET`), et ses termes.
 
     Par lots, comme la passe des ménages (D-362), mais chaque lot pèse la France entière
@@ -132,7 +133,10 @@ def mesures_ir_net(frame: Any, annee: int, lots: int) -> dict[str, float]:
     de chaque lot est multiplié par le poids total sur le sien, et ses totaux divisés
     d'autant ; le capital imputé ne dépend pas de l'échelle (`population.capital`, 5).
     `households_par_lots` ne le fait pas : la réconciliation qui impute les niches par
-    lots en tire trop (but 19, étape 1, rapport)."""
+    lots en tire trop (but 19, étape 1, rapport).
+
+    `garder`, une liste : y ajoute les ménages de chaque lot, leur poids ramené à leur lot,
+    pour que la somme pondérée donne les mêmes totaux (l'intervalle de D-745, D-749)."""
     import gc
     import zlib
 
@@ -151,13 +155,20 @@ def mesures_ir_net(frame: Any, annee: int, lots: int) -> dict[str, float]:
         facteur = poids / part.group_by("household_id").agg(
             pl.col("weight").mean())["weight"].sum()
         part = part.with_columns(pl.col("weight") * facteur)
-        t = aggregate.aggregate(run(part, year=annee, tier="light", impute_niches=True,
-                                    impute_capital=True,
-                                    capital_index=indice_capital(annee)).households).totals
+        h = run(part, year=annee, tier="light", impute_niches=True, impute_capital=True,
+                capital_index=indice_capital(annee)).households
+        t = aggregate.aggregate(h).totals
         for key in keys:
             totals[key] += t[key] / facteur
+        if garder is not None:
+            garder.append(h.with_columns(pl.col("weight") / facteur))
         del part
         gc.collect()
+    return mesures_ir_de(totals)
+
+
+def mesures_ir_de(totals: dict[str, float]) -> dict[str, float]:
+    """Les mesures de l'IR net, depuis les totaux de sa passe imputée."""
     return {IR_NET: totals["ir"],
             "ir_avant_niches, niches et capital imputés": totals["ir_avant_niches"],
             "reductions + credits_impot, imputés": totals["reductions"]
@@ -167,11 +178,41 @@ def mesures_ir_net(frame: Any, annee: int, lots: int) -> dict[str, float]:
 def mesures_menages(annee: int, lots: int) -> tuple[dict[str, float], dict[str, Any]]:
     """Les totaux et les comptes de la passe des ménages de `annee`, puis l'IR net de sa
     passe imputée."""
+    m, record, _, _ = mesures_menages_detail(annee, lots)
+    return m, record
+
+
+def mesures_menages_detail(annee: int, lots: int, frame: Any = None,
+                           record: dict[str, Any] | None = None, ir_net: bool = True
+                           ) -> tuple[dict[str, float], dict[str, Any], Any, Any]:
+    """`mesures_menages`, sur `frame` s'il est donné (déjà à l'année : la mesure de l'ERFS,
+    D-745), et les deux cadres de ménages, celui de la passe et celui de l'IR imputé, dont
+    `mesures_de_passe` et `mesures_ir_de` refont les mesures (l'intervalle, D-749)."""
+    import polars as pl
+
     from impots.population import aggregate
     from impots.population.runner import households_par_lots
 
-    frame, record = _population(annee)
+    if frame is None:
+        frame, record = _population(annee)
     households = households_par_lots(frame, lots, year=annee, tier="full")
+    gardes: list = []
+    m = mesures_de_passe(households)
+    if ir_net:
+        m |= mesures_ir_net(frame, annee, lots, garder=gardes)
+    ir = pl.concat(gardes, how="diagonal_relaxed") if gardes else None
+    if ir is not None:
+        agg_ir = aggregate.aggregate(ir).totals
+        if abs(agg_ir["ir"] - m[IR_NET]) > 1e-6 * max(1.0, abs(m[IR_NET])):
+            raise VerificationError("les ménages gardés de l'IR imputé ne redonnent pas "
+                                    "son total : l'intervalle serait celui d'autre chose")
+    return m, record or {}, households, ir
+
+
+def mesures_de_passe(households: Any) -> dict[str, float]:
+    """Les mesures de la passe des ménages, depuis son cadre de ménages."""
+    from impots.population import aggregate
+
     agg = aggregate.aggregate(households)
     # The existing lines read the full-take-up entitlement and its niveau de vie, as they
     # were preregistered (D-363); the expected payments of the take-up layer (but 19,
@@ -213,10 +254,8 @@ def mesures_menages(annee: int, lots: int) -> tuple[dict[str, float], dict[str, 
         "niveau de vie médian, pondéré personne": q[50],
         "D9/D1, pondéré personne": q[90] / q[10],
         **{k: c[k] for k in c},
-        **mesures_ir_net(frame, annee, lots),
     }
-    del households
-    return m, record
+    return m
 
 
 def mesures_firmes(annee: int) -> tuple[dict[str, float], dict[str, Any]]:
@@ -283,19 +322,23 @@ def grille() -> list[dict[str, Any]]:
                 raise VerificationError(f"{ligne['id']} {ligne['annee']} : la passe ne "
                                         f"mesure pas « {ligne['modele']} »")
             sim = p["mesures"][ligne["modele"]]
-            ecart = sim / ligne["publie"] - 1.0
-            tol = ligne["tolerance"]
-            # Une ligne remplacée (D-495) compte autre chose que son total publié, et une
-            # ligne préenregistrée le compte juste : elle garde son simulé et son écart,
-            # sans verdict.
-            verdict = ("remplacée" if ligne["usage"] == "remplacee" else
-                       ligne["usage"] if ligne["usage"] != "validation" else
-                       # Inclusive, and in floating point: 110/100 − 1 is 0,1000…01.
-                       "dans la tolérance" if abs(ecart) <= tol + 1e-12
-                       else "hors de la tolérance")
+            ecart, verdict = noter(ligne, sim)
             row.update(simule=sim, ecart=ecart, verdict=verdict, commit=p["commit"])
         out.append(row)
     return out
+
+
+def noter(ligne: dict[str, Any], sim: float) -> tuple[float, str]:
+    """(écart, verdict) d'une ligne publiée pour un simulé."""
+    ecart = sim / ligne["publie"] - 1.0
+    # Une ligne remplacée (D-495) compte autre chose que son total publié, et une ligne
+    # préenregistrée le compte juste : elle garde son simulé et son écart, sans verdict.
+    verdict = ("remplacée" if ligne["usage"] == "remplacee" else
+               ligne["usage"] if ligne["usage"] != "validation" else
+               # Inclusive, and in floating point: 110/100 − 1 is 0,1000…01.
+               "dans la tolérance" if abs(ecart) <= ligne["tolerance"] + 1e-12
+               else "hors de la tolérance")
+    return ecart, verdict
 
 
 def loi_d_erreur(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

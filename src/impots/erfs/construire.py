@@ -246,6 +246,7 @@ def construire(csv_dir: Path | None = None, system=None,
     from impots.population import logement
     from impots.population.skeleton import _assign_units
 
+    csv_dir = csv_dir if csv_dir is not None else erfs_dir()
     menages, individus, vides = lire(csv_dir)
     typmen = menages.select("ident", pl.col("typmen").cast(pl.String).alias("hh_type"))
     gens = individus.join(typmen, on="ident", how="left", maintain_order="left")
@@ -307,6 +308,7 @@ def construire(csv_dir: Path | None = None, system=None,
         "conjoints_sans_marque_couple": int(
             gens.filter(pl.col("is_conjoint") & (pl.col("couple") != 1)).height),
         "annee_des_montants": ANNEE_REVENUS,
+        "factice": (csv_dir / factice.MARQUEUR).exists(),
         "montants_vides": vides,
         "bruts": stats_bruts,
         "independants": stats_independants,

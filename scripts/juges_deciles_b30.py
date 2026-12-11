@@ -291,8 +291,12 @@ COLONNES = ("household_id", "weight", "n_persons", "n_aged_14_plus", "n_children
             "salaire_brut", "revenus_non_salaries")
 
 
-def passe(cle: str, alternative: bool = False, menages: int = MENAGES,
-          sortie: Path | None = None) -> Path:
+def passe(cle: str, alternative: bool = False, menages: int | None = MENAGES,
+          sortie: Path | None = None, frame: Any = None, nom: str | None = None,
+          vieillissement: dict[str, Any] | None = None) -> Path:
+    """La passe d'un juge. `frame`, s'il est donné, est la population déjà à l'année du
+    juge (la mesure de l'ERFS, D-745, D-749) : elle n'est pas lue sur disque, et `menages`
+    à None la garde entière."""
     import polars as pl
 
     from impots.api.schemas import ReformSpec
@@ -302,14 +306,19 @@ def passe(cle: str, alternative: bool = False, menages: int = MENAGES,
     juge = JUGES[cle]
     if alternative and juge.alternative is None:
         raise SystemExit(f"{cle} : pas d'alternative dans D-709")
-    nom = f"{cle}_alternative" if alternative else cle
+    nom = nom or (f"{cle}_alternative" if alternative else cle)
     sortie = sortie or SORTIE
     t0 = time.perf_counter()
     reference, reforme, poses = systemes(juge)
     controle = temoins(juge, reference, reforme)
     annee_pop = juge.alternative if alternative else juge.population
-    frame, rec = j28.population(annee_pop)
-    frame = runner.subsample(frame, menages).sort("person_id")
+    if frame is None:
+        frame, rec = j28.population(annee_pop)
+    else:
+        rec = vieillissement or {}
+    if menages is not None:
+        frame = runner.subsample(frame, menages)
+    frame = frame.sort("person_id")
     # La passe du moteur, pas le moteur rapide (sa référence lue sur disque est la loi
     # sans miroir, D-462).
     os.environ.pop(incremental.ENV, None)
