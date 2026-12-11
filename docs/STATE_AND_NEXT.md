@@ -1,5 +1,55 @@
 # State of the project, and the directions open — 2026-10-30 (Phase 11, M0 to M6)
 
+The 2026-12-11 update adds D-745, D-749 to D-751, D-755 and D-761: goal 31 (D-730,
+D-760), volets 1, 3 and 4 written and tested on the synthetic population, all on
+`claude/but31` (`claude/but31-factice` fast-forwarded into it at 4305397; from
+`claude/but30`, PR #135 not merged), no PR. **No pass has run on the ERFS, and none can
+yet**: the owner's delivery has lost its individuals' table (D-761).
+
+* **The measure, preregistered (D-745)** before any ERFS computation: five measures in
+  order, on the EEC and the ERFS at the same commit. The acceptance case
+  `ir_bareme_indexation_lfi2024` first, its result alone in D-747; then D-371's grid (the
+  90 household lines scored, the 10 firm lines a witness), goal 30's 11 household cases,
+  the decile judges (J4 and J5 first, then J1 and J3), and the E2 axes (A1 to A3 judged,
+  A4 without verdict); results in D-748. The ERFS whole (43 684 households), Insee weights,
+  **no calibration by the project**; observed capital and maintenance never imputed;
+  metropolitan only, the overseas gap carried uncorrected. Bootstrap intervals (1 000
+  draws, seed 31), Wilson for the scores. Forecast for the grid: 72 to 85 of 90.
+* **Its code, end to end on the synthetic population (D-749)**: `erfs/mesure.py` and
+  `scripts/mesure_erfs.py` (two steps, `acceptation` then `tout`), each measure through the
+  code that scored the EEC. E2 rewritten here, its code never left in the repository.
+  Results and judge passes are written outside the repository and refused inside.
+  `essai.completer_pour_essai` fills the 15 unwired columns with declared test values, on
+  the synthetic population only (a marker in its delivery; the real one is refused).
+* **D-531's complement line wired (D-750)**: `bandeau_famille_part_2_5_3_5_smic` (2022)
+  is measured on both populations with its interval; the per-person computation moves
+  into `verification`, shared with D-531's script (same share to the last digit on 2024).
+* **Lots (D-751)**: at the delivery's size (43 684 households, 95 683 persons) the measure
+  died of memory at the cases near 14 GB. A whole source now runs in eight lots everywhere
+  (`mesure.LOTS_ERFS`), the EEC's sample stays in one piece; `households_par_lots` also
+  rescales each lot for the sick-pay imputation (a real bug: an eighth of France got eight
+  times its share). **The full ERFS side runs in 69 min, peak 4.4 GB**; with the EEC side,
+  about an hour and a half on the owner's machine, 5 GB free.
+* **Disclosure, volet 4 (D-755)**, `erfs/diffusion.py`: the ERFS population can never be
+  written in the repository (rail 1); one door for an aggregate, `liberer`, which refuses
+  everything while `DECISIONS_DE_PUBLICATION` is empty (rail 2); a check over the list of
+  outputs, `scripts/controle_diffusion_erfs.py`, seven outputs, no fault (rail 3). The
+  citation and the notice to the ADISP, the Comité du secret statistique and the DGFiP
+  are drafts, to be checked against the convention.
+* **The delivery (D-761)**: `fpr_indiv_2022` is gone in all four formats on the owner's
+  machine; the households' table and the documentation are intact, at D-135's sizes.
+  `schema_erfs.py --partiel` writes the dictionary of the tables present;
+  `scripts/liste_variables_erfs.py` reads the public `Liste_Variables_FPR_2022.xls`. **An
+  incident, on the record**: commit 70a9187 was pushed with a delivery path in a
+  docstring, which the data guard had refused; the next commit removes it, history is not
+  rewritten.
+* **A file changed at the Drees (D-750)**: the pensions index workbook of D-737 is served
+  at 47 305 bytes against 53 766 in the manifest; the downloader refuses it, so a fresh
+  container can no longer age the populations to any year but 2024.
+* **Tests.** The light ERFS tests and those of the touched files pass (184 passed, 3
+  skipped); ruff, the data guard and the disclosure check green. No `make impact`, no heavy
+  tests. Not started: volet 2, calibration (D-740 to D-744).
+
 The 2026-12-08 update adds D-731 to D-739: goal 31, « the households' population on the
 ERFS 2022 » (D-730, D-760), volet 1, the builder, on `claude/but31-factice` (from
 `claude/but31`, itself from `claude/but30`, PR #135 not merged), no PR. **This file has no
@@ -1612,59 +1662,51 @@ download list.
 ## What the next session does if nobody says otherwise
 
 **The goal decides** (`docs/BUT.md`, D-286, revised in D-296). The goal open is **goal
-31**, « the households' population on the ERFS 2022 » (D-730, D-760), on
-`claude/but31-factice` (from `claude/but31`, from `claude/but30`, PR #135 not merged). Its
-order (D-760): the dictionary, the synthetic population, the builder and its tests, the
-measure's preregistration (D-745), then the passes on the owner's machine. The decision
-numbers are reserved by D-730: D-731 to D-739 the builder (all used), D-740 to D-744 the
-calibration, D-745 to D-754 the measure (D-745 for its preregistration, D-746 for the J5
-rerun's result), D-755 to D-759 disclosure, D-760 on the junction.
+31**, « the households' population on the ERFS 2022 » (D-730, D-760), on `claude/but31`
+(from `claude/but30`, PR #135 not merged). The decision numbers are reserved by D-730:
+D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (none used); D-745
+to D-754 the measure (D-745 its preregistration, D-746 the J5 rerun's result, D-747 the
+acceptance case's result, D-748 the other results, D-749 to D-751 used); D-755 to D-759
+disclosure (D-755 used); D-760 and on for the junction (D-760, D-761 used).
 
 **The rules that bind every step of this goal.** No ERFS byte, and no output derived from
 its rows, in a container or in git (D-134, D-140): a session writes code and tests on the
 synthetic population (`erfs/factice.py`), the owner runs the passes. `calibrate.py` is open
-for this goal only, each margin naming its source in a preregistration. A computation
-compared to a judge is preregistered and pushed before it runs. No `make full` without the
-owner.
+for this goal only, each margin naming its source in a preregistration. D-745's
+tolerances, cases, judges and forecast do not change. Anything that leaves the owner's
+machine goes through `diffusion.liberer`. No `make full` without the owner.
 
-**What a session can do alone, in a container, in this order.**
+**What waits on the owner, by what it unblocks.**
 
-1. **Disclosure, volet 4** (D-755 to D-759). The list of every output that can leave the
-   owner's machine (reports, twin cells, site pages, API answers), and a check that each
-   goes through `erfs/disclosure.py` before the first publication, proven on the synthetic
-   population. Nothing in it waits for the dictionary.
-2. **The measure's preregistration, D-745**, written before any ERFS pass: what is
-   measured and against what, with the tolerances already written (D-371's grid, the
-   acceptance case `ir_bareme_indexation_lfi2024`, goal 30's scored cases and its law of
-   error, the decile judges J4 and J5 first, the E2 axes, A2 and A3 to pass), the EEC and
-   ERFS scores side by side, and the forecast. It may be pushed before the builder is
-   complete; the passes wait for it.
-3. **The run path for the ERFS frame**: hand `capital_foncier.bases_foyers` to
-   `build_simulation` as `capital_bases`, refuse `impute_capital` beside it (D-736), and
-   make the measure's scripts take the ERFS frame. It is testable on the synthetic
-   population only once `verifier_pret()` passes, so the code can wait for the dictionary;
-   its design does not.
-4. **The calibration's reading, volet 2** (D-740 to D-744): which of D-371's margins the
-   ERFS observes (wage bill, pensions, part of the benefits) and moves to validation,
-   which remain and on what source. A document and a preregistration first, code after.
-5. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),
-   like D-681's BDM files. A check on the observations rather than the bytes, decided and
-   recorded (a task is proposed).
+1. **Download the delivery again** from the ADISP space (convention n° 38715), then run
+   `verify_erfs.py` (D-761). Without the individuals' table nothing of goal 31 runs.
+2. **The dictionary**: `scripts/schema_erfs.py` (or `--partiel` meanwhile) and
+   `scripts/liste_variables_erfs.py`, the files read over, then a line each in
+   `ERFS_NAME_ALLOWED` and filed under `docs/erfs/` (D-760, D-761). Then
+   `factice.confronter()` lists the gaps, the provisional names are fixed in `SCHEMA`,
+   and the 15 unwired columns get their variables (D-732 to D-734).
+3. **The Drees workbook**: check that his copy has the manifest's fingerprint; if the Drees
+   changed its version, a D-entry (D-750).
+4. **The passes**, on his machine, detached, once 1 and 2 are done:
+   `scripts/mesure_erfs.py acceptation`, result in D-747; then `tout`, results in D-748.
+   And the J5 rerun of D-739, result in D-746.
+5. **What may be published** (D-730, D-755): a decision in `DECISIONS_DE_PUBLICATION`, the
+   threshold (50 suggested), the notice's final wording. Until then nothing public derives
+   from the ERFS.
+6. **Commit 70a9187** (D-761): keep it in the history, or rewrite the history of
+   `claude/but31` before the goal's PR.
 
-**What waits on the owner, and unblocks the most.**
+**What a session can do alone, in a container, meanwhile.**
 
-* `scripts/schema_erfs.py` run and the dictionary filed under
-  `docs/erfs/dictionnaire_fpr_2022.json`, with its line in `ERFS_NAME_ALLOWED` (D-760).
-  Then `factice.confronter()` lists the gaps, each provisional name is fixed in `SCHEMA`,
-  and the 15 columns left to wire (housing, region, employment, the self-employed's sector)
-  get their variables (D-732 to D-734).
-* The public FPR dictionary PDF, read on his machine: self-employed, property and capital
-  amounts before or after the flat allowance; a tax regime, the NAF, capital gains (D-734,
-  D-736).
-* The Drees workbook fetched and its fingerprint checked (D-737): `insee_constate` needs
-  it since D-738.
-* The J5 rerun's passes (D-739), the result in D-746.
-* Whether to open the goal's PR when volet 1 is wired, or to keep the branch.
+1. **The calibration's reading, volet 2** (D-740 to D-744): which of D-371's margins the
+   ERFS observes and moves to validation, which remain and on what source. A document and
+   a preregistration first; D-745 measures the ERFS uncalibrated, a calibrated ERFS is a
+   second measure, preregistered apart.
+2. **The publishable tables** of volet 3, once the owner says what is published: each
+   amount with the unweighted count behind it, for `diffusion.liberer` (D-749, D-755).
+3. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),
+   like D-681's BDM files; a check on the observations rather than the bytes, decided and
+   recorded.
 
 **Publishing the site** stays the owner's decision, two settings away (D-304): Pages on
 « GitHub Actions », `SITE_PUBLIE=oui`. Any case whose year is not its population's needs an
