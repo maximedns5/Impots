@@ -57,6 +57,10 @@ JEU_CONSTATE = "insee_constate"
 
 #: D-745 : les intervalles.
 TIRAGES, GRAINE, NIVEAU = 1000, 31, 0.95
+#: D-751 : la population ERFS entière passe par huit lots. D'un seul tenant, la passe de
+#: l'acceptation tenait 12,8 Go sur la factice de 43 684 ménages, et celle des cas manquait
+#: de mémoire vers 14 Go.
+LOTS_ERFS = 8
 #: D-745, la mesure 1.
 ACCEPTATION = "ir_bareme_indexation_lfi2024"
 #: D-745, la mesure 2 : les années, et le témoin des entreprises.
@@ -101,7 +105,8 @@ class Source:
     """Les ménages des cas, du cas d'acceptation et des juges ; None : la population
     entière (l'ERFS, D-745)."""
     lots: int
-    """Les lots de la passe de la grille (D-362)."""
+    """Les lots des passes (D-362) : la grille, et, pour une source entière, l'acceptation,
+    les cas, les juges et E2 (D-751)."""
 
 
 def source_eec(chemin: Path = POPULATION_EEC, echantillon: int | None = 20_000,
@@ -123,7 +128,7 @@ def source_eec(chemin: Path = POPULATION_EEC, echantillon: int | None = 20_000,
     return Source("eec", cadre, echantillon, lots)
 
 
-def source_erfs(population: Any, lots: int = 1) -> Source:
+def source_erfs(population: Any, lots: int = LOTS_ERFS) -> Source:
     """La population ERFS du constructeur, entière, vieillie depuis 2022 (D-735, D-738) ;
     au-delà de 2024, par le jeu du cas, depuis 2024."""
     from impots import hypotheses
@@ -146,6 +151,17 @@ def source_erfs(population: Any, lots: int = 1) -> Source:
         return v.personnes, v.stats["vieillissement"]
 
     return Source("erfs", cadre, None, lots)
+
+
+def menages(source: Source, frame: pl.DataFrame, **kw: Any) -> pl.DataFrame:
+    """Le cadre des ménages d'une passe : l'échantillon de la source s'il y en a un (l'EEC,
+    d'un seul tenant, comme ses études), sinon la population entière par lots (l'ERFS,
+    D-751), chaque lot au poids de la France le temps de ses imputations."""
+    from impots.population.runner import households_par_lots, run
+
+    if source.echantillon is not None:
+        return run(frame, sample=source.echantillon, **kw).households
+    return households_par_lots(frame, source.lots, **kw)
 
 
 # ---------------------------------------------------------------------------- les intervalles
@@ -201,13 +217,12 @@ def acceptation(source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE
     from impots.api.schemas import ReformSpec
     from impots.behavioural import chiffrages
     from impots.population import aggregate
-    from impots.population.runner import run
 
     _sans_moteur_rapide()
     case = next(c for c in chiffrages.load() if c.key == ACCEPTATION)
     frame, record = source.cadre(case.year, None)
-    h = run(frame, year=case.year, reform=ReformSpec(**case.reform), tier=case.tier,
-            sample=source.echantillon).households
+    h = menages(source, frame, year=case.year, reform=ReformSpec(**case.reform),
+                tier=case.tier)
 
     def cout(hb: pl.DataFrame) -> float:
         return float(aggregate.aggregate(hb).reform_cost)
@@ -327,7 +342,6 @@ def prix_du_cas(cle: str, source: Source, *, tirages: int = TIRAGES, graine: int
     from impots.api.schemas import ReformSpec
     from impots.population import aggregate
     from impots.population import imputations as imp
-    from impots.population.runner import run
 
     _sans_moteur_rapide()
     c = preregistration.load(cle)
@@ -347,8 +361,8 @@ def prix_du_cas(cle: str, source: Source, *, tirages: int = TIRAGES, graine: int
             "wage": record.get("facteur_salaires", 1.0),
             "price": record.get("facteur_prix", 1.0),
             "pension": record.get("facteur_pensions", 1.0)}
-    h = run(frame, year=scenario.year, reform=reforme, tier="full",
-            sample=source.echantillon, **imputees.runner(), **extra).households
+    h = menages(source, frame, year=scenario.year, reform=reforme, tier="full",
+                **imputees.runner(), **extra)
     # Un cas révisé en effet budgétaire (D-292, D-704) : sa conversion de l'année pleine,
     # linéaire, appliquée telle quelle (le rapport que le registre garde).
     conversion = (c.mechanical_eur / c.revision["annee_pleine_eur"]
@@ -403,7 +417,8 @@ def juge(cle: str, source: Source, sortie: Path, *, alternative: bool = False,
     frame, record = source.cadre(annee_pop, None)
     nom = f"{source.nom}_{cle}" + ("_alternative" if alternative else "")
     chemin = j30.passe(cle, alternative, menages=source.echantillon, sortie=sortie,
-                       frame=frame, nom=nom, vieillissement=record)
+                       frame=frame, nom=nom, vieillissement=record,
+                       lots=1 if source.echantillon is not None else source.lots)
     h = pl.read_parquet(chemin)
     servi = j30.mesurer(h, j30.champ(h))
     publies = json.loads(j30.PUBLIES.read_text(encoding="utf-8"))
@@ -515,12 +530,11 @@ def observe_erfs(population: Any) -> dict[str, Any]:
 def e2(source: Source, observe: dict[str, Any]) -> dict[str, Any]:
     """Les axes de D-136 : le modèle sur la source, à la loi de 2022, contre l'observé."""
     from impots.population.aggregate import consumption_units
-    from impots.population.runner import run
 
     _sans_moteur_rapide()
     frame, record = source.cadre(ANNEE_E2, None)
     frame = frame.filter(pl.col("region") == "metropole")
-    h = run(frame, year=ANNEE_E2, tier="full", sample=source.echantillon).households
+    h = menages(source, frame, year=ANNEE_E2, tier="full")
     h = h.with_columns(pl.col("household_id").cast(pl.String)).join(
         _composition(frame), on="household_id", how="left", validate="1:1")
     uc = consumption_units(h["n_aged_14_plus"].to_numpy(), h["n_children_under_14"].to_numpy())

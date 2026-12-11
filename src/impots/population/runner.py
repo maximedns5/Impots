@@ -85,8 +85,12 @@ def households_par_lots(population: pl.DataFrame | Path, lots: int, **kwargs: An
     # of the bracket » (`niches.impute`): a lot that weighs a quarter of France would draw
     # four times too many (but 19, étape 1). Each lot then weighs all France while it runs,
     # and its households take their own weight back after. The households' data of
-    # `population.menages` the same: each total is calibrated on the lot's weights.
-    rescale = bool(kwargs.get("impute_niches") or kwargs.get("impute_menages"))
+    # `population.menages` the same: each total is calibrated on the lot's weights. And
+    # the sick pay of `population.ij`, which spreads the CCSS total over the weighted mass
+    # it sees: a lot that weighs a quarter of France would get four times its share
+    # (D-751).
+    rescale = bool(kwargs.get("impute_niches") or kwargs.get("impute_menages")
+                   or kwargs.get("impute_ij"))
     total = _household_weight(frame) if rescale else 1.0
     parts = []
     for k in range(lots):

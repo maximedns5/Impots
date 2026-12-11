@@ -132,3 +132,23 @@ def test_une_acceptation_seule_s_arrete_la(constate, tmp_path):
         r = mesure.mesurer([mesure.source_erfs(p)], None, Path(sortie), tirages=3,
                            acceptation_seule=True)
     assert set(r["sources"]["erfs"]) == {"acceptation"} and r["etape"] == "acceptation"
+
+
+def test_les_lots_rendent_la_passe_d_un_seul_tenant(constate, tmp_path):
+    """La population ERFS entière passe par lots pour tenir en mémoire (D-751). Sans
+    imputation, un lot ne voit rien de la population autour de lui : l'acceptation, E2 et
+    un juge rendent, en trois lots, ce qu'ils rendent d'un seul tenant."""
+    p = _population(40, 2022, tmp_path / "a")
+    un, trois = mesure.source_erfs(p, lots=1), mesure.source_erfs(p, lots=3)
+    a1 = mesure.acceptation(un, tirages=3)
+    a3 = mesure.acceptation(trois, tirages=3)
+    assert a3["simule_eur"] == pytest.approx(a1["simule_eur"], rel=1e-9, abs=1e-6)
+    assert a3["menages"] == a1["menages"]
+    obs = mesure.observe_erfs(p)
+    e1, e3 = mesure.e2(un, obs), mesure.e2(trois, obs)
+    assert [x["modele"] for x in e3["A3"]["quartiles"]] == pytest.approx(
+        [x["modele"] for x in e1["A3"]["quartiles"]], rel=1e-9, abs=1e-9)
+    j1 = mesure.juge("j4", un, tmp_path / "s1", tirages=3)
+    j3 = mesure.juge("j4", trois, tmp_path / "s3", tirages=3)
+    assert j3["servi_au_champ"]["ensemble"] == pytest.approx(
+        j1["servi_au_champ"]["ensemble"], rel=1e-9, abs=1e-9)

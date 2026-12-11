@@ -1881,3 +1881,27 @@ def test_lots_with_niches_draw_each_lot_as_if_it_weighed_all_france(monkeypatch)
     out = runner.households_par_lots(frame, 4, impute_niches=True)
     assert seen == pytest.approx([total] * 4)
     assert float(out["weight"].sum()) == pytest.approx(total)
+
+
+def test_les_lots_remettent_les_ij_au_poids_de_la_france(monkeypatch):
+    """`population.ij` répartit le total de la CCSS sous les poids qu'il voit : un lot qui
+    pèse un quart de la France en recevrait quatre fois sa part. Chaque lot pèse donc la
+    France le temps de sa passe, et ses ménages reprennent leur poids après (D-751)."""
+    from types import SimpleNamespace
+
+    from impots.population import runner
+
+    frame = pl.DataFrame({"household_id": [f"m{i}" for i in range(40) for _ in (0, 1)],
+                          "weight": [float(i % 5 + 1) for i in range(40) for _ in (0, 1)]})
+    total = float(sum(i % 5 + 1 for i in range(40)))
+    seen = []
+
+    def fake_run(part, **kwargs):
+        seen.append(runner._household_weight(part))
+        households = part.group_by("household_id").agg(pl.col("weight").mean())
+        return SimpleNamespace(households=households)
+
+    monkeypatch.setattr(runner, "run", fake_run)
+    out = runner.households_par_lots(frame, 4, impute_ij=True)
+    assert seen == pytest.approx([total] * 4)
+    assert float(out["weight"].sum()) == pytest.approx(total)

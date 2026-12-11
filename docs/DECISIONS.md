@@ -46426,3 +46426,62 @@ comme il le doit (D-004). Une session neuve ne peut donc plus vieillir les popul
 vers une autre année que 2024. Au propriétaire : vérifier que sa copie a l'empreinte du
 manifeste, avant la passe ; si la Drees a changé de version, c'est une D-entrée, pas une
 mise à jour silencieuse.
+
+## D-751 — La population ERFS entière passe par lots ; la mesure tient en 4,4 Go
+
+**La décision** (le propriétaire, 11 décembre : « fais le découpage en lots »). Mesurée
+sur la factice à la taille de la livraison (43 684 ménages, 95 683 personnes, 1 000
+tirages, passe d'essai hors rapports), la mesure de D-745 ne tenait pas : l'acceptation
+montait à 12,8 Go, et les cas puis les juges, relancés seuls, étaient tués par le manque
+de mémoire vers 14 Go, la limite du conteneur. L'EEC passe sur un échantillon de 20 000
+ménages ; l'ERFS passe entière (D-745), et l'acceptation, les cas, les juges et E2 la
+faisaient tourner d'un seul tenant. Seule la grille la découpait, et en un lot.
+
+**Ce qui change.** Une passe sur une source entière passe par
+`runner.households_par_lots`, huit lots (`mesure.LOTS_ERFS`), la grille comprise. Chaque
+ménage va à un lot par un crc32 de son identifiant. Les ménages des lots se concatènent :
+les totaux, les déciles et l'intervalle bootstrap sont ceux du cadre entier. L'EEC ne
+change pas : son échantillon passe d'un seul tenant, comme dans ses études. La passe des
+juges (`juges_deciles_b30.passe`) prend un argument `lots`. À 1 par défaut, c'est la
+passe du but 30, dont les rapports ne bougent pas.
+
+**Une imputation remise à l'échelle.** `households_par_lots` faisait peser la France à
+chaque lot, le temps de sa passe, pour les niches et les données des ménages. Elle le
+fait maintenant aussi pour les IJ : `population.ij` répartit le total de la CCSS sous les
+poids qu'il voit, et un lot d'un huitième en aurait reçu huit fois sa part. Le capital
+imputé ne dépend pas de l'échelle, ni la consommation (des moyennes par décile). Seul
+autre appelant concerné, `mesure_melenchon_b27.py` : ses imputations sont le capital et
+les ménages, pas les IJ ; son nombre ne bouge pas.
+
+**Ce que les lots changent, et ne changent pas.** Sans imputation, un lot ne voit rien de
+la population autour de lui : l'acceptation, E2 et un juge rendent en trois lots ce
+qu'ils rendent d'un seul tenant. Le test le tient sur la factice. Une imputation qui
+classe les ménages (les niches, par décile de RFR) les classe dans leur lot : c'est un
+terme d'échantillonnage, déjà accepté par la grille (D-362). Il touche ici l'IR net de la
+grille et les cas à imputation. Aucun nombre de l'ERFS n'existe encore ; le protocole de
+D-745 garde ses tolérances, ses cas, ses juges et son pronostic. Le découpage est
+consigné ici, avant la passe.
+
+**La passe mesurée en huit lots**, sur la factice pleine, avec le jeu d'indices des
+tests (le fichier de la Drees refusé, D-750 ; les taux ne changent pas le temps) :
+
+| étape | un seul tenant | huit lots | pointe, huit lots |
+|---|---:|---:|---:|
+| construction | 56 s | 53 s | 3,8 Go |
+| acceptation | 169 s, 12,8 Go | 202 s | 3,8 Go |
+| grille 2022, 2023, 2024 | 576 s | 695 s | 3,9 Go |
+| cas (11) | tuée vers 14 Go | 1 856 s | 4,1 Go |
+| juges (4, et l'alternative de J5) | tuée vers 14 Go | 1 230 s | 4,4 Go |
+| E2 | non atteinte | 113 s | 4,4 Go |
+| **ensemble, côté ERFS** | | **4 151 s (69 min)** | **4,4 Go** |
+
+Les lots coûtent environ 20 % de temps sur les étapes qui passaient déjà. Le côté EEC
+n'est pas mesuré ici (son échantillon de 20 000 ménages, ses passes connues). Sur la
+machine du propriétaire, la passe `tout` demande donc de l'ordre d'une heure et demie,
+et 5 Go de mémoire libre.
+
+**Les tests.** `test_les_lots_remettent_les_ij_au_poids_de_la_france`
+(`test_population.py`), rouge sur le code d'avant, vert après ;
+`test_les_lots_rendent_la_passe_d_un_seul_tenant` (`test_erfs_mesure.py`). Les tests
+légers des fichiers touchés passent : 184 réussis, 3 sautés, en 6 minutes. `ruff` et le
+garde-fou au vert.

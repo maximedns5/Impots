@@ -293,10 +293,12 @@ COLONNES = ("household_id", "weight", "n_persons", "n_aged_14_plus", "n_children
 
 def passe(cle: str, alternative: bool = False, menages: int | None = MENAGES,
           sortie: Path | None = None, frame: Any = None, nom: str | None = None,
-          vieillissement: dict[str, Any] | None = None) -> Path:
+          vieillissement: dict[str, Any] | None = None, lots: int = 1) -> Path:
     """La passe d'un juge. `frame`, s'il est donné, est la population déjà à l'année du
     juge (la mesure de l'ERFS, D-745, D-749) : elle n'est pas lue sur disque, et `menages`
-    à None la garde entière."""
+    à None la garde entière. `lots` la passe par groupes de ménages
+    (`runner.households_par_lots`), pour qu'une population entière tienne en mémoire
+    (D-751) ; à 1, la passe d'un seul tenant, celle du but 30."""
     import polars as pl
 
     from impots.api.schemas import ReformSpec
@@ -332,7 +334,8 @@ def passe(cle: str, alternative: bool = False, menages: int | None = MENAGES,
     runner.baseline = lambda: reference
     runner.reformed_for = lambda _spec, _year: reforme
     try:
-        h = runner.run(frame, year=juge.annee, reform=spec, tier="full").households
+        h = runner.households_par_lots(frame, lots, year=juge.annee, reform=spec,
+                                       tier="full")
     finally:
         runner.baseline, runner.reformed_for = garde
     lues = {*COLONNES, "revenu_disponible", *juge.variables}
@@ -352,6 +355,7 @@ def passe(cle: str, alternative: bool = False, menages: int | None = MENAGES,
     meta = {"commit": j28.commit(), "juge": cle, "mesure": juge.mesure,
             "figure": juge.figure, "annee_loi": juge.annee, "annee_population": annee_pop,
             "alternative": alternative, "vieillissement": rec, "menages": menages,
+            "lots": lots,
             "surcharges": poses, "temoins": controle, "totaux": totaux,
             "duree_s": round(time.perf_counter() - t0, 1),
             "sens": "gain = revenu_disponible − revenu_disponible_reform (la loi avec la "
