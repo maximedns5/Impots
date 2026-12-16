@@ -46485,3 +46485,66 @@ et 5 Go de mémoire libre.
 `test_les_lots_rendent_la_passe_d_un_seul_tenant` (`test_erfs_mesure.py`). Les tests
 légers des fichiers touchés passent : 184 réussis, 3 sautés, en 6 minutes. `ruff` et le
 garde-fou au vert.
+
+## D-752 — Les tableaux publiables de la mesure : chaque nombre porte son effectif
+
+**La décision** (le propriétaire, 16 décembre : « passe aux tableaux publiables », dans la
+session de la branche factice ; puis « reporte ses tableaux publiables sur claude/but31 en
+D-752 »). Écrite sous le numéro D-751 sur `claude/but31-factice` (e0f5a5af), sur une base
+sans D-750 ni D-751 de `claude/but31` ; reportée ici, renumérotée, l'effectif de la ligne
+de D-531 lu par `complement` (D-750) au lieu du script. La branche factice garde son
+commit comme trace ; sa D-750, un doublon de celle-ci, n'est pas reportée. La
+mesure de D-745 rend un résultat qui reste sur la machine du propriétaire (D-749). Ce qui en
+sort passe par `diffusion.liberer` (D-755), qui lit, pour chaque case, les ménages non
+pondérés qui la portent, contre le plancher de 50 de D-745. Le résultat ne portait pas ces
+effectifs. Il les porte désormais, et le résultat se découpe en tableaux.
+
+**Les effectifs, comme D-745 les définit** : un décile par ses ménages, un total par les
+ménages qui y contribuent. Une clé de plus à chaque mesure ; aucun nombre ne change.
+* l'acceptation et les cas : les ménages dont une colonne X diffère de X_reform
+  (`contribuent`) ;
+* la grille : les ménages où l'une des colonnes de la mesure est non nulle (`CONTRIBUTIONS`,
+  mesure par mesure) ; un quantile, tous les ménages ; un compte `n_…`, ses ménages ; l'IR
+  net, le cadre de sa passe imputée ; le complément de D-531, les ménages qui ont une
+  personne de la bande avec un bandeau non nul ;
+* les juges : `juges_deciles_b30.mesurer` rend `effectifs_deciles`, les ménages de chaque
+  dixième ; G1, tous les ménages du champ ;
+* E2 : chaque décile, chaque case quartile × composition et chaque quartile du panier, côté
+  modèle et côté observé, chacun son effectif.
+Une mesure dont une colonne manque au cadre a un effectif inconnu (None), pas un effectif
+substitué.
+
+**Les tableaux** (`mesure.tableaux`) : par source, l'acceptation, la grille de chaque
+année, les cas, chaque juge (G1 et ses dix déciles), et les axes A1, A2 et A3 d'E2. Chaque
+nombre a ses bornes bootstrap à côté, au même effectif. Les verdicts et les notes ne sont
+pas des cases : ils se lisent dans la D-entrée du résultat. Les tableaux de la source EEC
+passent par le même rail : ils sont nés de la même mesure, et ceux d'E2 portent l'observé
+de l'ERFS.
+
+**Le tableau entier, ou rien** (`mesure.publier`). Chaque tableau passe par `liberer`. Une
+case sous le plancher, un effectif inconnu ou une décision de publication absente le
+retiennent entier (la règle de `disclosure.check` : une case retirée d'un tableau dont les
+marges sont publiées se retrouve par soustraction). Les tableaux libérés sont écrits,
+tamponnés, par `ecrire_libere` ; les retenus ne s'écrivent pas, car leur raison peut nommer
+une case fine. `scripts/mesure_erfs.py publier <résultat.json> D-<n>` les affiche.
+
+**Deux portes, que le code n'ouvre pas.** `DECISIONS_DE_PUBLICATION` est vide : aujourd'hui,
+`publier` retient tout. Et les tableaux s'écrivent dans `reports/erfs/`, des noms que le
+garde-fou refuse au commit : chacun entre dans `ERFS_NAME_ALLOWED` par la main du
+propriétaire, après lecture. Les deux restent à lui.
+
+**Les tests** (`tests/test_erfs_mesure.py`, 11 légers). Le bout en bout tient les
+effectifs sur deux factices : ceux des déciles du juge et d'A1 somment aux ménages, et la
+médiane est portée par tous. Sans décision, tout est retenu et rien n'est écrit. Sur un
+résultat fabriqué, sous une décision de test : un juge dont un décile a 49 ménages est
+retenu entier, l'acceptation est écrite, et `diffusion.controler` la passe ; à 60 partout,
+les deux sont écrits. Un effectif inconnu retient son tableau. Le comptage des
+contributions est tenu sur un petit cadre. Un premier test supposait un ménage dans la
+bande de 2,5 à 3,5 Smic sur la factice de 30 ménages ; elle n'en a pas. Le test était
+faux : il tient désormais qu'un effectif nul va avec une part nulle. Sur la branche
+factice, 24 tests verts en 79 secondes. Reporté ici, avec les lots de D-751 : 32 tests
+légers (la mesure, les juges, la diffusion) en 4 min 30 ; `ruff`, le garde-fou et le
+contrôle de la diffusion (sept sorties, aucune faute) au vert.
+
+**Ce qui ne change pas.** Aucun nombre, aucune tolérance, aucun plancher ; `calibrate.py`,
+le garde-fou et `DECISIONS_DE_PUBLICATION` ne sont pas touchés.

@@ -424,7 +424,11 @@ def mesurer(h: Any, garde: np.ndarray, suffixe: str = "") -> dict[str, Any]:
         "niveau_de_vie_contrefactuel_moyen": nv_decile,
         "cout_md": float((gain * uc * w).sum() / 1e9),
         "gagnants_menages": float(w[gain > 1.0].sum()),
+        # Les ménages non pondérés de chaque dixième : l'effectif que la diffusion lit
+        # (D-752). Une clé de plus, aucun nombre changé.
+        "effectifs_deciles": [int((d == k).sum()) for k in range(10)],
     }
+
 
 # --------------------------------------------------------------------------- #
 # le verdict (D-709, exactement)
