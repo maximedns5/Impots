@@ -46481,3 +46481,175 @@ faux : il tient désormais qu'un effectif nul va avec une part nulle. 24 tests v
 
 **Ce qui ne change pas.** Aucun nombre, aucune tolérance, aucun plancher ; `calibrate.py`,
 le garde-fou et `DECISIONS_DE_PUBLICATION` ne sont pas touchés.
+
+## D-740 — La lecture du calage sur l'ERFS : ce qui passe en validation, ce qui reste
+
+**La décision** (le propriétaire, 16 décembre : « passe à la lecture du calage, volet 2 »).
+Le volet 2 du but 31 relit les cibles que la population EEC dépense, une à une, face à
+l'ERFS. Ce que l'ERFS observe quitte la calibration et passe en validation. Ce qui reste
+nomme sa source. Cette entrée est le document et le préenregistrement que D-730 et
+`STATE_AND_NEXT` demandaient avant tout code. **Aucun code n'est écrit, aucun nombre ne
+change, `calibrate.py` n'est pas touché.** Aucun calcul sur l'ERFS n'a eu lieu.
+
+### Le relevé : ce que la population EEC dépense
+
+Le relevé a lu `build.py`, `calibrate.py`, `margins.py`, `incomes.py`, `skeleton.py`,
+`logement.py`, `recours.py`, `emploi_discontinu.py` et les imputations du `runner`. Une
+cible « dépensée » est un nombre publié que la population est forcée d'atteindre : des
+poids calés dessus, des revenus mis à l'échelle, un taux de recours résolu. Il y en a 25,
+en six familles.
+
+1. **Les poids** (`build.py:131`, le seul appel de `rake`) : les ménages par type et par
+   statut d'occupation du recensement 2023 (D-017, D-365), sous la contrainte de dérive de
+   l'âge × sexe, qui vise les totaux propres de l'EEC.
+2. **Les niveaux de revenus** (`incomes.py`) : la masse salariale D11 au champ de
+   l'enquête (1 111,65 Md€ × 0,9305, soit 1 034,4 Md€ en 2024), les salaires imposables
+   déclarés (829,3 Md€), les revenus des non-salariés hors gérants (73,8 Md€, Insee) et la
+   rémunération des gérants (30,7 Md€), les pensions déclarées (374,4 Md€, la seule ligne
+   de la grille marquée « calibration »), les allocations chômage (35,9 Md€, Unédic), la
+   rémunération hors assiette des cotisations (30,7 Md€).
+3. **Les formes des revenus** : les quantiles des salaires par PCS, par centile du privé et
+   par versant de la fonction publique ; le salaire moyen par âge × sexe ; le salaire
+   horaire en parts de Smic (D-494, D-532) ; le niveau de vie par statut d'occupation
+   (D-497).
+4. **La démographie tirée** (`skeleton.py`) : les enfants de moins de 15 ans et leur
+   répartition par famille (D-013), les enfants de 18 à 24 ans chez leurs parents, l'union
+   libre par âge, les majeurs rattachés (D-365), la zone APL et le loyer HLM au m².
+5. **Le recours** (`recours.py`) : le RSA sur le non-recours de la Drees (D-370), la prime
+   d'activité sur les 4,628 M de foyers payés de la Cnaf (D-494, D-497).
+6. **Les imputations du runner**, à la demande : les niches par décile (D-066), l'assiette
+   du PFU (D-097, D-248), la queue haute (D-120, éteinte par défaut), les indemnités
+   journalières (D-305), et celles de `menages` (heures supplémentaires, frais réels,
+   pensions alimentaires, frais de garde, intérêts d'emprunt, étudiants et boursiers).
+
+**Une trouvaille, dite et non corrigée.** La ligne `ppa_foyers_servis` de 2024 (4 628 000,
+Cnaf, tolérance 25 %) est marquée « validation ». C'est pourtant exactement la cible sur
+laquelle le recours de la prime d'activité a été résolu (D-495, D-497) : sur l'EEC, elle
+est dépensée. Le résidu n'est pas nul, car le recours a été résolu sur 20 000 ménages. Le
+propriétaire décide s'il faut la marquer autrement pour l'EEC ; cette entrée ne touche ni
+son usage ni sa tolérance. Sur l'ERFS, la ligne redevient une vraie validation, puisque le
+recours n'y est pas recalé (ci-dessous).
+
+### Ce que devient chaque famille sur l'ERFS
+
+**Les poids : aucun calage par le projet** (D-745 l'a fixé pour la mesure). Les poids
+`wprm` et `wpri` sont calés par l'Insee sur ses propres marges ; un second calage
+déplacerait ce qu'on veut mesurer. Les ménages par type et par statut d'occupation passent
+en validation (ci-dessous). Un calage de l'ERFS de 2022 sur la démographie de 2024 serait
+une seconde mesure, préenregistrée à part (D-741, réservée, non proposée ici). Elle ne se
+proposera que si les lignes démographiques ci-dessous manquent.
+
+**Les niveaux de revenus : observés, ils passent en validation.** Le constructeur lit le
+salaire, le chômage, les pensions, les revenus des indépendants et la pension alimentaire
+déclarés (D-732 à D-734), sans aucune mise à l'échelle. Les masses salariale, des pensions
+et du chômage deviennent des lignes de validation (ci-dessous). Les revenus des
+non-salariés ont déjà leur ligne dans la grille (`revenus_non_salaries_hors_gerants`,
+DGFiP, 15 %), mesurée par D-745. La rémunération des gérants ne se sépare pas dans l'ERFS
+tant que le dictionnaire ne le dit pas ; elle reste dans le salaire, des deux côtés de la
+ligne salariale.
+
+**Les formes des revenus : elles tombent.** Les quantiles, le salaire par âge × sexe, le
+salaire horaire en Smic et le niveau de vie par statut sont observés. Le constructeur
+n'utilise aucune de ces cibles, et aucune ligne ne les remplace : c'est D-745 (la grille,
+les juges, les axes E2) qui juge la forme.
+
+**La démographie tirée : observée, ou réglée par le dictionnaire.** Les enfants, leur âge
+et leur famille sont lus. Les foyers suivent aujourd'hui la règle du squelette, sans
+tirage : pas d'union libre séparée, tout enfant rattachable est rattaché (D-732). Si le
+dictionnaire porte l'identifiant des déclarations, les foyers seront lus ; sinon la règle
+reste, et les cibles de l'union libre et des majeurs rattachés ne sont pas reprises. La
+zone APL et le loyer HLM au m² sont lus si le dictionnaire les porte, et sinon tirés comme
+sur l'EEC, avec la même source (recensement 2023, SDES RPLS 2024).
+
+**Le recours : il reste calé, sur ses sources, sans recalage.** L'ERFS observe les
+prestations servies, mais le moteur calcule le droit, et le recours en tire le servi. Les
+constantes de `recours.py` (Drees ER n° 1370 et n° 1379, Cnaf PA Conjoncture n° 32)
+restent telles quelles. Elles ne sont pas résolues de nouveau sur l'ERFS : la ligne du
+servi de la prime d'activité y devient un vrai test. Lire le servi observé à la place du
+tirage est une autre population, que le propriétaire peut demander ; elle serait
+préenregistrée à part.
+
+**Les imputations : elles restent, sauf ce que l'ERFS observe.** Les niches (DGFiP, par
+décile de RFR), les indemnités journalières (CCSS, mai 2026), les heures supplémentaires,
+les frais réels, les frais de garde, les intérêts d'emprunt, les étudiants et les
+boursiers gardent leur source. Le capital est observé : son imputation est refusée à côté
+(D-749). La pension alimentaire reçue est observée : `runner` refuse l'imputation
+`menages` sur un cadre qui la porte (D-749). Cette règle est trop large pour le reste de
+`menages`, dont les autres termes ne sont pas observés ; la scinder est du code, à faire
+après cette entrée. La queue haute reste éteinte : l'ERFS ne voit pas le haut (D-141).
+
+**Ce qui reste ouvert au dictionnaire.** La part de salaire exonérée (heures
+supplémentaires) et la rémunération hors assiette (PPV, épargne salariale) : l'ERFS donne
+le net imposable, sans la part exonérée. Selon ce que porte le dictionnaire, la part est
+lue, ou ajoutée par la règle de l'EEC, sur ses sources (DGFiP 2042, Urssaf et Dares). Elle
+n'est jamais retranchée d'un imposable qui ne la contient pas.
+
+### Le préenregistrement : les lignes du calage
+
+Six groupes de lignes, mesurés sur la population ERFS au même commit que la mesure de
+D-745, et rapportés à côté d'elle, **dans une note à part** (« la note du calage »). La
+note de D-745 n'est pas changée. Les lignes de la grille gardent leur usage et leur
+tolérance pour l'EEC. Les tolérances ci-dessous suivent celles de la grille pour des
+grandeurs de même nature : 10 % pour une masse ou un effectif, comme `salaires_declares`
+et `foyers_fiscaux`, et 15 % pour une part, la tolérance des grandeurs de forme
+de la grille (le niveau de vie médian). Elles sont
+fixées ici, avant tout calcul, et ne bougent plus. Les intervalles sont ceux de D-745 :
+bootstrap des ménages, 1 000 tirages, graine 31.
+
+* **C1, les pensions déclarées**, cases 1AS à 1DS (DGFiP, les publiés des lignes de la
+  grille) : 333,9 Md€ en 2022, 351,4 en 2023, 374,4 en 2024 ; tolérance 10 %. Pronostic :
+  sous le publié, de −2 à −8 %, les trois tenues.
+* **C2, les salaires bruts**, la masse D11 au champ de l'enquête (`incomes.py`) : 1 034,4
+  Md€ en 2024 ; 10 %. Pronostic : sous le publié, de −5 à −12 %, à la limite.
+* **C3, les allocations chômage** (Unédic) : 35,9 Md€ en 2024 ; 10 %. Pronostic : sous le
+  publié, de −5 à −20 %, manquée une fois sur deux.
+* **C4, les ménages** (recensement 2023) : 31,27 M, tolérance 10 % ; et leurs parts par
+  type (5 types), 15 % chacune. Pronostic : le total de −3 à −5 %, tenu ; les parts
+  tenues, « complexe » à la limite.
+* **C5, les ménages par statut d'occupation** (LOG T10, 4 statuts) : les parts, 15 %
+  chacune. Pronostic : tenues, « logé gratuitement » à la limite.
+* **C6, les enfants de moins de 15 ans** (recensement 2023) : 11,39 M ; 10 %. Pronostic :
+  sous le publié, de −3 à −6 %, tenue.
+
+**Comment chaque ligne se lit.**
+* **C1** : la pension déclarée du cadre (`pension_annuelle`), pondérée. En 2022, la
+  population telle que construite, sans vieillissement : c'est la ligne la plus propre.
+  En 2023 et 2024, vieillie par `insee_constate`, retraites sur l'indice des pensions
+  (D-738).
+* **C2** : le salaire brut (`salaire_brut_annuel`, inversé du net imposable, D-733),
+  pondéré, en 2024. Les gérants sont compris des deux côtés.
+* **C3** : le chômage brut (`chomage_annuel`), pondéré, en 2024.
+* **C4, C5, C6** : sur les poids de 2022, sans vieillissement démographique, contre le
+  recensement de 2023. C5 attend que le statut d'occupation soit branché (D-732) ; d'ici
+  là, il est « non mesuré », dit.
+
+**Pourquoi ces pronostics.** L'ERFS est métropolitaine et ne compte que les ménages
+ordinaires. Les totaux publiés couvrent la France, outre-mer compris, et, pour les
+pensions, les résidents des maisons de retraite. Les deux poussent sous le publié. Le
+vieillissement de 2022 à 2024 suit les salaires, les prix et les pensions par tête, pas
+l'emploi ni le nombre de retraités : en 2024, il pousse encore sous le publié.
+* Le salaire inversé du net imposable n'a pas la part exonérée (heures supplémentaires,
+  PPV) : encore en dessous.
+* Le chômage déclaré n'a pas l'ASS, exonérée, ni les aides au reclassement que l'Unédic
+  compte : d'où le pronostic le plus large.
+* Pour les parts de ménages, les définitions de l'ERFS (« autre ») et du recensement
+  (« complexe ») diffèrent, et les poids de l'Insee sont calés sur des marges proches des
+  siennes : ces lignes sont semi-indépendantes, et le rapport le dira.
+* **Pronostic d'ensemble** : sur les sept lignes de niveau (C1 trois fois, C2, C3, le
+  total de C4, C6), cinq ou six tenues ; sur les neuf parts de C4 et C5, huit tenues.
+
+**Un manqué reste noté.** Une ligne hors tolérance n'entraîne aucun recalage. Elle dit ce
+que l'ERFS, au champ du projet, ne retrouve pas. Le recalage, s'il est voulu, est la
+seconde mesure (D-741).
+
+### Ce qui suit, après cette entrée
+
+* **Le code** : les lignes C1 à C6 dans `erfs/mesure.py`, notées et rendues avec leurs
+  effectifs (D-751), testées sur la factice. La scission de la règle du runner sur
+  `menages` : refuser la seule pension alimentaire imputée, pas le reste.
+* **Au propriétaire** : la ligne `ppa_foyers_servis` de 2024 sur l'EEC (sa marque) ; une
+  population au servi observé, s'il la veut ; le dictionnaire, pour la part exonérée, la
+  zone APL, le loyer et les foyers.
+
+**Ce qui ne change pas.** Aucun nombre, aucune tolérance de la grille, aucune ligne de
+`lignes.json` ; `calibrate.py`, le garde-fou et la mesure de D-745 ne sont pas touchés.
