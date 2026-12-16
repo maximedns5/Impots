@@ -53,6 +53,25 @@ def test_l_intervalle_bootstrap_contient_l_estimation_et_se_reproduit():
     assert set(deux) == {"t", "n"} and deux["t"][0] < deux["t"][1]
 
 
+def test_l_intervalle_par_grappe_tire_les_menages_entiers():
+    """Un cadre par personne, deux personnes identiques par ménage : tiré par ménage, son
+    total a exactement le double de l'intervalle du cadre par ménage (D-750)."""
+    rng = np.random.default_rng(1)
+    ids = [f"m{i:03d}" for i in range(150)]
+    menages = pl.DataFrame({"household_id": ids, "weight": rng.uniform(1, 3, 150),
+                            "x": rng.normal(10, 2, 150)})
+    personnes = pl.concat([menages, menages]).sort("household_id")
+
+    def total(h):
+        return float((h["weight"] * h["x"]).sum())
+
+    bas, haut = mesure.intervalle(menages, total, tirages=100)
+    pb, ph = mesure.intervalle(personnes, total, tirages=100, grappe="household_id")
+    assert (pb, ph) == pytest.approx((2 * bas, 2 * haut))
+    sans = mesure.intervalle(personnes, total, tirages=100)
+    assert sans != pytest.approx((pb, ph))
+
+
 def test_la_note_porte_son_intervalle_de_wilson():
     n = mesure.note([True] * 9 + [False])
     assert (n["tenus"], n["sur"]) == (9, 10)
@@ -115,8 +134,11 @@ def test_la_mesure_tourne_de_bout_en_bout_sur_deux_sources(constate):
     for s in r["sources"].values():
         assert s["acceptation"]["cas"] == mesure.ACCEPTATION
         assert s["grille"]["note"]["sur"] > 0
-        lignes = s["grille"]["annees"][2022]["lignes"]
-        assert any(x["verdict"] == "non mesurée par la passe" for x in lignes)
+        lignes = {x["id"]: x for x in s["grille"]["annees"][2022]["lignes"]}
+        assert lignes["ir_net"]["verdict"] == "non mesurée par la passe"
+        tranche = lignes["bandeau_famille_part_2_5_3_5_smic"]       # le complément, D-750
+        assert tranche["verdict"] in ("dans la tolérance", "hors de la tolérance")
+        assert 0 <= tranche["simule"] <= 1 and tranche["intervalle"] is not None
         assert s["cas"]["cas"]["plf2024_art_2"]["verdict"] in ("within", "outside")
         assert isinstance(s["juges"]["juges"]["j4"]["verdict"], dict)
         assert set(s["e2"]) >= {"A1", "A2", "A3", "A4"}

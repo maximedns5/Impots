@@ -42,27 +42,44 @@ SORTIE = verification.RAPPORTS / "complement_{annee}.json"
 MESURE = "bandeau famille entre 2,5 et 3,5 Smic / bandeau famille"
 
 
-def passe(annee: int, lots: int, menages: int | None) -> dict:
-    frame, record = verification._population(annee)
-    if menages is not None:
-        frame = subsample(frame, menages)
+def personnes(frame: pl.DataFrame, annee: int, lots: int) -> pl.DataFrame:
+    """Par personne : son ménage, son poids, son bandeau de l'année et sa rémunération en
+    Smic (`x`), sur `frame` déjà à l'année. La mesure de l'ERFS (D-745, D-750) la lance sur
+    sa population ; `passe` sur celle de la grille."""
     frame = frame.sort("person_id")
     lot = frame["household_id"].map_elements(
         lambda k: zlib.crc32(str(k).encode()) % lots, return_dtype=pl.Int64)
     systeme = baseline()
-    bandeau, x, poids = [], [], []
+    parts = []
     for k in range(lots):
-        part = frame.filter(lot == k)
+        part = frame.filter(lot == k).sort("person_id")
         built = build_simulation(part, systeme, annee)
         b = built.calculate("allegement_cotisation_allocations_familiales", add=True)
         a = built.calculate("assiette_allegement", add=True)
         s = built.calculate("smic_proratise", add=True)
-        bandeau.append(np.asarray(b, dtype=float))
-        x.append(np.where(s > 0, a / np.maximum(s, 1e-9), 0.0))
-        poids.append(part.sort("person_id")["weight"].to_numpy().astype(float))
+        parts.append(pl.DataFrame({
+            "household_id": part["household_id"].cast(pl.String),
+            "weight": part["weight"].to_numpy().astype(float),
+            "bandeau": np.asarray(b, dtype=float),
+            "x": np.where(s > 0, a / np.maximum(s, 1e-9), 0.0)}))
         del built, part
         gc.collect()
-    b, x, w = (np.concatenate(v) for v in (bandeau, x, poids))
+    return pl.concat(parts)
+
+
+def part_haute(p: pl.DataFrame) -> float:
+    """La part du bandeau famille portée de 2,5 à 3,5 Smic : la mesure de la ligne."""
+    bw = p["bandeau"].to_numpy() * p["weight"].to_numpy()
+    x = p["x"].to_numpy()
+    return float(bw[(x > 2.5) & (x <= 3.5)].sum() / bw.sum())
+
+
+def passe(annee: int, lots: int, menages: int | None) -> dict:
+    frame, record = verification._population(annee)
+    if menages is not None:
+        frame = subsample(frame, menages)
+    p = personnes(frame, annee, lots)
+    b, x, w = (p[c].to_numpy() for c in ("bandeau", "x", "weight"))
     total = float((b * w).sum())
     out = {"annee": annee, "lots": lots, "menages": menages,
            "commit": verification._commit()[0], "vieillissement": record,
@@ -72,8 +89,7 @@ def passe(annee: int, lots: int, menages: int | None) -> dict:
         out["par_bande"][f"{lo}-{hi}"] = {
             "bandeau": float((b * w)[m].sum()),
             "beneficiaires": float(w[m & (b > 0)].sum())}
-    haut = (x > 2.5) & (x <= 3.5)
-    out["mesures"] = {MESURE: float((b * w)[haut].sum()) / total}
+    out["mesures"] = {MESURE: part_haute(p)}
     return out
 
 

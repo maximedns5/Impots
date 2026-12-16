@@ -46385,3 +46385,43 @@ des données absentes du conteneur.
 
 **Ce qui ne change pas.** Aucun nombre du modèle EEC, aucune tolérance, aucun juge ;
 `calibrate.py` et le garde-fou ne sont pas touchés.
+
+## D-750 — La mesure lance le complément de D-531 : la part du bandeau famille de 2,5 à 3,5 Smic
+
+**La décision** (le propriétaire, 16 décembre : « passe à la mesure de complément de
+D-531 »). D-749 laissait une ligne de la grille hors de la mesure :
+`bandeau_famille_part_2_5_3_5_smic`, de 2022, publiée 0,168 à ±15 %. La passe de la grille
+ne la porte pas ; elle vient de `scripts/ligne_bandeau_famille_tranche.py`, une passe par
+personne (D-531). Elle sortait « non mesurée » et ne comptait pas dans la note.
+Désormais la mesure la lance.
+
+**Le script découpé, ses nombres inchangés.** `personnes(frame, annee, lots)` rend, par
+personne, son ménage, son poids, son bandeau de l'année et sa rémunération en multiples du
+Smic, sur un cadre déjà à l'année. `part_haute` en tire la mesure de la ligne. `passe`, la
+commande de l'EEC, les appelle sur la population de la grille, comme avant. Comparé à la
+version d'avant sur une factice de 80 ménages, à 1 lot et à 3 : la même part, le même
+total et les mêmes bandes, à l'égalité exacte. Les rapports commités de D-531 et D-687
+gardent leur commit.
+
+**La grille de la mesure** (`erfs/mesure.py`) lance le complément sur le cadre de sa passe,
+pour l'année qui porte la ligne, et note la ligne par `verification.noter` comme les
+autres. Une ligne qu'aucune passe ne mesure reste dite « non mesurée ». Il n'en reste plus,
+hors de la passe de l'IR net quand les tests la sautent.
+
+**L'intervalle, par ménage.** La passe du complément a une ligne par personne. `intervalle`
+prend une `grappe` : il tire les ménages et donne à chaque personne le nombre de tirages de
+son ménage. Sans cela, les personnes d'un même ménage seraient tirées séparément, et
+l'intervalle serait trop étroit. Le test tient le nombre : deux personnes identiques par
+ménage donnent exactement le double de l'intervalle du cadre par ménage, et un tirage par
+personne en donne un autre.
+
+**Les tests** (`tests/test_erfs_mesure.py`, 8 légers) : celui de la grappe, et le bout en
+bout, qui note désormais la ligne du complément sur les deux factices, avec son intervalle.
+85 tests en 74 secondes, ceux de `verification` compris ; `ruff` et le garde-fou au vert.
+
+**Ce qui reste avant la passe** (D-749) : la passe de l'IR net, qui tourne chez le
+propriétaire avec les classeurs de la DGFiP ; les tableaux publiables, qui attendent sa
+décision de publication ; la durée de la passe sur 43 684 ménages, à mesurer.
+
+**Ce qui ne change pas.** Aucun nombre du modèle EEC, aucune tolérance, aucune ligne ;
+`calibrate.py` et le garde-fou ne sont pas touchés.

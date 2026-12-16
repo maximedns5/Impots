@@ -152,21 +152,27 @@ def source_erfs(population: Any, lots: int = 1) -> Source:
 
 
 def intervalle(households: pl.DataFrame, statistique: Callable[[pl.DataFrame], Any], *,
-               tirages: int = TIRAGES, graine: int = GRAINE, niveau: float = NIVEAU
-               ) -> Any:
+               tirages: int = TIRAGES, graine: int = GRAINE, niveau: float = NIVEAU,
+               grappe: str | None = None) -> Any:
     """L'intervalle bootstrap de `statistique` : (bas, haut), ou {clé: (bas, haut)} si elle
     rend un dictionnaire. Les ménages sont tirés avec remise ; un ménage tiré k fois pèse
-    k fois son poids."""
+    k fois son poids. `grappe` : un cadre à une ligne par personne, tiré par ménage (la
+    colonne qui le nomme), toutes ses personnes ensemble (D-750)."""
     rng = np.random.default_rng(graine)
-    n = households.height
-    if n == 0:
+    if households.height == 0:
         raise MesureRefusee("un intervalle sur aucun ménage")
     poids = households["weight"].to_numpy().astype(np.float64)
+    if grappe is None:
+        n, rang = households.height, np.arange(households.height)
+    else:
+        _, rang = np.unique(households[grappe].cast(pl.String).to_numpy(),
+                            return_inverse=True)
+        n = int(rang.max()) + 1
     valeurs = []
     for _ in range(tirages):
         k = rng.multinomial(n, np.full(n, 1.0 / n))
         valeurs.append(statistique(households.with_columns(
-            pl.Series("weight", poids * k))))
+            pl.Series("weight", poids * k[rang]))))
     a, b = (1 - niveau) / 2, 1 - (1 - niveau) / 2
 
     def borne(xs: list[float]) -> tuple[float, float] | None:
@@ -256,13 +262,21 @@ def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
         if h_ir is not None:
             bornes |= intervalle(h_ir, lambda hb: verification.mesures_ir_de(
                 aggregate.aggregate(hb).totals), tirages=tirages, graine=graine)
+        # Le complément de D-531 (la part du bandeau famille de 2,5 à 3,5 Smic), que la
+        # passe de la grille ne porte pas : lancé ici, par son script, sur le même cadre.
+        tranche = _script("ligne_bandeau_famille_tranche")
+        if any(ligne["modele"] == tranche.MESURE for ligne in lignes_menages(annee)):
+            p = tranche.personnes(frame, annee, source.lots)
+            m[tranche.MESURE] = tranche.part_haute(p)
+            bornes[tranche.MESURE] = intervalle(p, tranche.part_haute, tirages=tirages,
+                                                graine=graine, grappe="household_id")
         lignes = []
         for ligne in lignes_menages(annee):
             if ligne["modele"] not in m:
                 lignes.append({"id": ligne["id"], "verdict": "non mesurée par la passe",
                                "raison": ("la passe de l'IR net sautée" if not ir_net
                                           and ligne["modele"].startswith("ir") else
-                                          "une mesure de complément (D-531), à part")})
+                                          "aucune passe ne la mesure")})
                 continue
             sim = m[ligne["modele"]]
             ecart, verdict = verification.noter(ligne, sim)
@@ -354,13 +368,18 @@ def cas(source: Source, cles: tuple[str, ...] = CAS_MENAGES, **kw: Any) -> dict[
 # ---------------------------------------------------------------------------- 4. juges
 
 
-def _juges_b30() -> Any:
-    chemin = ROOT / "scripts" / "juges_deciles_b30.py"
-    spec = importlib.util.spec_from_file_location("_juges_deciles_b30_mesure", chemin)
+def _script(nom: str) -> Any:
+    """Un script du dépôt, chargé comme module : le code qui a noté l'EEC."""
+    chemin = ROOT / "scripts" / f"{nom}.py"
+    spec = importlib.util.spec_from_file_location(f"_{nom}_mesure", chemin)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module          # ses dataclasses lisent leur module
     spec.loader.exec_module(module)
     return module
+
+
+def _juges_b30() -> Any:
+    return _script("juges_deciles_b30")
 
 
 def juge(cle: str, source: Source, sortie: Path, *, alternative: bool = False,
