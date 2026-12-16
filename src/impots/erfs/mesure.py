@@ -192,6 +192,80 @@ def note(verdicts: list[bool]) -> dict[str, Any]:
     return {"tenus": k, "sur": n, "wilson": wilson(k, n) if n else None}
 
 
+# ---------------------------------------------------------------------------- les effectifs
+# Chaque nombre de la mesure porte les ménages non pondérés qui le font : c'est ce que
+# `diffusion.liberer` lit contre son plancher (D-751). Un décile par ses ménages, un total
+# par les ménages qui y contribuent (D-745).
+
+#: Les mesures de la grille et les colonnes du cadre de ménages qui les portent : un ménage
+#: y contribue si l'une est non nulle. None : un quantile, que tous les ménages portent.
+CONTRIBUTIONS: dict[str, tuple[str, ...] | None] = {
+    "cotisations_salariales": ("cotisations_salariales",),
+    "cotisations_salariales - gérants": ("cotisations_salariales",),
+    "salaire_super_brut - salaire_brut": ("salaire_super_brut",),
+    "salaire_super_brut - salaire_brut - D291 - pension de l'État - hors brut":
+        ("salaire_super_brut",),
+    "prelevements_salaires_d291": ("prelevements_salaires_d291",),
+    "pension_employeur_etat": ("pension_employeur_etat",),
+    "remuneration_hors_brut": ("remuneration_hors_brut",),
+    "allegement_general": ("allegement_general",),
+    "allegement_bandeau_maladie": ("allegement_bandeau_maladie",),
+    "allegement_bandeau_famille": ("allegement_bandeau_famille",),
+    "csg_deductible + csg_imposable": ("csg_deductible", "csg_imposable"),
+    "csg_deductible + csg_imposable + csg_non_salarie":
+        ("csg_deductible", "csg_imposable", "csg_non_salarie"),
+    "revenus_non_salaries_hors_gerants": ("revenus_non_salaries_hors_gerants",),
+    "csg_retraite + csg_chomage": ("csg_retraite", "csg_chomage"),
+    "ir_avant_niches": ("ir_avant_niches",),
+    "salaire_imposable": ("salaire_imposable",),
+    "retraite_imposable": ("retraite_imposable",),
+    "rsa / 1,355": ("rsa_droit",), "ppa / 1,725": ("ppa_droit",),
+    "rsa servi en espérance": ("rsa",), "ppa servie en espérance": ("ppa",),
+    "aide_logement": ("aide_logement",), "af": ("af",),
+    "niveau de vie médian servi, pondéré personne": None,
+    "D9/D1 servi, pondéré personne": None,
+    "niveau de vie médian, pondéré personne": None,
+    "D9/D1, pondéré personne": None,
+    # Le cadre de l'IR imputé (`verification.mesures_ir_de`).
+    "ir, niches et capital imputés": ("ir",),
+    "ir_avant_niches, niches et capital imputés": ("ir_avant_niches",),
+    "reductions + credits_impot, imputés": ("reductions", "credits_impot"),
+}
+
+
+def effectif(h: pl.DataFrame, colonnes: tuple[str, ...] | None) -> int | None:
+    """Les ménages non pondérés où l'une des `colonnes` est non nulle ; tous si None. None
+    si une colonne manque au cadre : l'effectif est inconnu, et le tableau ne sort pas."""
+    if colonnes is None:
+        return h.height
+    if any(c not in h.columns for c in colonnes):
+        return None
+    return int(h.select(pl.any_horizontal([pl.col(c).fill_null(0) != 0 for c in colonnes])
+                        .sum()).item())
+
+
+def effectif_grille(modele: str, h: pl.DataFrame, h_ir: pl.DataFrame | None) -> int | None:
+    """L'effectif d'une mesure de la grille ; les comptes `n_…` par leurs ménages."""
+    if modele.startswith("n_"):
+        return effectif(h, (modele,))
+    colonnes = CONTRIBUTIONS.get(modele, ())
+    if modele in ("ir, niches et capital imputés", "ir_avant_niches, niches et capital "
+                  "imputés", "reductions + credits_impot, imputés"):
+        return None if h_ir is None else effectif(h_ir, colonnes)
+    return None if colonnes == () else effectif(h, colonnes)
+
+
+def contribuent(h: pl.DataFrame) -> int:
+    """Les ménages qu'une réforme touche : une colonne X diffère de X_reform."""
+    paires = [c.removesuffix("_reform") for c in h.columns
+              if c.endswith("_reform") and c.removesuffix("_reform") in h.columns]
+    if not paires:
+        return 0
+    return int(h.select(pl.any_horizontal([
+        (pl.col(f"{c}_reform").fill_null(0) - pl.col(c).fill_null(0)).abs() > 1e-9
+        for c in paires]).sum()).item())
+
+
 def _sans_moteur_rapide() -> None:
     from impots.engine import incremental
 
@@ -224,7 +298,7 @@ def acceptation(source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE
                 h, cout, tirages=tirages, graine=graine),
             "ecart_de_taille": case.magnitude_residual(simule), "bande": case.bound,
             "tolerance": case.tolerance, "tient": case.passes(simule),
-            "menages": h.height, "vieillissement": record}
+            "menages": h.height, "effectif": contribuent(h), "vieillissement": record}
 
 
 # ---------------------------------------------------------------------------- 2. grille
@@ -268,8 +342,13 @@ def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
         if any(ligne["modele"] == tranche.MESURE for ligne in lignes_menages(annee)):
             p = tranche.personnes(frame, annee, source.lots)
             m[tranche.MESURE] = tranche.part_haute(p)
+            x = p["x"].to_numpy()
+            bande = p.filter(pl.Series((x > 2.5) & (x <= 3.5)) & (pl.col("bandeau") != 0))
+            n_tranche = bande["household_id"].n_unique()
             bornes[tranche.MESURE] = intervalle(p, tranche.part_haute, tirages=tirages,
                                                 graine=graine, grappe="household_id")
+        else:
+            n_tranche = None
         lignes = []
         for ligne in lignes_menages(annee):
             if ligne["modele"] not in m:
@@ -282,7 +361,9 @@ def grille(source: Source, annees: tuple[int, ...] = ANNEES_GRILLE, *,
             ecart, verdict = verification.noter(ligne, sim)
             lignes.append({"id": ligne["id"], "usage": ligne["usage"], "publie": ligne[
                 "publie"], "simule": sim, "intervalle": bornes.get(ligne["modele"]),
-                "ecart": ecart, "tolerance": ligne["tolerance"], "verdict": verdict})
+                "ecart": ecart, "tolerance": ligne["tolerance"], "verdict": verdict,
+                "effectif": (n_tranche if ligne["modele"] == tranche.MESURE
+                             else effectif_grille(ligne["modele"], h, h_ir))})
             if ligne["usage"] == "validation":
                 tenus.append(verdict == "dans la tolérance")
         out["annees"][annee] = {"vieillissement": record, "lignes": lignes,
@@ -347,7 +428,7 @@ def prix_du_cas(cle: str, source: Source, *, tirages: int = TIRAGES, graine: int
                 h, mecanique, tirages=tirages, graine=graine),
             "publie_eur": g.published_eur, "ecart": g.relative_gap,
             "verdict": g.verdict, "imputations": list(imputees.noms()),
-            "menages": h.height, "vieillissement": record}
+            "menages": h.height, "effectif": contribuent(h), "vieillissement": record}
 
 
 def cas(source: Source, cles: tuple[str, ...] = CAS_MENAGES, **kw: Any) -> dict[str, Any]:
@@ -472,7 +553,12 @@ def _profil(nv: np.ndarray, w_menage: np.ndarray, n_personnes: np.ndarray,
           for k in range(4)}
     m3 = panier * w_menage
     a3 = [float(m3[q == k].sum() / m3.sum()) if m3.sum() > 0 else None for k in range(4)]
-    return {"a1": a1, "a2": a2, "a3": a3}
+    # Les effectifs non pondérés de chaque case (D-751) : une clé de plus.
+    effectifs = {"a1": [int((d == k).sum()) for k in range(10)],
+                 "a2": {f"Q{k + 1}": {c: int(((q == k) & (compo == c)).sum())
+                                      for c in COMPOSITIONS} for k in range(4)},
+                 "a3": [int(((q == k) & (panier != 0)).sum()) for k in range(4)]}
+    return {"a1": a1, "a2": a2, "a3": a3, "effectifs": effectifs}
 
 
 def observe_erfs(population: Any) -> dict[str, Any]:
@@ -520,14 +606,20 @@ def e2(source: Source, observe: dict[str, Any]) -> dict[str, Any]:
     def rel(a: float | None, b: float | None) -> float | None:
         return None if a is None or b in (None, 0) else a / b - 1.0
 
+    nm, no = modele["effectifs"], observe["effectifs"]
     a1 = [{"decile": k + 1, "modele": modele["a1"][k], "observe": observe["a1"][k],
-           "ecart": rel(modele["a1"][k], observe["a1"][k])} for k in range(10)]
+           "ecart": rel(modele["a1"][k], observe["a1"][k]),
+           "effectif_modele": nm["a1"][k], "effectif_observe": no["a1"][k]}
+          for k in range(10)]
     a2 = [{"quartile": qk, "composition": c, "modele": modele["a2"][qk][c],
            "observe": observe["a2"][qk][c], "ecart": rel(modele["a2"][qk][c],
-                                                         observe["a2"][qk][c])}
+                                                         observe["a2"][qk][c]),
+           "effectif_modele": nm["a2"][qk][c], "effectif_observe": no["a2"][qk][c]}
           for qk in modele["a2"] for c in COMPOSITIONS]
     a3 = [{"quartile": f"Q{k + 1}", "modele": modele["a3"][k], "observe": observe["a3"][k],
-           "ecart": rel(modele["a3"][k], observe["a3"][k])} for k in range(4)]
+           "ecart": rel(modele["a3"][k], observe["a3"][k]),
+           "effectif_modele": nm["a3"][k], "effectif_observe": no["a3"][k]}
+          for k in range(4)]
 
     def tient(e: float | None, tol: float) -> bool:
         return e is not None and abs(e) <= tol + 1e-12
@@ -600,3 +692,124 @@ def ecrire_local(resultat: dict[str, Any], chemin: Path) -> Path:
     chemin.write_text(json.dumps(resultat, ensure_ascii=False, indent=1, default=float)
                       + "\n", encoding="utf-8")
     return chemin
+
+
+# ---------------------------------------------------------------------------- les tableaux
+# Ce qui peut sortir de la machine du propriétaire (D-751) : des tableaux de nombres, chacun
+# avec l'effectif non pondéré de chaque case, qui passent par `diffusion.liberer`. Le tableau
+# entier, ou rien : une case sous le plancher, un effectif inconnu ou une décision absente le
+# retiennent entier (la soustraction des marges, `disclosure.check`).
+
+#: Le plancher de D-745, en ménages non pondérés.
+PLANCHER = 50
+SORTIE = "rapports_erfs"
+
+
+@dataclass(frozen=True)
+class Tableau:
+    """Un tableau à publier : ses cases, ou la raison qui le retient avant `liberer`."""
+
+    nom: str
+    titre: str
+    cases: tuple[Any, ...]
+    manque: str | None = None
+
+
+def _cases(lignes: list[tuple[str, Any, Any]]) -> tuple[tuple[Any, ...], str | None]:
+    """(libellé, valeur, effectif) → des `diffusion.Case`, et ce qui manque, dit."""
+    from impots.erfs.diffusion import Case
+
+    cases, manque = [], []
+    for libelle, valeur, n in lignes:
+        if valeur is None or n is None:
+            manque.append(libelle)
+            continue
+        cases.append(Case(libelle, float(valeur), int(n)))
+    raison = (f"valeur ou effectif inconnu : {manque[:5]}" if manque else
+              None if cases else "aucune case")
+    return tuple(cases), raison
+
+
+def _avec_bornes(libelle: str, valeur: Any, bornes: Any, n: Any
+                 ) -> list[tuple[str, Any, Any]]:
+    lignes = [(libelle, valeur, n)]
+    if bornes is not None:
+        lignes += [(f"{libelle}, borne basse", bornes[0], n),
+                   (f"{libelle}, borne haute", bornes[1], n)]
+    return lignes
+
+
+def _tableau(nom: str, titre: str, lignes: list[tuple[str, Any, Any]]) -> Tableau:
+    cases, manque = _cases(lignes)
+    return Tableau(nom, titre, cases, manque)
+
+
+def tableaux(resultat: dict[str, Any]) -> list[Tableau]:
+    """Les tableaux du résultat de `mesurer`, source par source, dans l'ordre de D-745.
+    Les verdicts et les notes ne sont pas des cases : ils se lisent dans la D-entrée."""
+    out: list[Tableau] = []
+    for s, r in resultat["sources"].items():
+        a = r["acceptation"]
+        out.append(_tableau(f"{s}_acceptation", f"{s} : {a['cas']}, coût simulé (euros)",
+                            _avec_bornes("coût simulé", a["simule_eur"],
+                                         a["intervalle_eur"], a.get("effectif"))))
+        for annee, g in r.get("grille", {}).get("annees", {}).items():
+            lignes: list[tuple[str, Any, Any]] = []
+            for ligne in g["lignes"]:
+                if "simule" in ligne:
+                    lignes += _avec_bornes(ligne["id"], ligne["simule"],
+                                           ligne["intervalle"], ligne.get("effectif"))
+            out.append(_tableau(f"{s}_grille_{annee}", f"{s} : grille de {annee}", lignes))
+        if "cas" in r:
+            lignes = []
+            for cle, c in r["cas"]["cas"].items():
+                if "simule_eur" in c:
+                    lignes += _avec_bornes(cle, c["simule_eur"], c["intervalle_eur"],
+                                           c.get("effectif"))
+            out.append(_tableau(f"{s}_cas", f"{s} : les cas de ménages (euros)", lignes))
+        for cle, j in r.get("juges", {}).get("juges", {}).items():
+            if "servi_au_champ" not in j:
+                continue
+            v = j["servi_au_champ"]
+            n = v.get("effectifs_deciles") or [None] * 10
+            lignes = _avec_bornes("ensemble", v["ensemble"], j["intervalle_g1"],
+                                  v["menages"])
+            lignes += [(f"D{k + 1}", v["deciles"][k], n[k]) for k in range(10)]
+            out.append(_tableau(f"{s}_juge_{cle}", f"{s} : juge {cle}, gain moyen par "
+                                f"personne (euros par an)", lignes))
+        if "e2" in r:
+            e = r["e2"]
+            for axe, cle, cles_case in (("A1", "deciles", ("decile",)),
+                                        ("A2", "cases", ("quartile", "composition")),
+                                        ("A3", "quartiles", ("quartile",))):
+                lignes = []
+                for x in e[axe][cle]:
+                    nom = " ".join(str(x[k]) for k in cles_case)
+                    lignes += [(f"{nom}, modèle", x["modele"], x.get("effectif_modele")),
+                               (f"{nom}, observé", x["observe"], x.get("effectif_observe"))]
+                out.append(_tableau(f"{s}_e2_{axe.lower()}", f"{s} : E2, axe {axe}",
+                                    lignes))
+    return out
+
+
+def publier(resultat: dict[str, Any], decision: str, dossier: Path, *,
+            plancher: int = PLANCHER, sortie: str = SORTIE) -> dict[str, Any]:
+    """Chaque tableau par `liberer`, écrit par `ecrire_libere` dans `dossier` ; un tableau
+    refusé est retenu entier, avec sa raison. Les retenus ne s'écrivent pas : leur raison
+    peut nommer une case fine, elle reste sur la machine du propriétaire."""
+    from impots.erfs.diffusion import DiffusionRefusee, ecrire_libere, liberer
+    from impots.erfs.disclosure import DisclosureRefused
+
+    ecrits, retenus = [], []
+    for t in tableaux(resultat):
+        if t.manque is not None:
+            retenus.append({"tableau": t.nom, "raison": t.manque})
+            continue
+        try:
+            libere = liberer(t.titre, list(t.cases), plancher=plancher, sortie=sortie,
+                             decision=decision)
+        except (DiffusionRefusee, DisclosureRefused) as refus:
+            retenus.append({"tableau": t.nom, "raison": str(refus)})
+            continue
+        ecrits.append(str(ecrire_libere(libere, dossier / f"{t.nom}.json")))
+    return {"ecrits": ecrits, "retenus": retenus}

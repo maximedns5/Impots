@@ -142,6 +142,27 @@ def test_la_mesure_tourne_de_bout_en_bout_sur_deux_sources(constate):
         assert s["cas"]["cas"]["plf2024_art_2"]["verdict"] in ("within", "outside")
         assert isinstance(s["juges"]["juges"]["j4"]["verdict"], dict)
         assert set(s["e2"]) >= {"A1", "A2", "A3", "A4"}
+        # Les effectifs non pondérés de chaque nombre (D-751).
+        assert 0 < s["acceptation"]["effectif"] <= s["acceptation"]["menages"]
+        # La factice de 30 ménages n'a parfois personne dans la bande : zéro ménage, part
+        # nulle, et l'inverse.
+        assert 0 <= tranche["effectif"] <= s["grille"]["annees"][2022]["menages"]
+        assert (tranche["effectif"] == 0) == (tranche["simule"] == 0)
+        assert lignes["niveau_de_vie_median"]["effectif"] == \
+            s["grille"]["annees"][2022]["menages"]
+        j4 = s["juges"]["juges"]["j4"]["servi_au_champ"]
+        assert sum(j4["effectifs_deciles"]) == j4["menages"]
+        a1 = s["e2"]["A1"]["deciles"]
+        assert sum(x["effectif_modele"] for x in a1) == s["e2"]["menages"]
+        assert sum(x["effectif_observe"] for x in a1) == p_erfs.menages.height
+    # Les tableaux : sans décision inscrite, tout est retenu et rien ne s'écrit.
+    t = mesure.tableaux(r)
+    assert {x.nom for x in t} >= {"erfs_acceptation", "erfs_grille_2022", "erfs_cas",
+                                  "erfs_juge_j4", "erfs_e2_a1", "erfs_e2_a2", "erfs_e2_a3"}
+    with tempfile.TemporaryDirectory() as d:
+        pub = mesure.publier(r, "D-751", Path(d))
+        assert pub["ecrits"] == [] and len(pub["retenus"]) == len(t)
+        assert not any(Path(d).iterdir())
 
 
 def test_une_acceptation_seule_s_arrete_la(constate, tmp_path):
@@ -150,3 +171,57 @@ def test_une_acceptation_seule_s_arrete_la(constate, tmp_path):
         r = mesure.mesurer([mesure.source_erfs(p)], None, Path(sortie), tirages=3,
                            acceptation_seule=True)
     assert set(r["sources"]["erfs"]) == {"acceptation"} and r["etape"] == "acceptation"
+
+
+def _resultat(n_deciles):
+    """Un résultat fabriqué : une acceptation et un juge, aux effectifs donnés."""
+    servi = {"menages": sum(n_deciles), "ensemble": 12.0, "deciles": [float(k)
+             for k in range(10)], "effectifs_deciles": n_deciles}
+    return {"sources": {"erfs": {
+        "acceptation": {"cas": mesure.ACCEPTATION, "simule_eur": -1.0e9,
+                        "intervalle_eur": (-1.2e9, -0.8e9), "effectif": 400},
+        "juges": {"juges": {"j4": {"servi_au_champ": servi, "intervalle_g1": (10.0, 14.0)},
+                            "j1": {"verdict": "refusé", "raison": "essai"}}}}}}
+
+
+def test_publier_ecrit_les_tableaux_epais_et_retient_le_fin_entier(monkeypatch, tmp_path):
+    """Avec une décision inscrite (de test), le tableau dont un décile est sous le plancher
+    est retenu entier ; l'autre est écrit, tamponné, et le contrôle de la diffusion le
+    passe. Un juge refusé ne fait pas de tableau."""
+    from impots.erfs import diffusion
+
+    monkeypatch.setattr(diffusion, "DECISIONS_DE_PUBLICATION", ("D-751",))
+    r = _resultat([60] * 9 + [49])
+    pub = mesure.publier(r, "D-751", tmp_path / "reports")
+    assert [Path(x).name for x in pub["ecrits"]] == ["erfs_acceptation.json"]
+    assert [x["tableau"] for x in pub["retenus"]] == ["erfs_juge_j4"]
+    assert "plancher" in pub["retenus"][0]["raison"]
+    assert diffusion.controler(tmp_path, sorties=()) == []
+    ecrit = (tmp_path / "reports" / "erfs_acceptation.json").read_text(encoding="utf-8")
+    assert '"borne basse"' not in ecrit and "coût simulé, borne basse" in ecrit
+
+    pub = mesure.publier(_resultat([60] * 10), "D-751", tmp_path / "autre")
+    assert len(pub["ecrits"]) == 2 and pub["retenus"] == []
+
+
+def test_un_effectif_inconnu_retient_le_tableau():
+    """Une case sans effectif ne se publie pas : le tableau est retenu, la raison dite."""
+    r = _resultat([60] * 10)
+    r["sources"]["erfs"]["acceptation"]["effectif"] = None
+    t = {x.nom: x for x in mesure.tableaux(r)}
+    assert t["erfs_acceptation"].manque.startswith("valeur ou effectif inconnu")
+    assert t["erfs_juge_j4"].manque is None and len(t["erfs_juge_j4"].cases) == 13
+
+
+def test_l_effectif_compte_les_menages_qui_contribuent():
+    h = pl.DataFrame({"weight": [1.0] * 4, "af": [0.0, 10.0, 0.0, 3.0],
+                      "rsa": [0.0, 0.0, 5.0, None], "ir": [1.0, 1.0, 1.0, 1.0],
+                      "ir_reform": [1.0, 2.0, 1.0, 1.0], "n_foyers_imposes": [0, 1, 1, 2]})
+    assert mesure.effectif(h, ("af",)) == 2
+    assert mesure.effectif(h, ("af", "rsa")) == 3
+    assert mesure.effectif(h, None) == 4
+    assert mesure.effectif(h, ("absente",)) is None
+    assert mesure.effectif_grille("n_foyers_imposes", h, None) == 3
+    assert mesure.effectif_grille("ligne inconnue", h, None) is None
+    assert mesure.effectif_grille("ir, niches et capital imputés", h, None) is None
+    assert mesure.contribuent(h) == 1
