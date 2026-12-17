@@ -137,9 +137,21 @@ def test_la_mesure_tourne_de_bout_en_bout_sur_deux_sources(constate):
         a1 = s["e2"]["A1"]["deciles"]
         assert sum(x["effectif_modele"] for x in a1) == s["e2"]["menages"]
         assert sum(x["effectif_observe"] for x in a1) == p_erfs.menages.height
+        # Les lignes du calage de D-740, dans leur note à part, sur les trois années de C1.
+        c = s["calage"]
+        assert c["decision"] == "D-740" and not c["temoin"]
+        assert {(x["groupe"], x["annee"]) for x in c["lignes"] if x["groupe"] == "C1"} == {
+            ("C1", 2022), ("C1", 2023), ("C1", 2024)}
+        assert c["note"]["sur"] == c["note_niveaux"]["sur"] + c["note_parts"]["sur"]
+        (m,) = [x for x in c["lignes"] if x["id"] == "menages"]
+        assert m["effectif"] == s["grille"]["annees"][2022]["menages"]
+    # Sur la factice, le statut d'occupation est une valeur d'essai : C5 n'est pas mesuré.
+    c5 = [x for x in r["sources"]["erfs"]["calage"]["lignes"] if x["groupe"] == "C5"]
+    assert len(c5) == 4 and all(x["verdict"] == "non mesurée" for x in c5)
     # Les tableaux : sans décision inscrite, tout est retenu et rien ne s'écrit.
     t = mesure.tableaux(r)
     assert {x.nom for x in t} >= {"erfs_acceptation", "erfs_grille_2022", "erfs_cas",
+                                  "erfs_calage",
                                   "erfs_juge_j4", "erfs_e2_a1", "erfs_e2_a2", "erfs_e2_a3"}
     with tempfile.TemporaryDirectory() as d:
         pub = mesure.publier(r, "D-752", Path(d))
@@ -236,3 +248,72 @@ def test_la_mesure_note_les_lignes_telles_que_d745_les_a_preenregistrees():
     assert sum(x["usage"] == "validation" for x in lignes) == 90
     [ppa] = [x for x in mesure.lignes_menages(2024) if x["id"] == "ppa_foyers_servis"]
     assert ppa["usage"] == "validation"
+
+
+def test_les_publies_du_calage_sont_ceux_de_d740():
+    """Les lignes C1 à C6 de D-740 : leurs publiés, lus à leur source, et leurs tolérances.
+    Sept lignes de niveau, neuf parts."""
+    lignes = {(x.id, x.annee): x for x in mesure.lignes_calage()}
+    for annee, md in ((2022, 333.9), (2023, 351.4), (2024, 374.4)):
+        assert lignes[("pensions_declarees", annee)].publie / 1e9 == pytest.approx(md, abs=0.05)
+    assert lignes[("salaires_bruts_champ_enquete", 2024)].publie / 1e9 == pytest.approx(
+        1034.4, abs=0.05)
+    assert lignes[("allocations_chomage", 2024)].publie == 35.9e9
+    assert lignes[("menages", 2022)].publie / 1e6 == pytest.approx(31.27, abs=0.005)
+    assert lignes[("enfants_moins_de_15_ans", 2022)].publie / 1e6 == pytest.approx(
+        11.39, abs=0.005)
+    for groupe in ("C4", "C5"):
+        parts = [x.publie for x in lignes.values() if x.groupe == groupe and x.nature == "part"]
+        assert sum(parts) == pytest.approx(1.0)
+    niveaux = [x for x in lignes.values() if x.nature == "niveau"]
+    parts = [x for x in lignes.values() if x.nature == "part"]
+    assert (len(niveaux), len(parts)) == (7, 9)
+    assert {x.tolerance for x in niveaux} == {0.10} and {x.tolerance for x in parts} == {0.15}
+
+
+def _cadre_calage():
+    """Trois ménages : une retraitée seule (poids 100) ; un couple et son enfant de 6 ans
+    (200), l'un salarié, l'autre au chômage ; deux adultes sans lien de famille (300 et 310,
+    le ménage pèse 305)."""
+    return pl.DataFrame({
+        "household_id": ["a", "b", "b", "b", "c", "c"],
+        "role_menage": ["personne_de_reference", "personne_de_reference", "conjoint",
+                        "enfant", "personne_de_reference", "autre"],
+        "age": [70, 40, 38, 6, 30, 45],
+        "weight": [100.0, 200.0, 200.0, 200.0, 300.0, 310.0],
+        "pension_annuelle": [20_000.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "salaire_brut_annuel": [0.0, 30_000.0, 0.0, 0.0, 10_000.0, 0.0],
+        "chomage_annuel": [0.0, 0.0, 5_000.0, 0.0, 0.0, 0.0],
+        "statut_occupation": ["proprietaire", "locataire_hlm", "locataire_hlm",
+                              "locataire_hlm", "locataire_meuble", "locataire_meuble"],
+    })
+
+
+def test_les_lignes_du_calage_lisent_le_cadre_des_menages():
+    """Les sommes pondérées des personnes, le poids moyen du ménage, le type de la marge, le
+    statut de LOG T10, et l'effectif de chaque ligne ; une valeur d'essai n'est pas mesurée."""
+    frame = _cadre_calage()
+    source = mesure.Source("main", lambda annee, jeu: (frame, {}), None, 1)
+    r = mesure.calage(source, tirages=5)
+    v = {(x["id"], x["annee"]): x for x in r["lignes"]}
+    assert v[("pensions_declarees", 2023)]["simule"] == pytest.approx(100 * 20_000)
+    assert v[("pensions_declarees", 2023)]["effectif"] == 1
+    assert v[("salaires_bruts_champ_enquete", 2024)]["simule"] == pytest.approx(
+        200 * 30_000 + 300 * 10_000)
+    assert v[("allocations_chomage", 2024)]["simule"] == pytest.approx(200 * 5_000)
+    assert v[("menages", 2022)]["simule"] == pytest.approx(605)
+    assert v[("menages", 2022)]["effectif"] == 3
+    assert v[("enfants_moins_de_15_ans", 2022)]["simule"] == pytest.approx(200)
+    assert v[("menages_part_personne_seule", 2022)]["simule"] == pytest.approx(100 / 605)
+    assert v[("menages_part_couple_avec_enfant", 2022)]["simule"] == pytest.approx(200 / 605)
+    assert v[("menages_part_complexe", 2022)]["simule"] == pytest.approx(305 / 605)
+    assert v[("statut_part_locataire_autre", 2022)]["simule"] == pytest.approx(305 / 605)
+    assert v[("statut_part_locataire_autre", 2022)]["effectif"] == 1
+    # Trois ménages : tout est hors de tolérance, et chaque ligne a son intervalle.
+    assert r["note"] == {"tenus": 0, "sur": 16, "wilson": r["note"]["wilson"]}
+    assert all(x["intervalle"] is not None for x in r["lignes"])
+    essai_ = mesure.Source("main", source.cadre, None, 1,
+                           essai=frozenset({"statut_occupation"}))
+    r = mesure.calage(essai_, tirages=5)
+    assert [x["verdict"] for x in r["lignes"] if x["groupe"] == "C5"] == ["non mesurée"] * 4
+    assert (r["note_niveaux"]["sur"], r["note_parts"]["sur"]) == (7, 5)

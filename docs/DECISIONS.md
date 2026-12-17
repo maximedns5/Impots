@@ -46793,3 +46793,78 @@ construire`) ; treize pages changent :
   prestations).
 
 Aucun chiffrage ne bouge.
+
+## D-742 — Le code des lignes du calage de D-740 : C1 à C6 dans leur note à part
+
+**La décision** (le propriétaire, 17 décembre : « écris le code des lignes C1 à C6 de
+D-740 »). D-740 a préenregistré six groupes de lignes, leurs tolérances et leurs
+pronostics ; cette entrée en écrit le code dans `erfs/mesure.py`, testé sur la factice.
+**Aucun calcul sur l'ERFS, aucune tolérance ni aucun pronostic changés**, `calibrate.py`
+n'est pas touché.
+
+**Les publiés, lus à leur source, pas recopiés** (`mesure.lignes_calage`).
+* **C1** : les trois lignes `pensions_declarees` de `lignes.json`, 333,9, 351,4 et 374,4
+  Md€.
+* **C2** : D11 fois le champ de l'enquête (`margins.TOTAL_GROSS_WAGES` ×
+  `CHAMP_SALARIES_ENQUETE`), 1 034,4 Md€.
+* **C3** : `UNEMPLOYMENT_BENEFIT_SPEND`, 35,9 Md€.
+* **C4** : `HOUSEHOLDS`, 31,27 M, et les cinq parts de `HOUSEHOLDS_BY_TYPE` sur ce total.
+* **C5** : les quatre parts de `TENURE_2023` (LOG T10).
+* **C6** : `CHILDREN_UNDER_15`, 11,39 M.
+
+Les tolérances sont celles de D-740 : 10 % pour les sept lignes de niveau, 15 % pour les
+neuf parts. Un test tient chaque publié à la décimale de D-740.
+
+**La lecture** (`mesure.menages_calage`). Le poids d'un ménage est la moyenne de ceux de
+ses membres, comme pour `calibrate.py` et `incomes.household_share_of_france`.
+* Un montant (`pension_annuelle`, `salaire_brut_annuel`, `chomage_annuel`) et le compte
+  des moins de 15 ans sont la somme pondérée des membres, divisée par ce poids. Un tirage
+  du bootstrap, qui multiplie le poids du ménage, multiplie ainsi la somme.
+* Le type est celui de la marge (`calibrate.household_type`, lu des rôles, le même sur
+  les deux populations), le statut celui de LOG T10 (`calibrate.TENURE`).
+* C1 se lit sur le cadre de son année, vieilli comme celui de la grille. C2 et C3 sur
+  celui de 2024. C4, C5 et C6 sur celui de 2022, sans vieillissement démographique.
+
+**Ce qui est rendu** (`mesure.calage`). Chaque ligne porte :
+* son simulé, son écart et son verdict ;
+* son intervalle (D-745 : 1 000 tirages, graine 31) ;
+* son effectif (D-752) : les ménages de la catégorie pour une part, ceux dont le montant
+  ou le compte est non nul pour un niveau, tous pour le nombre de ménages.
+
+La note est à part : les niveaux, les parts et l'ensemble, chacune avec son intervalle de
+Wilson. `mesurer` la calcule après E2, dans `r["calage"]`, et la note de D-745 n'en
+dépend pas. `tableaux` en fait un tableau de plus (`<source>_calage`), qui passe par
+`diffusion.liberer` comme les autres.
+
+**Ce que le code dit plutôt que de le taire.**
+* **C5 attend le statut d'occupation** (D-732). Une `Source` porte désormais les colonnes
+  que `essai.completer_pour_essai` a remplies (`essai`). Une ligne qui lit l'une d'elles
+  est « non mesurée », avec sa raison, et ne compte ni au numérateur ni au dénominateur.
+  Sur la factice, C5 est donc non mesuré. Sur la vraie ERFS, `verifier_pret` refuse le
+  cadre tant que la colonne n'est pas branchée : C5 sera mesuré dès qu'une passe pourra
+  tourner.
+* **L'EEC est un témoin.** `source_eec` est marquée `calee` : ses lignes sont mesurées et
+  rendues, mais la population est calée sur leurs cibles, et le résultat le porte
+  (`temoin`). Une note de l'EEC sur ces lignes ne prouve rien.
+
+**Le temps.** Sur la factice entière (43 684 ménages, 1 000 tirages), le calage prend 21
+s, sans passe du moteur. Il ajoute ces 21 s aux 69 min de D-751.
+
+**Les tests** (`tests/test_erfs_mesure.py`, deux neufs et le bout en bout étendu).
+* Les publiés et les tolérances de D-740.
+* Sur un cadre de trois ménages fait à la main : chaque somme, chaque part, chaque
+  effectif et le poids moyen d'un ménage dont les membres pèsent 300 et 310 ; une valeur
+  d'essai rend C5 non mesuré (7 niveaux et 5 parts notés).
+* Le bout en bout : les trois années de C1, l'effectif du nombre de ménages égal à celui
+  de la grille, C5 non mesuré sur la factice, le tableau `erfs_calage`.
+
+Les tests légers de l'ERFS : 99 verts en 9 min. `ruff`, le garde-fou et le contrôle de la
+diffusion (sept sorties, aucune faute) sont au vert.
+
+**Ce qui ne change pas.** Aucune tolérance ni aucun pronostic de D-740 ; la mesure de
+D-745 et sa note ; `calibrate.py`.
+
+**Ce qui reste du volet 2.** La règle du runner sur `menages` refuse encore toute
+l'imputation quand le cadre porte la pension alimentaire. La scinder, pour ne refuser que
+cette pension, est du code à faire (D-740). Un recalage de l'ERFS reste la seconde
+mesure, réservée (D-741), et non proposée.

@@ -1717,8 +1717,8 @@ download list.
 **The goal decides** (`docs/BUT.md`, D-286, revised in D-296). The goal open is **goal
 31**, « the households' population on the ERFS 2022 » (D-730, D-760), on `claude/but31`
 (from `claude/but30`, PR #135 not merged). The decision numbers are reserved by D-730:
-D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (D-740 used, D-741
-reserved for a calibrated ERFS); D-745 to D-754 the measure (D-745 its preregistration,
+D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (D-740 and D-742 used,
+D-741 reserved for a calibrated ERFS); D-745 to D-754 the measure (D-745 its preregistration,
 D-746 the J5 rerun's result, D-747 the acceptance case's result, D-748 the other results,
 D-749 to D-752 used); D-755 to D-759 disclosure (D-755 used); D-760 and on for the
 junction (D-760 to D-762 used). Pushed under a number outside this list on
@@ -1758,10 +1758,9 @@ machine goes through `diffusion.liberer`. No `make full` without the owner.
 
 **What a session can do alone, in a container, meanwhile.**
 
-1. **D-740's code**: lines C1 to C6 in `erfs/mesure.py`, scored in their own note with
-   their counts (D-752), tested on the synthetic population; C5 « not measured » until
-   tenure is wired (D-732). And split the runner's rule on `menages`: refuse only the
-   imputed alimony, not the rest of `menages`.
+1. **The runner's rule on `menages`** (D-740): refuse only the imputed alimony, not the
+   rest of `menages`. D-740's lines C1 to C6 are written (D-742): 21 s on the whole
+   synthetic population, C5 « not measured » while tenure holds a test value.
 2. **Bring the goal to its PR**: `make impact` and the heavy tests once, before the PR,
    which waits for the owner's passes (D-747, D-748).
 3. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),

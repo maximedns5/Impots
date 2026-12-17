@@ -21,6 +21,10 @@ LES CINQ MESURES, DANS L'ORDRE DE D-745.
 5. `e2` : les axes A1 à A4 de D-136, le modèle sur la source contre l'ERFS observée, à la
    loi de 2022.
 
+ET, À CÔTÉ, DANS UNE NOTE À PART : `calage`, les lignes C1 à C6 que D-740 a préenregistrées,
+ce que l'EEC dépense et que l'ERFS observe (pensions, salaires, chômage, ménages, statuts
+d'occupation, enfants). Elles ne changent rien à la note de D-745.
+
 LES INTERVALLES (D-745). Un bootstrap des ménages, 1 000 tirages, graine 31 : chaque tirage
 repondère les ménages par leur nombre de tirages, et refait la statistique sur le cadre de
 ménages de la passe, sans relancer le moteur (`intervalle`). Chaque note a son intervalle
@@ -107,6 +111,12 @@ class Source:
     lots: int
     """Les lots des passes (D-362) : la grille, et, pour une source entière, l'acceptation,
     les cas, les juges et E2 (D-751)."""
+    calee: bool = False
+    """Une population calée sur les cibles des lignes de D-740 (l'EEC) : ses lignes du
+    calage sont un témoin, pas une note."""
+    essai: frozenset[str] = frozenset()
+    """Les colonnes remplies de valeurs d'essai (`essai.completer_pour_essai`) : une ligne
+    qui les lit n'est pas mesurée."""
 
 
 def source_eec(chemin: Path = POPULATION_EEC, echantillon: int | None = 20_000,
@@ -125,7 +135,7 @@ def source_eec(chemin: Path = POPULATION_EEC, echantillon: int | None = 20_000,
         u, record = hypotheses.vieillissement_menages(nom, BASE_EEC, annee)
         return up.uprate(frame, annee, u), record
 
-    return Source("eec", cadre, echantillon, lots)
+    return Source("eec", cadre, echantillon, lots, calee=True)
 
 
 def source_erfs(population: Any, lots: int = LOTS_ERFS) -> Source:
@@ -150,7 +160,8 @@ def source_erfs(population: Any, lots: int = LOTS_ERFS) -> Source:
         v = vieillir(v, annee, u)
         return v.personnes, v.stats["vieillissement"]
 
-    return Source("erfs", cadre, None, lots)
+    return Source("erfs", cadre, None, lots,
+                  essai=frozenset(population.stats.get("complete_pour_essai", ())))
 
 
 def menages(source: Source, frame: pl.DataFrame, **kw: Any) -> pl.DataFrame:
@@ -671,6 +682,185 @@ def e2(source: Source, observe: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------- 6. le calage
+# Les lignes C1 à C6 de D-740, dans leur note à part : les tolérances, les années et les
+# lectures sont celles de l'entrée, fixées avant tout calcul. Chaque publié est lu là où le
+# calage de l'EEC le lit (`margins`, `lignes.json`), pas recopié.
+
+#: D-740 : 10 % pour une masse ou un effectif, 15 % pour une part.
+TOLERANCE_NIVEAU, TOLERANCE_PART = 0.10, 0.15
+#: C1 sur les trois années de la grille ; C2 et C3 en 2024 ; C4 à C6 sur les poids de 2022.
+ANNEES_C1 = (2022, 2023, 2024)
+ANNEE_C2_C3 = 2024
+ANNEE_DEMOGRAPHIE = 2022
+#: Les types de ménages de la marge (`calibrate.household_type`) et les statuts de LOG T10.
+TYPES_MENAGES = ("personne_seule", "couple_sans_enfant", "couple_avec_enfant",
+                 "monoparentale", "complexe")
+STATUTS = ("proprietaire", "locataire_hlm", "locataire_autre", "loge_gratuitement")
+
+
+@dataclass(frozen=True)
+class LigneCalage:
+    """Une ligne de D-740 : ce qu'elle lit sur le cadre des ménages, contre quel publié."""
+
+    id: str
+    groupe: str
+    annee: int
+    nature: str        # « niveau » ou « part »
+    publie: float
+    tolerance: float
+    source: str
+    colonne: str | None = None
+    """Le montant ou le compte sommé (niveau), None : les ménages eux-mêmes."""
+    categorie: tuple[str, str] | None = None
+    """(colonne, valeur) d'une part : les ménages de cette catégorie sur tous."""
+
+
+def lignes_calage() -> list[LigneCalage]:
+    """Les lignes de D-740, avec leurs publiés lus à leur source."""
+    from impots import verification
+    from impots.population import margins
+
+    out = []
+    pensions = {x["annee"]: x for x in verification.lignes()
+                if x["id"] == "pensions_declarees"}
+    for annee in ANNEES_C1:
+        x = pensions[annee]
+        out.append(LigneCalage("pensions_declarees", "C1", annee, "niveau", x["publie"],
+                               TOLERANCE_NIVEAU, x["source"], colonne="pension"))
+    out.append(LigneCalage(
+        "salaires_bruts_champ_enquete", "C2", ANNEE_C2_C3, "niveau",
+        margins.TOTAL_GROSS_WAGES.value * margins.CHAMP_SALARIES_ENQUETE.value,
+        TOLERANCE_NIVEAU, f"{margins.TOTAL_GROSS_WAGES.source}, au champ de l'enquête "
+        f"({margins.CHAMP_SALARIES_ENQUETE.value:.4f})", colonne="salaire"))
+    out.append(LigneCalage("allocations_chomage", "C3", ANNEE_C2_C3, "niveau",
+                           margins.UNEMPLOYMENT_BENEFIT_SPEND.value, TOLERANCE_NIVEAU,
+                           margins.UNEMPLOYMENT_BENEFIT_SPEND.source, colonne="chomage"))
+    total = margins.HOUSEHOLDS.value
+    out.append(LigneCalage("menages", "C4", ANNEE_DEMOGRAPHIE, "niveau", total,
+                           TOLERANCE_NIVEAU, margins.HOUSEHOLDS.source))
+    for t in TYPES_MENAGES:
+        out.append(LigneCalage(f"menages_part_{t}", "C4", ANNEE_DEMOGRAPHIE, "part",
+                               margins.HOUSEHOLDS_BY_TYPE[t] / total, TOLERANCE_PART,
+                               margins.HOUSEHOLD_TYPES.source, categorie=("hh_type", t)))
+    tenure = sum(margins.TENURE_2023.values())
+    for t in STATUTS:
+        out.append(LigneCalage(f"statut_part_{t}", "C5", ANNEE_DEMOGRAPHIE, "part",
+                               margins.TENURE_2023[t] / tenure, TOLERANCE_PART,
+                               margins.HOUSEHOLDS_BY_TENURE.source,
+                               categorie=("tenure", t)))
+    out.append(LigneCalage("enfants_moins_de_15_ans", "C6", ANNEE_DEMOGRAPHIE, "niveau",
+                           margins.CHILDREN_UNDER_15.value, TOLERANCE_NIVEAU,
+                           margins.CHILDREN_UNDER_15.source, colonne="enfants_15"))
+    return out
+
+
+#: Les colonnes du cadre des personnes que chaque montant somme.
+_MONTANTS = {"pension": "pension_annuelle", "salaire": "salaire_brut_annuel",
+             "chomage": "chomage_annuel"}
+
+
+def menages_calage(frame: pl.DataFrame) -> pl.DataFrame:
+    """Le cadre des ménages des lignes de D-740. Le poids d'un ménage est la moyenne de ceux
+    de ses membres (`incomes.household_share_of_france`, `calibrate.py`) ; un montant y est
+    la somme pondérée de ses membres divisée par ce poids, pour qu'un tirage du bootstrap,
+    qui multiplie le poids du ménage, multiplie la somme. Le type est celui de la marge
+    (`calibrate.household_type`), le statut celui de LOG T10 (`calibrate.TENURE`) ; un
+    statut absent du cadre reste absent."""
+    from impots.population.calibrate import TENURE, household_type
+
+    f = household_type(frame)
+    w = pl.col("weight")
+    sommes = [(w * pl.col(c).fill_null(0.0)).sum().alias(nom)
+              for nom, c in _MONTANTS.items() if c in f.columns]
+    sommes.append((w * (pl.col("age") < 15).cast(pl.Float64)).sum().alias("enfants_15"))
+    autres = [pl.col("hh_type").first()]
+    if "statut_occupation" in f.columns:
+        autres.append(pl.col("statut_occupation").first()
+                      .replace_strict(TENURE, default="locataire_autre").alias("tenure"))
+    h = f.group_by("household_id", maintain_order=True).agg(
+        w.mean().alias("weight"), *sommes, *autres)
+    noms = [n for n in (*_MONTANTS, "enfants_15") if n in h.columns]
+    return h.with_columns((pl.col(n) / pl.col("weight")).alias(n) for n in noms)
+
+
+def _valeur(ligne: LigneCalage, h: pl.DataFrame) -> float | None:
+    w = h["weight"].to_numpy().astype(np.float64)
+    if ligne.categorie is not None:
+        col, val = ligne.categorie
+        return float(w[h[col].to_numpy() == val].sum() / w.sum()) if w.sum() > 0 else None
+    if ligne.colonne is None:
+        return float(w.sum())
+    return float((w * h[ligne.colonne].to_numpy()).sum())
+
+
+def _effectif_calage(ligne: LigneCalage, h: pl.DataFrame) -> int:
+    """Les ménages non pondérés qui portent la ligne : ceux de la catégorie d'une part, ceux
+    dont le montant ou le compte est non nul, tous pour le nombre de ménages."""
+    if ligne.categorie is not None:
+        col, val = ligne.categorie
+        return int((h[col] == val).sum())
+    if ligne.colonne is None:
+        return h.height
+    return int((h[ligne.colonne] != 0).sum())
+
+
+def _non_mesuree(ligne: LigneCalage, h: pl.DataFrame, source: Source) -> str | None:
+    if ligne.categorie is not None and ligne.categorie[0] == "tenure":
+        if "tenure" not in h.columns:
+            return "le statut d'occupation est absent du cadre"
+        if "statut_occupation" in source.essai:
+            return "le statut d'occupation n'est pas branché, valeur d'essai (D-732)"
+    if ligne.colonne in _MONTANTS and ligne.colonne not in h.columns:
+        return f"« {_MONTANTS[ligne.colonne]} » est absente du cadre"
+    if ligne.colonne in _MONTANTS and _MONTANTS[ligne.colonne] in source.essai:
+        return f"« {_MONTANTS[ligne.colonne]} » porte une valeur d'essai"
+    return None
+
+
+def calage(source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE,
+           annees_c1: tuple[int, ...] = ANNEES_C1) -> dict[str, Any]:
+    """Les lignes C1 à C6 de D-740 sur la source, chacune avec son intervalle bootstrap
+    (D-745) et son effectif (D-752), dans une note à part : les niveaux (C1, C2, C3, le
+    total de C4, C6) et les parts (C4, C5). Sur une source calée sur ces cibles (l'EEC),
+    elles sont un témoin. Une ligne hors de sa tolérance ne recale rien (D-740)."""
+    lignes = [x for x in lignes_calage() if x.groupe != "C1" or x.annee in annees_c1]
+    out: list[dict[str, Any]] = []
+    niveaux: list[bool] = []
+    parts: list[bool] = []
+    for annee in sorted({x.annee for x in lignes}):
+        frame, record = source.cadre(annee, None)
+        h = menages_calage(frame)
+        ici = [x for x in lignes if x.annee == annee]
+        mesurables = [x for x in ici if _non_mesuree(x, h, source) is None]
+
+        def statistique(hb: pl.DataFrame, mesurables: list[LigneCalage] = mesurables
+                        ) -> dict[str, float | None]:
+            return {f"{x.id}_{x.annee}": _valeur(x, hb) for x in mesurables}
+
+        bornes = (intervalle(h, statistique, tirages=tirages, graine=graine)
+                  if mesurables else {})
+        for x in ici:
+            base = {"id": x.id, "groupe": x.groupe, "annee": x.annee, "nature": x.nature,
+                    "publie": x.publie, "tolerance": x.tolerance, "source": x.source,
+                    "vieillissement": record}
+            raison = _non_mesuree(x, h, source)
+            if raison is not None:
+                out.append({**base, "verdict": "non mesurée", "raison": raison})
+                continue
+            sim = _valeur(x, h)
+            ecart = None if sim is None else sim / x.publie - 1.0
+            tient = ecart is not None and abs(ecart) <= x.tolerance + 1e-12
+            out.append({**base, "simule": sim, "ecart": ecart,
+                        "intervalle": bornes.get(f"{x.id}_{x.annee}"),
+                        "effectif": _effectif_calage(x, h),
+                        "verdict": "dans la tolérance" if tient else "hors de la tolérance"})
+            (niveaux if x.nature == "niveau" else parts).append(tient)
+    return {"decision": "D-740", "temoin": source.calee, "lignes": out,
+            "note_niveaux": note(niveaux), "note_parts": note(parts),
+            "note": note(niveaux + parts)}
+
+
 # ---------------------------------------------------------------------------- l'ensemble
 
 
@@ -706,6 +896,8 @@ def mesurer(sources: list[Source], observe: dict[str, Any] | None, sortie: Path,
             r["juges"] = juges(s, sortie, cles_juges, **kw)
             if observe is not None:
                 r["e2"] = e2(s, observe)
+            # À côté, sa note à part (D-740) : la note de D-745 n'en dépend pas.
+            r["calage"] = calage(s, **kw)
         resultat["sources"][s.nom] = r
     return resultat
 
@@ -806,6 +998,14 @@ def tableaux(resultat: dict[str, Any]) -> list[Tableau]:
             lignes += [(f"D{k + 1}", v["deciles"][k], n[k]) for k in range(10)]
             out.append(_tableau(f"{s}_juge_{cle}", f"{s} : juge {cle}, gain moyen par "
                                 f"personne (euros par an)", lignes))
+        if "calage" in r:
+            lignes = []
+            for x in r["calage"]["lignes"]:
+                if "simule" in x:
+                    lignes += _avec_bornes(f"{x['id']} {x['annee']}", x["simule"],
+                                           x["intervalle"], x.get("effectif"))
+            out.append(_tableau(f"{s}_calage", f"{s} : les lignes du calage (D-740)",
+                                lignes))
         if "e2" in r:
             e = r["e2"]
             for axe, cle, cles_case in (("A1", "deciles", ("decile",)),
