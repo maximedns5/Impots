@@ -1,5 +1,58 @@
 # State of the project, and the directions open — 2026-10-30 (Phase 11, M0 to M6)
 
+The 2026-12-17 update adds D-740, D-752 and D-762, all on `claude/but31` (from
+`claude/but30`, PR #135 not merged), no PR. D-740 and D-752 were written on
+`claude/but31-factice` (92aaa6ba, e0f5a5af) and brought over by the owner's word, D-752
+renumbered (it was that branch's « D-751 »). That branch's own D-750 (a duplicate) and its
+`STATE_AND_NEXT` commit (e7504c4d) are not brought over; it has diverged from
+`claude/but31`. **Still no pass on the ERFS** (D-761).
+
+* **The calibration's reading, volet 2 (D-740)**, a document and a preregistration, no
+  code. The EEC population spends 25 published targets, in six families (weights, income
+  levels, income shapes, drawn demography, take-up, runner imputations). On the ERFS:
+  * no reweighting by the project (the Insee weights stay);
+  * observed income levels move to validation;
+  * the shapes fall, judged by D-745;
+  * the demography is read, or set by the dictionary;
+  * take-up stays calibrated on its sources, not re-solved, so the prime's served line
+    becomes a real test;
+  * imputations stay, except what the ERFS observes.
+
+  Six line groups are preregistered, C1 to C6, with tolerances and forecasts: pensions
+  declared 2022 to 2024, the D11 wage bill, unemployment benefits, households and their
+  shares by type, shares by tenure, children under 15. Overall forecast: five or six of
+  the seven level lines, eight of the nine shares. They are scored in a **separate note**,
+  beside D-745's, which does not change. A calibrated ERFS would be a second measure
+  (D-741, reserved).
+* **The publishable tables (D-752)**:
+  * every measure now carries its unweighted count (`effectif`): households that
+    contribute to a total, households per decile or cell, `None` when a column is
+    missing, never a substitute;
+  * `mesure.tableaux` cuts the result into tables;
+  * `mesure.publier` sends each through `diffusion.liberer`, a whole table or nothing,
+    against the floor of 50;
+  * `scripts/mesure_erfs.py publier <résultat.json> D-<n>` shows them.
+
+  With `DECISIONS_DE_PUBLICATION` empty, everything is held back today. Tables are written
+  to `reports/erfs/`, names the data guard refuses until the owner adds each to
+  `ERFS_NAME_ALLOWED`.
+* **The prime d'activité of 2024 marked as calibration (D-762)**, by the owner's word
+  after D-740's finding. Take-up (`p_max = 0,6116`, D-497) is solved on the very 4,628 M
+  households the line compares. The line is now `usage: "calibration"` in `lignes.json`,
+  with tolerance and source unchanged, and the grid is rewritten on the same passes
+  (bf45c32):
+  * all years, **98 of 99** lines hold (4 by take-up), from 99 of 100;
+  * 2024, **34 of 34**, from 35 of 35.
+
+  The ERFS measure keeps the usage D-745 preregistered (`usage_preenregistre`): still 90
+  household lines, this one included, held by a test. Ten studies and thirteen site pages
+  are rewritten from their committed reports: « 2 années sur 2 » for the prime's law of
+  error, and no costing moves. The prime of 2022 and 2023 and the RSA served stay
+  validation lines, marked as set by take-up.
+* **Tests.** Parcours, site, verification, sources, studies and the ERFS measure are
+  green. Six studies' tests need the Mésange PDF, absent from a fresh worktree. The
+  whole-site build test takes 12 min alone. No `make impact`, no heavy tests.
+
 The 2026-12-11 update adds D-745, D-749 to D-751, D-755 and D-761: goal 31 (D-730,
 D-760), volets 1, 3 and 4 written and tested on the synthetic population, all on
 `claude/but31` (`claude/but31-factice` fast-forwarded into it at 4305397; from
@@ -1664,10 +1717,12 @@ download list.
 **The goal decides** (`docs/BUT.md`, D-286, revised in D-296). The goal open is **goal
 31**, « the households' population on the ERFS 2022 » (D-730, D-760), on `claude/but31`
 (from `claude/but30`, PR #135 not merged). The decision numbers are reserved by D-730:
-D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (none used); D-745
-to D-754 the measure (D-745 its preregistration, D-746 the J5 rerun's result, D-747 the
-acceptance case's result, D-748 the other results, D-749 to D-751 used); D-755 to D-759
-disclosure (D-755 used); D-760 and on for the junction (D-760, D-761 used).
+D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (D-740 used, D-741
+reserved for a calibrated ERFS); D-745 to D-754 the measure (D-745 its preregistration,
+D-746 the J5 rerun's result, D-747 the acceptance case's result, D-748 the other results,
+D-749 to D-752 used); D-755 to D-759 disclosure (D-755 used); D-760 and on for the
+junction (D-760 to D-762 used). Pushed under a number outside this list on
+`claude/but31-factice`, an entry is renumbered when it is brought over (D-752).
 
 **The rules that bind every step of this goal.** No ERFS byte, and no output derived from
 its rows, in a container or in git (D-134, D-140): a session writes code and tests on the
@@ -1690,20 +1745,25 @@ machine goes through `diffusion.liberer`. No `make full` without the owner.
 4. **The passes**, on his machine, detached, once 1 and 2 are done:
    `scripts/mesure_erfs.py acceptation`, result in D-747; then `tout`, results in D-748.
    And the J5 rerun of D-739, result in D-746.
-5. **What may be published** (D-730, D-755): a decision in `DECISIONS_DE_PUBLICATION`, the
-   threshold (50 suggested), the notice's final wording. Until then nothing public derives
-   from the ERFS.
+5. **What may be published** (D-730, D-755, D-752): a decision in
+   `DECISIONS_DE_PUBLICATION` (`publier` holds every table back until then), each written
+   table read and added to `ERFS_NAME_ALLOWED`, the notice's final wording. The floor is
+   50 (D-745). Until then nothing public derives from the ERFS.
 6. **Commit 70a9187** (D-761): keep it in the history, or rewrite the history of
    `claude/but31` before the goal's PR.
+7. **The prime of 2022 and 2023** (D-762): they stay validation lines, served by a take-up
+   solved on 2024; mark them as calibration too, or leave them half-independent.
+8. **`claude/but31-factice`**: it has diverged from `claude/but31`. Close it, or have its
+   session start again from `claude/but31`.
 
 **What a session can do alone, in a container, meanwhile.**
 
-1. **The calibration's reading, volet 2** (D-740 to D-744): which of D-371's margins the
-   ERFS observes and moves to validation, which remain and on what source. A document and
-   a preregistration first; D-745 measures the ERFS uncalibrated, a calibrated ERFS is a
-   second measure, preregistered apart.
-2. **The publishable tables** of volet 3, once the owner says what is published: each
-   amount with the unweighted count behind it, for `diffusion.liberer` (D-749, D-755).
+1. **D-740's code**: lines C1 to C6 in `erfs/mesure.py`, scored in their own note with
+   their counts (D-752), tested on the synthetic population; C5 « not measured » until
+   tenure is wired (D-732). And split the runner's rule on `menages`: refuse only the
+   imputed alimony, not the rest of `menages`.
+2. **Bring the goal to its PR**: `make impact` and the heavy tests once, before the PR,
+   which waits for the owner's passes (D-747, D-748).
 3. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),
    like D-681's BDM files; a check on the observations rather than the bytes, decided and
    recorded.
