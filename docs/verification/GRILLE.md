@@ -39,7 +39,7 @@ Chaque instrument que les études chiffrent, contre un total publié, sur 2022, 
 | Impôts sur les salaires que le moteur calcule (formation et apprentissage, Fnal, CSA, AGS) | 2022, 2023, 2024 | -6,9 % | -7,2 % | -6,8 % | 3/3 |
 | Impôt sur le revenu net (barème, hors barème, CEHR, moins réductions et crédits) | 2022, 2023, 2024 | +6,5 % | +4,8 % | +8,5 % | 3/3 |
 | Niveau de vie médian (ERFS), prestations servies | 2022, 2023, 2024 | -8,1 % | -9,3 % | -6,9 % | 3/3 |
-| Foyers allocataires de la prime d'activité, servis en espérance | 2022, 2023, 2024 | -1,9 % | -4,1 % | +0,2 % | 3/3 |
+| Foyers allocataires de la prime d'activité, servis en espérance | 2022, 2023 | -1,9 % | -4,1 % | +0,2 % | 2/2 |
 | Prime d'activité, montant servi en espérance (sans pont) | 2022, 2023, 2024 | +3,5 % | +1,2 % | +5,7 % | 3/3 |
 | Revenus professionnels déclarés des non-salariés, hors gérants (BIC, BNC, BA) | 2022, 2023, 2024 | +2,4 % | -3,0 % | +6,5 % | 3/3 |
 | Foyers allocataires du RSA, servis en espérance | 2023, 2024 | +3,7 % | +3,4 % | +3,9 % | 2/2 |
@@ -193,7 +193,7 @@ Chaque instrument que les études chiffrent, contre un total publié, sur 2022, 
 | Impôt sur le revenu net (barème, hors barème, CEHR, moins réductions et crédits) | 96,04 Md€ | 91,62 Md€ | +4,8 % | ±15 % | dans la tolérance |
 | Niveau de vie médian (ERFS), prestations servies | 24 257 | 26 740 | -9,3 % | ±15 % | dans la tolérance |
 | Contribution de l'État aux pensions de ses titulaires, contre les cotisations imputées (D122) | 66,31 Md€ | 72,44 Md€ | -8,5 % | — | contexte |
-| Foyers allocataires de la prime d'activité, servis en espérance | 4 539 457 | 4 628 000 | -1,9 % | ±25 % | dans la tolérance |
+| Foyers allocataires de la prime d'activité, servis en espérance | 4 539 457 | 4 628 000 | -1,9 % | ±25 % | calibration |
 | Prime d'activité, montant servi en espérance (sans pont) | 10,87 Md€ | 10,28 Md€ | +5,7 % | ±13 % | dans la tolérance |
 | Revenus professionnels déclarés des non-salariés, hors gérants (BIC, BNC, BA) | 73,46 Md€ | 75,71 Md€ | -3,0 % | ±15 % | dans la tolérance |
 | Foyers allocataires du RSA, servis en espérance | 1 897 704 | 1 826 000 | +3,9 % | ±25 % | dans la tolérance |

@@ -1930,9 +1930,11 @@
    "sha256": "890bd8ed0879c97c027e9105dd0755974cbb88651c6cb8dc1028d3330b767847",
    "perimetre": "Foyers bénéficiaires de la prime d'activité, moyenne du 4e trimestre, champ Caf, France entière (estimation provisoire)",
    "tolerance": 0.25,
-   "usage": "validation",
-   "remarque": "But 19, étape 4. Même publié, même source et même tolérance que ppa_foyers (D-363), qui garde le pont. Payés contre payés : le servi laisse dehors les bénéficiaires que la Drees juge non éligibles (jusqu'à 16 % pour le RSA). Relu dans le fichier de data/raw (version provisoire au manifeste ; D-363 cite la version « _def », sha256 5d051616…, même valeur).",
-   "preenregistre": "D-366"
+   "usage": "calibration",
+   "remarque": "D-762 : notée en calage. Le recours de la prime (p_max = 0,6116, D-494, D-495, D-497) est résolu pour servir ces 4,628 M de foyers payés : la ligne retrouve ce qu'on lui a imposé et ne prouve rien. Préenregistrée en validation (D-366) ; 2022 et 2023 le restent. But 19, étape 4. Même publié, même source et même tolérance que ppa_foyers (D-363), qui garde le pont. Payés contre payés : le servi laisse dehors les bénéficiaires que la Drees juge non éligibles (jusqu'à 16 % pour le RSA). Relu dans le fichier de data/raw (version provisoire au manifeste ; D-363 cite la version « _def », sha256 5d051616…, même valeur).",
+   "preenregistre": "D-366",
+   "recalee": "D-762",
+   "usage_preenregistre": "validation"
   },
   {
    "id": "ppa_montant_servi",

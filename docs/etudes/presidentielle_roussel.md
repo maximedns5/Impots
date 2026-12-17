@@ -267,7 +267,7 @@ Le secteur public est modélisé statut par statut (D-346) : un titulaire est pa
 
 * Réduction générale dégressive : +12,0 % en moyenne, de +10,7 % à +13,1 % ; 3 années sur 3 dans sa tolérance.
 * Cotisations effectives des employeurs au sens D121 (hors impôts sur les salaires, pension de l'État et salaires hors brut) : −3,9 % en moyenne, de −5,3 % à −2,7 % ; 3 années sur 3 dans sa tolérance.
-* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 3 années sur 3 dans sa tolérance.
+* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 2 années sur 2 dans sa tolérance.
 * Prime d'activité, montant servi en espérance (sans pont) : +3,5 % en moyenne, de +1,2 % à +5,7 % ; 3 années sur 3 dans sa tolérance.
 * La TVA : aucune ligne, faute d'un total publié pour les seuls ménages (D-362).
 

@@ -404,7 +404,7 @@ Le secteur public est modélisé statut par statut (D-346) : un titulaire est pa
 * Impôt sur le revenu au barème, avant réductions et crédits : −2,2 % en moyenne, de −4,2 % à −0,1 % ; 2 années sur 2 dans sa tolérance.
 * CVAE : −15,2 % en moyenne, de −15,2 % à −15,2 % ; 1 année sur 1 dans sa tolérance.
 * Cotisations effectives des employeurs au sens D121 (hors impôts sur les salaires, pension de l'État et salaires hors brut) : −3,9 % en moyenne, de −5,3 % à −2,7 % ; 3 années sur 3 dans sa tolérance.
-* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 3 années sur 3 dans sa tolérance.
+* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 2 années sur 2 dans sa tolérance.
 * Prime d'activité, montant servi en espérance (sans pont) : +3,5 % en moyenne, de +1,2 % à +5,7 % ; 3 années sur 3 dans sa tolérance.
 * Foyers allocataires du RSA, servis en espérance : +3,7 % en moyenne, de +3,4 % à +3,9 % ; 2 années sur 2 dans sa tolérance.
 * RSA, montant servi en espérance (sans pont) : +3,6 % en moyenne, de +1,7 % à +5,7 % ; 3 années sur 3 dans sa tolérance.

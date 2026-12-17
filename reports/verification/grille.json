@@ -2420,12 +2420,14 @@
    "sha256": "890bd8ed0879c97c027e9105dd0755974cbb88651c6cb8dc1028d3330b767847",
    "perimetre": "Foyers bénéficiaires de la prime d'activité, moyenne du 4e trimestre, champ Caf, France entière (estimation provisoire)",
    "tolerance": 0.25,
-   "usage": "validation",
-   "remarque": "But 19, étape 4. Même publié, même source et même tolérance que ppa_foyers (D-363), qui garde le pont. Payés contre payés : le servi laisse dehors les bénéficiaires que la Drees juge non éligibles (jusqu'à 16 % pour le RSA). Relu dans le fichier de data/raw (version provisoire au manifeste ; D-363 cite la version « _def », sha256 5d051616…, même valeur).",
+   "usage": "calibration",
+   "remarque": "D-762 : notée en calage. Le recours de la prime (p_max = 0,6116, D-494, D-495, D-497) est résolu pour servir ces 4,628 M de foyers payés : la ligne retrouve ce qu'on lui a imposé et ne prouve rien. Préenregistrée en validation (D-366) ; 2022 et 2023 le restent. But 19, étape 4. Même publié, même source et même tolérance que ppa_foyers (D-363), qui garde le pont. Payés contre payés : le servi laisse dehors les bénéficiaires que la Drees juge non éligibles (jusqu'à 16 % pour le RSA). Relu dans le fichier de data/raw (version provisoire au manifeste ; D-363 cite la version « _def », sha256 5d051616…, même valeur).",
    "preenregistre": "D-366",
+   "recalee": "D-762",
+   "usage_preenregistre": "validation",
    "simule": 4539457.351059312,
    "ecart": -0.01913194661639761,
-   "verdict": "dans la tolérance",
+   "verdict": "calibration",
    "commit": "bf45c32fe10d5d21262e5791e6b36d4bf3f8497a"
   },
   {
@@ -3038,13 +3040,12 @@
    "ligne": "Foyers allocataires de la prime d'activité, servis en espérance",
    "annees": [
     2022,
-    2023,
-    2024
+    2023
    ],
-   "biais": -0.019376048229479175,
+   "biais": -0.019498099036019956,
    "min": -0.04133317921499868,
    "max": 0.0023369811429587717,
-   "tenues": 3
+   "tenues": 2
   },
   "ppa_montant_servi": {
    "ligne": "Prime d'activité, montant servi en espérance (sans pont)",

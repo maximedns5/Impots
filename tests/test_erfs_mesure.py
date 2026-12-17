@@ -227,3 +227,12 @@ def test_l_effectif_compte_les_menages_qui_contribuent():
     assert mesure.effectif_grille("ligne inconnue", h, None) is None
     assert mesure.effectif_grille("ir, niches et capital imputés", h, None) is None
     assert mesure.contribuent(h) == 1
+
+
+def test_la_mesure_note_les_lignes_telles_que_d745_les_a_preenregistrees():
+    """D-762 note la prime de 2024 en calage pour la grille de l'EEC ; la mesure de D-745
+    garde ses 90 lignes de validation des ménages, celle-là comprise (D-740)."""
+    lignes = [x for a in (2022, 2023, 2024) for x in mesure.lignes_menages(a)]
+    assert sum(x["usage"] == "validation" for x in lignes) == 90
+    [ppa] = [x for x in mesure.lignes_menages(2024) if x["id"] == "ppa_foyers_servis"]
+    assert ppa["usage"] == "validation"

@@ -46724,3 +46724,72 @@ seconde mesure (D-741).
 
 **Ce qui ne change pas.** Aucun nombre, aucune tolérance de la grille, aucune ligne de
 `lignes.json` ; `calibrate.py`, le garde-fou et la mesure de D-745 ne sont pas touchés.
+
+## D-762 — La prime d'activité de 2024 notée en calage : la grille de l'EEC à 98 sur 99
+
+**La décision** (le propriétaire, 17 décembre : « remarque la ligne PPA 2024 en calage
+dans une D-entrée »). Elle fait suite à la vérification demandée le même jour (« vérifie
+ppa_foyers_servis ») et à la trouvaille de D-740, dite mais non corrigée.
+
+**Le constat.** La ligne `ppa_foyers_servis` de 2024 compare les foyers servis du modèle
+aux 4 628 000 foyers que la Cnaf paie au 4e trimestre 2024 (PA Conjoncture n° 32,
+tableau 1). Le recours de la prime est résolu sur ce même nombre : D-494 et D-495 prennent
+les payés de la Cnaf pour cible, et D-497 règle `p_max` à 0,6116 pour les retrouver sur la
+population du but 27 (`recours.py`, `cible_payes = 4,628 ÷ 8,006`). La ligne retrouve donc
+ce qu'on lui a imposé ; son écart, −1,9 %, n'est que le résidu d'un réglage fait sur 20 000
+ménages. D-497 l'avait écrit (« Les foyers servis de la prime restent une ligne de
+calage »), mais `lignes.json` la gardait en validation, comme D-366 l'avait préenregistrée.
+D-685 l'avait marquée « calée par le non-recours » sans changer le compte, et D-521
+comptait « 35 lignes sur 35 » en 2024 avec elle.
+
+**Ce qui change.**
+* `lignes.json` : la ligne de 2024 passe en `usage: "calibration"`, avec `recalee: "D-762"`,
+  `usage_preenregistre: "validation"` et une remarque qui le dit. Le publié, la source et la
+  tolérance (25 %) ne bougent pas.
+* La grille est réécrite (`impots verification ecrire`) sur les mêmes passes, au commit
+  bf45c32. Aucune passe n'est relancée, et aucun simulé ne change ; seuls le verdict et les
+  comptes changent :
+  * toutes années : 99 lignes notées sur 100 tiennent (dont 5 calées par le non-recours)
+    → **98 sur 99** (dont 4) ;
+  * 2024 : 35 sur 35 → **34 sur 34** ;
+  * 2022 (32 sur 32) et 2023 (32 sur 33) ne bougent pas.
+* La loi d'erreur de la ligne porte sur 2022 et 2023 : un biais de −1,95 % au lieu de
+  −1,94 %, 2 années tenues sur 2. La ligne de 2024 entre au tableau des calées de la page
+  du calage (« retrouvée à −1,9 % : imposée, donc rien »). Sa case dit « calée, dépensée »
+  et ne porte plus la marque du non-recours, qui ne reste que sur les cases notées
+  (`parcours/france.py`).
+* Les tests qui tiennent ces comptes passent de 99 sur 100 à 98 sur 99, et de 5 à 4 lignes
+  calées par le non-recours (`test_parcours_france`, `test_parcours_erreur`).
+
+**Ce qui ne change pas.**
+* **La prime de 2022 et 2023.** Ces deux lignes restent en validation. Le même `p_max`,
+  réglé sur 2024, les sert. Elles comparent d'autres publiés (4,62 M et 4,555 M), sur une
+  population ramenée à leur année et sous leur loi. Elles ne sont donc qu'à moitié
+  indépendantes, et la marque du non-recours le dit. La décision du propriétaire porte sur
+  2024 seulement.
+* **Le RSA servi** (2023, 2024). Il est calé sur un taux de la Drees (35 % de non-recours
+  en foyers), pas sur le nombre de foyers payés que sa ligne compare. Il reste en
+  validation, avec sa marque.
+* **La mesure de l'ERFS** (D-745) note les lignes telles qu'elle les a préenregistrées :
+  `mesure.lignes_menages` lit `usage_preenregistre` quand il existe. Les 90 lignes des
+  ménages restent notées, la prime de 2024 comprise, sur les deux populations. Sur l'ERFS,
+  le recours n'est pas recalé, et la ligne y est une vraie validation (D-740). Côté EEC,
+  la lecture du résultat dira que cette ligne y est dépensée. Un test tient les 90 lignes
+  (`test_la_mesure_note_les_lignes_telles_que_d745_les_a_preenregistrees`) ; il échoue sur
+  le code d'avant (89).
+* **L'histoire.** D-521 garde son titre : cette entrée en corrige le compte, elle ne le
+  réécrit pas. Aucune tolérance n'est touchée, et aucune autre ligne non plus.
+
+**Les études et le site, récrits sans passe.** Dix études citent la loi d'erreur de la
+prime : `plfss2027` et neuf présidentielles (Bouamrane, Glucksmann, Kazib, Mélenchon,
+Philippe, Retailleau, Roussel, Ruffin, Tondelier). Leur page est récrite sur ses rapports
+commités (`impots etude ecrire`), et une seule ligne change : « 3 années sur 3 » devient
+« 2 années sur 2 », et la moyenne reste −1,9 %. Le site est reconstruit (`impots site
+construire`) ; treize pages changent :
+* les dix études ;
+* le calage (98 sur 99, 34 sur 34 en 2024, la case de la prime « calée, dépensée ») ;
+* les limites (98 sur 99, dont 4) ;
+* les sources (une cible de calage de plus : 322 → 323, 238 → 239, 24 → 25 pour les
+  prestations).
+
+Aucun chiffrage ne bouge.

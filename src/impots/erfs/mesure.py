@@ -314,9 +314,13 @@ def acceptation(source: Source, *, tirages: int = TIRAGES, graine: int = GRAINE
 
 
 def lignes_menages(annee: int) -> list[dict[str, Any]]:
+    """Les lignes des ménages d'une année, avec l'usage que D-745 a préenregistré : une
+    ligne notée en calage pour l'EEC après coup (D-762, la prime de 2024) reste notée en
+    validation ici, sur les deux populations, comme D-740 et D-745 l'ont écrit."""
     from impots import verification
 
-    return [ligne for ligne in verification.lignes()
+    return [{**ligne, "usage": ligne.get("usage_preenregistre", ligne["usage"])}
+            for ligne in verification.lignes()
             if ligne["annee"] == annee and ligne["id"] not in LIGNES_ENTREPRISES
             and ligne["publie"] is not None and ligne["usage"] in ("validation",
                                                                    "calibration")]

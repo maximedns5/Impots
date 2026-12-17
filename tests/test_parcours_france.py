@@ -23,8 +23,9 @@ def test_la_page_montre_le_compte_et_les_lignes_hors_de_la_grille():
     tenues = sum(r["verdict"] == "dans la tolérance" for r in notees)
     texte = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", page.corps)))
     assert f"{tenues} lignes notées sur {len(notees)}" in texte
-    # D-371 : 84 sur 113 ; la grille du but 27 et le point de l'Insee (D-553) : 99 sur 100.
-    assert (tenues, len(notees)) == (99, 100)
+    # D-371 : 84 sur 113 ; la grille du but 27 et le point de l'Insee (D-553) : 99 sur 100 ;
+    # la prime de 2024 notée en calage (D-762) : 98 sur 99.
+    assert (tenues, len(notees)) == (98, 99)
     for annee in france.ANNEES:
         n = [r for r in notees if r["annee"] == annee]
         t = sum(r["verdict"] == "dans la tolérance" for r in n)
@@ -80,9 +81,10 @@ def test_les_lignes_calees_par_le_non_recours_sont_marquees_sans_changer_le_comp
     calees = [r for r in notees if r["id"] in france.CALEES_PAR_LE_RECOURS
               and r["verdict"] == "dans la tolérance"]
     # D-685 : rsa_foyers_servis en 2023 et 2024, et, depuis la grille du but 27 (D-495),
-    # ppa_foyers_servis les trois années ; avant, 2 sur 84 tenues sur 113.
-    assert len(calees) == 5
-    assert "99 lignes notées sur 100 tiennent leur tolérance (dont 5 calées par le " \
+    # ppa_foyers_servis les trois années ; avant, 2 sur 84 tenues sur 113. D-762 : la prime
+    # de 2024, calée sur son publié même, sort des notées ; restent 2022 et 2023.
+    assert len(calees) == 4
+    assert "98 lignes notées sur 99 tiennent leur tolérance (dont 4 calées par le " \
            "non-recours" in texte
     for ident in france.CALEES_PAR_LE_RECOURS:
         ligne = re.search(rf'<tr id="ligne-{ident}">(.*?)</tr>', page.corps, re.S)[1]

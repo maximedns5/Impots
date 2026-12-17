@@ -316,7 +316,7 @@ Le secteur public est modélisé statut par statut (D-346) : un titulaire est pa
 **La vérification de ses instruments.** Le niveau que le moteur donne à chaque instrument que la page chiffre, contre son total publié, sur 2022, 2023 et 2024 (`docs/verification/GRILLE.md`, D-364) : l'écart moyen, son étendue, et les années qui tiennent la tolérance écrite avant le calcul.
 
 * Allocations familiales, montant : −17,9 % en moyenne, de −18,5 % à −17,0 % ; 3 années sur 3 dans sa tolérance.
-* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 3 années sur 3 dans sa tolérance.
+* Foyers allocataires de la prime d'activité, servis en espérance : −1,9 % en moyenne, de −4,1 % à +0,2 % ; 2 années sur 2 dans sa tolérance.
 * Prime d'activité, montant servi en espérance (sans pont) : +3,5 % en moyenne, de +1,2 % à +5,7 % ; 3 années sur 3 dans sa tolérance.
 * Foyers allocataires du RSA, servis en espérance : +3,7 % en moyenne, de +3,4 % à +3,9 % ; 2 années sur 2 dans sa tolérance.
 * RSA, montant servi en espérance (sans pont) : +3,6 % en moyenne, de +1,7 % à +5,7 % ; 3 années sur 3 dans sa tolérance.

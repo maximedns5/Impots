@@ -193,7 +193,8 @@ def _cellule(r: dict[str, Any] | None) -> str:
         corps = (f'<span class="num">{pct(r["ecart"])}</span> <span class="etat">{mot}'
                  f"</span><br><small>{valeur(r['id'], r['simule'])} contre "
                  f"{valeur(r['id'], r['publie'])}</small>")
-    if r["id"] in CALEES_PAR_LE_RECOURS and r["verdict"] != "refusée":
+    # Une ligne notée en calage (D-762) le dit déjà : « calée, dépensée ».
+    if r["id"] in CALEES_PAR_LE_RECOURS and r["verdict"] not in ("refusée", "calibration"):
         corps += f'<br><small class="calee-recours">{MARQUE_RECOURS}</small>'
     lien_ = lien_source(r.get("url"), _editeur(r.get("source")), titre)
     return (f'<td class="{cls}" data-annee="{annee}">{corps}'
