@@ -283,3 +283,19 @@ def test_le_runner_garde_la_pension_observee_et_impute_le_reste(population) -> N
     (c,) = [x for x in r.guards["menages"].composantes if x.nom == "pensions_percues"]
     assert not c.depense
     assert r.households.height == population["household_id"].n_unique()
+
+
+def test_sans_accedant_les_interets_sont_refuses_par_leur_nom() -> None:
+    """D-744 : une population sans ménage accédant (le statut d'essai de la factice ERFS)
+    n'a personne à qui donner les intérêts d'emprunt ; refusée en le disant, pas divisée
+    par zéro."""
+    frame = pl.DataFrame({
+        "household_id": ["a", "b"], "role_menage": ["personne_de_reference"] * 2,
+        "statut_occupation": ["locataire_vide", "proprietaire"], "age": [40, 50],
+        "salaire_brut_annuel": [30_000.0, 40_000.0]})
+    with pytest.raises(menages.MenagesError, match="accédant"):
+        menages._interets(frame, np.array([100.0, 100.0]))
+    accedant = frame.with_columns(pl.lit("primo_accedant").alias("statut_occupation"))
+    colonnes, _ = menages._interets(accedant, np.array([100.0, 100.0]))
+    assert float((colonnes[menages.INTERETS_EMPRUNT] * 100.0).sum()) == pytest.approx(
+        margins.INTERETS_EMPRUNT_RESIDENCE_PRINCIPALE.value)

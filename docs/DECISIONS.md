@@ -46920,3 +46920,33 @@ vert une fois les liens retirés. `ruff` et le garde-fou sont au vert.
 
 **Ce qui ne change pas.** Aucun nombre, aucune tolérance ; la mesure de D-745 ; le tirage
 de l'EEC ; `calibrate.py`.
+
+## D-744 — Une clé de répartition nulle partout est refusée par son nom, pas divisée par zéro
+
+**La décision** (le propriétaire, 18 décembre : « corrige la division par zéro sans
+accédant »). D-743 l'avait trouvée et dite. Sur un cadre sans ménage accédant, comme le
+statut d'occupation d'essai de la factice ERFS, `menages._interets` divisait les intérêts
+d'emprunt publiés par une somme nulle (`ZeroDivisionError`).
+
+**Ce qui change** (`population/menages.py`). Une fonction, `_repartir`, répartit un
+montant au prorata d'une clé. Quand la clé est nulle partout, elle refuse par une
+`MenagesError` qui nomme ce qui manque. Elle ne divise jamais par zéro, et ne remplace
+jamais le montant par un zéro qui se lirait comme un total. Elle sert là où la même
+division se faisait :
+* les intérêts d'emprunt : « aucun ménage accédant (« primo_accedant ») qui ait un revenu,
+  le statut d'occupation n'en donne pas » ;
+* les pensions reçues tirées : aucun parent isolé tiré ;
+* les frais de garde : aucun enfant gardé tiré.
+
+Les pensions versées gardent leur expression, et une garde du même message la précède.
+L'expression des autres est la même qu'avant, à l'opération près : **aucun nombre ne
+change** sur l'EEC.
+
+**Les tests.** Un neuf, léger, sans données : deux ménages sans accédant sont refusés en
+nommant les accédants ; les mêmes, accédants, reçoivent le montant publié à l'euro près.
+Il échoue sur le code d'avant (`ZeroDivisionError`). `test_menages`,
+`test_boutons_menages` et `test_erfs_mesure` sont verts (56, en 9 min 13), les données
+brutes du but 30 liées le temps de la passe puis retirées ; `ruff` est vert.
+
+**Ce qui reste.** Sur l'ERFS, `menages` attend toujours le dictionnaire, pour la part
+exonérée et le statut d'occupation (D-743). Le refus nomme désormais l'un et l'autre.

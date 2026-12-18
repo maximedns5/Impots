@@ -328,6 +328,16 @@ def _tirage(eligible: np.ndarray, poids: np.ndarray, nombre: float,
     return eligible & (rng.random(eligible.shape) < p), p
 
 
+def _repartir(cle: np.ndarray, poids: np.ndarray, montant: float, qui: str) -> np.ndarray:
+    """Le montant réparti au prorata de `cle`. Une clé nulle partout n'a personne à qui le
+    donner : refusée en nommant ce qui manque, jamais divisée par zéro ni remplacée par un
+    zéro qui se lirait comme un total (D-744)."""
+    total = float((cle * poids).sum())
+    if not total > 0:
+        raise MenagesError(f"{qui} : personne dans la population ne peut le porter (D-744)")
+    return cle * (montant / total)
+
+
 def _heures_sup(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
                 raw: Path | None) -> tuple[dict[str, np.ndarray], Composante]:
     from impots.population.incomes import EXEMPT_SHARE, IMPOSABLE_SUR_BRUT
@@ -481,7 +491,8 @@ def _pensions(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
     else:
         tires, p = _tirage(principal & isole & (a_charge > 0), poids, nombre, rng)
         cle = np.where(tires, a_charge, 0.0)
-        colonnes[PENSION_PERCUE] = cle * (montant / float((cle * poids).sum()))
+        colonnes[PENSION_PERCUE] = _repartir(
+            cle, poids, montant, "pensions alimentaires reçues : aucun parent isolé tiré")
         composantes.append(Composante(
             "pensions_percues", figure.source, figure.url, montant,
             float((colonnes[PENSION_PERCUE] * poids).sum()), nombre,
@@ -496,6 +507,9 @@ def _pensions(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
         nombre, montant = declare(nom, raw)
         tires, p = _tirage(principal & condition & (age >= bas) & (age <= haut), poids,
                            nombre, rng)
+        if not float(poids[tires].sum()) > 0:
+            raise MenagesError(f"{nom} : aucun déclarant tiré, personne dans la population "
+                               f"ne peut le porter (D-744)")
         colonnes[colonne] = np.where(tires, montant / float(poids[tires].sum()), 0.0)
         figure = FIGURES[nom]
         composantes.append(Composante(
@@ -519,7 +533,7 @@ def _garde(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
     tires, p = _tirage(eligible, poids, nombre, rng)
     tirage = rng.gamma(FORME_GARDE, 1.0 / FORME_GARDE, frame.height)
     cle = np.where(tires, tirage, 0.0)
-    frais = cle * (montant / float((cle * poids).sum()))
+    frais = _repartir(cle, poids, montant, "frais de garde : aucun enfant gardé tiré")
     au_dessus = float(poids[frais > PLAFOND_GARDE].sum()) / float(poids[tires].sum())
     figure = FIGURES["frais_garde"]
     return ({FRAIS_GARDE: frais}, Composante(
@@ -543,7 +557,9 @@ def _interets(frame: pl.DataFrame, poids: np.ndarray) -> tuple[dict[str, np.ndar
     restant = np.clip((AGE_FIN_EMPRUNT - frame["age"].to_numpy()) / DUREE_EMPRUNT,
                       PART_MIN_EMPRUNT, 1.0)
     cle = np.where(reference & accedant, revenu_menage * restant, 0.0)
-    interets = cle * (figure.value / float((cle * poids).sum()))
+    interets = _repartir(cle, poids, figure.value,
+                         "intérêts d'emprunt : aucun ménage accédant (« primo_accedant ») "
+                         "qui ait un revenu, le statut d'occupation n'en donne pas")
     menages = float(poids[reference & accedant].sum())
     return ({INTERETS_EMPRUNT: interets}, Composante(
         "interets_emprunt", figure.source, figure.url, figure.value,

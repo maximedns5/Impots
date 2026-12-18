@@ -1717,7 +1717,7 @@ download list.
 **The goal decides** (`docs/BUT.md`, D-286, revised in D-296). The goal open is **goal
 31**, « the households' population on the ERFS 2022 » (D-730, D-760), on `claude/but31`
 (from `claude/but30`, PR #135 not merged). The decision numbers are reserved by D-730:
-D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (D-740, D-742 and D-743 used,
+D-731 to D-739 the builder (all used); D-740 to D-744 the calibration (D-740, D-742 to D-744 used,
 D-741 reserved for a calibrated ERFS); D-745 to D-754 the measure (D-745 its preregistration,
 D-746 the J5 rerun's result, D-747 the acceptance case's result, D-748 the other results,
 D-749 to D-752 used); D-755 to D-759 disclosure (D-755 used); D-760 and on for the
@@ -1760,8 +1760,8 @@ machine goes through `diffusion.liberer`. No `make full` without the owner.
 
 1. **Volet 2's code is written** (D-742, D-743): lines C1 to C6, and the runner's rule on
    `menages` split (only the observed alimony is kept). On the ERFS, `menages` still
-   waits for the dictionary: the wage's exempt share and the tenure (D-743). A frame
-   without any accédant divides by zero in the loan-interest draw, a known gap.
+   waits for the dictionary: the wage's exempt share and the tenure (D-743); a key that
+   is nil everywhere is now refused by name, never divided by zero (D-744).
 2. **Bring the goal to its PR**: `make impact` and the heavy tests once, before the PR,
    which waits for the owner's passes (D-747, D-748).
 3. **The CPI download** (BDM 001768695): its fingerprint changes at each request (D-735),
