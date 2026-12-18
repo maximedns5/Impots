@@ -250,3 +250,36 @@ def test_the_frais_reels_total_holds_on_a_small_aged_lot() -> None:
     lot = runner.subsample(up.uprate(frame, 2026, vieillissement), 1_500)
     _, stats = menages.impute(lot, 2026, facteurs=menages.facteurs_de(vieillissement, 2026))
     assert abs(stats.par_nom()["frais_reels"].ecart_montant) < 1e-9
+
+
+@needs_boxes
+def test_une_pension_recue_observee_est_gardee_et_le_reste_impute(population) -> None:
+    """D-743 : un cadre qui porte la pension alimentaire reçue, observée (l'ERFS, D-736),
+    la garde telle quelle ; sa composante la met contre le publié sans le dépenser, et les
+    autres données de ménages sont imputées comme sans elle."""
+    principal = (population["role_foyer"] == "declarant_principal").to_numpy()
+    observee = np.where(principal & (np.arange(population.height) % 7 == 0), 1_200.0, 0.0)
+    cadre = population.with_columns(pl.Series(menages.PENSION_PERCUE, observee))
+    out, stats = menages.impute(cadre)
+    assert out[menages.PENSION_PERCUE].to_numpy() == pytest.approx(observee)
+    (c,) = [x for x in stats.composantes if x.nom == "pensions_percues"]
+    assert not c.depense and "observée" in c.note
+    assert c.montant == pytest.approx(float((observee * _poids(out)).sum()))
+    sans, _ = menages.impute(population)
+    for col in (menages.HEURES_SUP, menages.FRAIS_REELS, menages.FRAIS_GARDE,
+                menages.INTERETS_EMPRUNT):
+        assert out[col].sum() > 0 and sans[col].sum() > 0, col
+
+
+@needs_boxes
+def test_le_runner_garde_la_pension_observee_et_impute_le_reste(population) -> None:
+    """D-743 : la passe n'est plus refusée quand le cadre porte la pension reçue ; la garde le
+    dit, la pension reste, les autres données de ménages sont là."""
+    principal = (population["role_foyer"] == "declarant_principal").to_numpy()
+    observee = np.where(principal & (np.arange(population.height) % 7 == 0), 1_200.0, 0.0)
+    cadre = population.with_columns(pl.Series(menages.PENSION_PERCUE, observee))
+    r = runner.run(cadre, year=2024, tier="light", impute_menages=True)
+    assert "observée" in r.guards["pension_alimentaire_percue"]
+    (c,) = [x for x in r.guards["menages"].composantes if x.nom == "pensions_percues"]
+    assert not c.depense
+    assert r.households.height == population["household_id"].n_unique()

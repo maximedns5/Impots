@@ -736,10 +736,10 @@ def run(
     capital_observe = bool(set(colonnes_capital_observe()) & set(population.columns))
     if capital_observe and impute_capital:
         impute_capital, capital_index = False, None
-    if impute_menages and PENSION_PERCUE in population.columns:
-        raise WiringError(
-            "le cadre porte déjà la pension alimentaire reçue, observée (ERFS, D-736) : "
-            "l'imputation des données de ménages la tirerait par-dessus (D-745, D-749)")
+    # The alimony received, observed (the ERFS, D-736): `menages.impute` keeps it and draws
+    # the rest, which the frame does not carry (D-743). Before, the whole imputation was
+    # refused beside it (D-749).
+    pension_observee = impute_menages and PENSION_PERCUE in population.columns
     if conso_module.touche(reform) and not impute_consommation:
         raise WiringError(
             "la réforme règle la TVA ou une accise, que seule la consommation imputée "
@@ -807,6 +807,9 @@ def run(
     guards: dict[str, Any] = {}
     if capital_observe:
         guards["capital"] = "observé dans le cadre, non imputé (D-749)"
+    if pension_observee:
+        guards["pension_alimentaire_percue"] = ("observée dans le cadre, non imputée ; le "
+                                                "reste des données de ménages imputé (D-743)")
     timings: dict[str, float] = {}
     if menages_stats is not None:
         timings["menages_s"] = menages_timing

@@ -18,6 +18,7 @@ import pytest
 from impots import hypotheses as hyp
 from impots.erfs import construire, essai, factice, mesure
 from impots.erfs.diffusion import DiffusionRefusee
+from impots.population import menages as menages_module
 
 COMPOSITION = {"f2dc": 0.6, "f2tr": 0.3, "f2ts": 0.1}
 ANS = range(2018, 2028)
@@ -93,8 +94,20 @@ def test_le_capital_observe_atteint_le_moteur_et_n_est_pas_impute(tmp_path):
     assert ligne["pfu"][0] == pytest.approx(0.128 * 16_000, abs=1.0)
     assert ligne["prelevements_sociaux_capital"][0] == pytest.approx(0.172 * 25_000, abs=1.0)
     assert ligne["dividendes"][0] == pytest.approx(0.6 * 16_000, abs=1.0)
-    with pytest.raises(Exception, match="pension alimentaire"):
-        run(p.personnes, year=2022, tier="light", impute_menages=True)
+
+
+@pytest.mark.skipif(not (menages_module.RAW / menages_module.DECLARATIONS_FILE).exists(),
+                    reason="cases 2042 absentes de data/raw")
+def test_sur_l_erfs_les_donnees_de_menages_attendent_la_part_exoneree(tmp_path):
+    """D-743 : la pension reçue observée ne refuse plus l'imputation en bloc ; ce qui
+    l'arrête sur l'ERFS est la part exonérée des salaires, nulle tant que le dictionnaire
+    n'a rien dit (D-740), et le refus la nomme."""
+    from impots.population.runner import run
+
+    p = _population(30, 2022, tmp_path)
+    with pytest.raises(menages_module.MenagesError, match="part exonérée"):
+        run(p.personnes, year=2022, tier="light", impute_menages=True,
+            menages_facteurs={"wage": 1.0, "price": 1.0, "pension": 1.0})
 
 
 def test_la_mesure_tourne_de_bout_en_bout_sur_deux_sources(constate):

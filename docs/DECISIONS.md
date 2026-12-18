@@ -46868,3 +46868,55 @@ D-745 et sa note ; `calibrate.py`.
 l'imputation quand le cadre porte la pension alimentaire. La scinder, pour ne refuser que
 cette pension, est du code à faire (D-740). Un recalage de l'ERFS reste la seconde
 mesure, réservée (D-741), et non proposée.
+
+## D-743 — La règle du runner sur `menages` scindée : seule la pension reçue est observée
+
+**La décision** (le propriétaire, 18 décembre : « scinde la règle du runner sur
+menages »). D-749 faisait refuser par `runner.run` toute l'imputation `menages` dès que le
+cadre portait la pension alimentaire reçue, observée sur l'ERFS (D-736). D-740 l'a dit trop
+large : les autres termes (heures supplémentaires, frais réels, pensions versées, frais de
+garde, intérêts d'emprunt, étudiants) ne sont pas observés. **Aucun nombre ne change** :
+l'EEC ne porte pas la colonne, et aucun des onze cas de D-745 ne demande `menages`, ni le
+cas d'acceptation, ni les juges.
+
+**Ce qui change.**
+* `menages._pensions` : une pension reçue que le cadre porte n'est plus tirée. Elle reste
+  telle quelle, et n'est pas vieillie une seconde fois : le cadre l'a déjà vieillie
+  (`erfs.vieillir`). Sa composante la met contre le publié de la DGFiP, en euros de 2024
+  (divisée par le facteur des prix), **sans le dépenser** (`depense = False`), avec la
+  note « observée dans le cadre, non imputée ». Le contrôle des montants dépensés ne la
+  lit donc pas. Sans la colonne, le tirage est celui d'avant, au même générateur.
+* `runner.run` : le refus est retiré. Une garde le dit,
+  `guards["pension_alimentaire_percue"]` : « observée dans le cadre, non imputée ; le
+  reste des données de ménages imputé ».
+
+**Ce que la scission révèle, dit plutôt que masqué.** Sur la factice, l'imputation ne
+passe toujours pas, et pour deux raisons qui ne tiennent pas à la pension.
+* **La part exonérée des salaires** (`part_salaire_exoneree`) est « à brancher » au
+  constructeur (D-740 : lue ou ajoutée selon le dictionnaire), et vaut 0 en valeur
+  d'essai. Or les heures supplémentaires ne se tirent que sur elle. Le refus disait
+  « aucun éligible » ; il nomme désormais la part exonérée, nulle partout (D-740, D-743).
+* **Le statut d'occupation d'essai** ne donne aucun accédant. Le calcul des intérêts
+  d'emprunt divise alors par zéro. Sur la vraie ERFS, `verifier_pret` exige les deux
+  colonnes branchées, et ce code ne se ferme pas ici : la division par zéro d'un cadre
+  sans accédant reste à traiter, dite.
+
+Une étude de programme sur l'ERFS qui demande `menages` attend donc le dictionnaire, pour
+la part exonérée et pour le statut.
+
+**Les tests** : trois neufs, rouges sur le code d'avant.
+* `test_menages` : sur 3 000 ménages de l'EEC dotés d'une pension reçue d'essai, la
+  colonne reste à l'euro près ; sa composante n'est pas dépensée et vaut sa somme
+  pondérée ; les autres données sont imputées.
+* `test_menages` : la passe du runner sur le même cadre, la garde et la composante.
+* `test_erfs_mesure` : sur la factice, le refus nomme la part exonérée. Avant, la passe
+  refusait la pension.
+
+Le test de D-749 qui attendait le refus est retiré, puisque sa règle l'est. Les tests
+légers des fichiers touchés (`test_menages`, `test_boutons_menages`, l'ERFS,
+`test_population`) : 240 verts en 9 min 15. Les données brutes du but 30 étaient liées
+le temps de la passe ; le contrôle de la diffusion, qui les voyait hors du dépôt, est
+vert une fois les liens retirés. `ruff` et le garde-fou sont au vert.
+
+**Ce qui ne change pas.** Aucun nombre, aucune tolérance ; la mesure de D-745 ; le tirage
+de l'EEC ; `calibrate.py`.

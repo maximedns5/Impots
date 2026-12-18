@@ -338,6 +338,12 @@ def _heures_sup(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator
     brut = frame["salaire_brut_annuel"].to_numpy().astype(np.float64)
     part = (frame[EXEMPT_SHARE].fill_null(0.0).to_numpy().astype(np.float64)
             if EXEMPT_SHARE in frame.columns else np.zeros(frame.height))
+    if not (part > 0).any():
+        # L'ERFS donne le net imposable, sans la part exonérée : lue ou ajoutée selon le
+        # dictionnaire (D-740), elle est nulle tant qu'il n'a rien dit (D-743).
+        raise MenagesError(
+            f"la part exonérée des salaires (« {EXEMPT_SHARE} ») est nulle partout : les "
+            f"heures supplémentaires ne se tirent que sur elle (D-740, D-743)")
     quotite = frame["quotite_travail"].fill_null(1.0).to_numpy().astype(np.float64)
     horaire = salaire_horaire(frame)
     eligible = (brut > 0) & (part > 0) & ~_gerant(frame)
@@ -449,7 +455,12 @@ def _foyers(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 def _pensions(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
-              raw: Path | None) -> tuple[dict[str, np.ndarray], list[Composante]]:
+              raw: Path | None, prix: float = 1.0
+              ) -> tuple[dict[str, np.ndarray], list[Composante]]:
+    """Les pensions alimentaires reçues et versées. Une pension reçue que le cadre porte
+    déjà, observée (l'ERFS, D-736), n'est pas tirée : elle reste telle quelle, et sa
+    composante la met contre le publié, sans le dépenser (D-743). `prix` ramène ce montant
+    observé, de l'année du cadre, en euros de 2024."""
     foyers = _foyers(frame)
     principal = (frame["role_foyer"] == "declarant_principal").to_numpy()
     age = frame["age"].to_numpy()
@@ -460,15 +471,22 @@ def _pensions(frame: pl.DataFrame, poids: np.ndarray, rng: np.random.Generator,
     composantes = []
 
     nombre, montant = declare("pensions_percues", raw)
-    tires, p = _tirage(principal & isole & (a_charge > 0), poids, nombre, rng)
-    cle = np.where(tires, a_charge, 0.0)
-    colonnes[PENSION_PERCUE] = cle * (montant / float((cle * poids).sum()))
     figure = FIGURES["pensions_percues"]
-    composantes.append(Composante(
-        "pensions_percues", figure.source, figure.url, montant,
-        float((colonnes[PENSION_PERCUE] * poids).sum()), nombre,
-        float(poids[tires].sum()),
-        note=f"parents isolés tirés avec la probabilité {p:.3f}, montant par enfant"))
+    if PENSION_PERCUE in frame.columns:
+        observee = frame[PENSION_PERCUE].fill_null(0.0).to_numpy().astype(np.float64) / prix
+        composantes.append(Composante(
+            "pensions_percues", figure.source, figure.url, montant,
+            float((observee * poids).sum()), nombre, float(poids[observee > 0].sum()),
+            depense=False, note="observée dans le cadre (ERFS, D-736), non imputée (D-743)"))
+    else:
+        tires, p = _tirage(principal & isole & (a_charge > 0), poids, nombre, rng)
+        cle = np.where(tires, a_charge, 0.0)
+        colonnes[PENSION_PERCUE] = cle * (montant / float((cle * poids).sum()))
+        composantes.append(Composante(
+            "pensions_percues", figure.source, figure.url, montant,
+            float((colonnes[PENSION_PERCUE] * poids).sum()), nombre,
+            float(poids[tires].sum()),
+            note=f"parents isolés tirés avec la probabilité {p:.3f}, montant par enfant"))
 
     for nom, colonne, (bas, haut), condition in (
             ("pensions_versees_mineurs", PENSION_VERSEE_MINEURS, AGES_VERSE_MINEURS,
@@ -628,7 +646,7 @@ def impute(frame: pl.DataFrame, year: int = YEAR, *, seed: int = SEED,
         ajout, composante = etape(frame, poids, rng, raw)
         colonnes.update(ajout)
         composantes.append(composante)
-    ajout, liste = _pensions(frame, poids, rng, raw)
+    ajout, liste = _pensions(frame, poids, rng, raw, prix=facteurs["price"])
     colonnes.update(ajout)
     composantes.extend(liste)
     ajout, composante = _interets(frame, poids)
