@@ -46921,7 +46921,7 @@ vert une fois les liens retirés. `ruff` et le garde-fou sont au vert.
 **Ce qui ne change pas.** Aucun nombre, aucune tolérance ; la mesure de D-745 ; le tirage
 de l'EEC ; `calibrate.py`.
 
-## D-744 — Une clé de répartition nulle partout est refusée par son nom, pas divisée par zéro
+## D-744 — Une clé de répartition nulle partout, refusée par son nom, non divisée par zéro
 
 **La décision** (le propriétaire, 18 décembre : « corrige la division par zéro sans
 accédant »). D-743 l'avait trouvée et dite. Sur un cadre sans ménage accédant, comme le
